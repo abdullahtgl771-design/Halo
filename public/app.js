@@ -1,7 +1,7 @@
 const $ = id => document.getElementById(id);
 const LS = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const SV = (k, v) => localStorage.setItem(k, JSON.stringify(v));
-const BACKEND_URL = 'https://nyra-backend-abdullah-hossain.vercel.app';
+const BACKEND_URL = window.location.origin;
 let cfg = LS('ai_cfg', { base: BACKEND_URL, token: '', tts: false });
 if (cfg.base !== BACKEND_URL) { cfg.base = BACKEND_URL; SV('ai_cfg', cfg); }
 let history = LS('ai_history', []), tasks = LS('ai_tasks', []), busy = false;
