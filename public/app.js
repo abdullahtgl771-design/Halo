@@ -8,6 +8,9 @@ let sessions = LS('nyxelle_sessions', []);
 let history = LS('ai_history', []);
 let tasks = LS('ai_tasks', []);
 let busy = false, activeSessionId = null;
+let prefs = LS('nyxelle_prefs', {theme:'dark',language:'auto',vibe:'playful'});
+function applyPrefs(){document.documentElement.dataset.theme=prefs.theme||'dark';['theme','language','vibe'].forEach(k=>{if($(k))$(k).value=prefs[k]||({theme:'dark',language:'auto',vibe:'playful'}[k]);});}
+function savePrefs(){prefs={theme:$('theme').value,language:$('language').value,vibe:$('vibe').value};SV('nyxelle_prefs',prefs);applyPrefs();}
 const api = (p, o = {}) => fetch((cfg.base || '') + p, { ...o, headers: { 'Content-Type': 'application/json', 'x-token': cfg.token || '' } });
 const chat = $('chat'), input = $('input');
 const makeId = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
@@ -31,9 +34,10 @@ function renderHistory() {
     const li = document.createElement('li');
     const open = document.createElement('button'); open.className = 'history-item'; open.textContent = session.title || 'New conversation';
     open.onclick = () => { archiveCurrent(); history = session.messages || []; activeSessionId = session.id; SV('ai_history', history); renderChat(); renderHistory(); if (innerWidth <= 800) $('side').classList.remove('open'); };
+    const rename = document.createElement('button'); rename.className='history-action'; rename.textContent='✎'; rename.title='Rename chat'; rename.onclick=()=>{const name=prompt('Rename conversation',session.title||'New conversation');if(name&&name.trim()){session.title=name.trim().slice(0,55);SV('nyxelle_sessions',sessions);renderHistory();}};
     const del = document.createElement('button'); del.className = 'history-delete'; del.textContent = '×'; del.title = 'Delete chat';
     del.onclick = e => { e.stopPropagation(); sessions = sessions.filter(s => s.id !== session.id); SV('nyxelle_sessions', sessions); renderHistory(); };
-    li.append(open, del); list.appendChild(li);
+    li.append(open, rename, del); list.appendChild(li);
   });
 }
 function renderChat() {
@@ -58,9 +62,9 @@ async function init() {
 async function ask() {
   const text = input.value.trim(); if (!text || busy) return;
   input.value = ''; add(text, 'user'); history.push({ role: 'user', parts: [{ text }] });
-  const d = add('…', 'bot'); setSt('think'); busy = true; let full = '';
+  const d = add('…', 'bot'); d.innerHTML = '<div class="typing"><span></span><span></span><span></span></div>'; setSt('think'); busy = true; let full = ''; $('send').disabled = true;
   try {
-    const r = await api('/api/chat', { method: 'POST', body: JSON.stringify({ history: history.slice(-20) }) });
+    const r = await api('/api/chat', { method: 'POST', body: JSON.stringify({ history: history.slice(-20), preferences: prefs }) });
     if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'HTTP ' + r.status);
     const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '';
     for (;;) {
@@ -72,12 +76,13 @@ async function ask() {
         full += JSON.parse(p.slice(6)); d.textContent = full; chat.scrollTop = chat.scrollHeight;
       }
     }
-    if (!full) { full = 'Hmm, amar reply ta asheni. Arekbar bolbi? 🥺'; d.textContent = full; }
+    if (!full) { full = 'Hmm, reply ta asheni. Arekbar try korbe? 🥺'; d.textContent = full; }
+    const reactions=document.createElement('div'); reactions.className='reaction-row'; ['💜','😂','🥹','✨'].forEach(emoji=>{const b=document.createElement('button');b.className='reaction';b.textContent=emoji;b.onclick=()=>{reactions.querySelectorAll('button').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');};reactions.appendChild(b);}); d.after(reactions);
     history.push({ role: 'model', parts: [{ text: full }] }); SV('ai_history', history); archiveCurrent(); renderHistory();
     cfg.tts ? speak(full) : setSt('idle');
     setTimeout(loadMem, 5000);
   } catch (e) { d.remove(); history.pop(); add('Error: ' + e.message, 'err'); setSt('idle'); }
-  busy = false;
+  busy = false; $('send').disabled = false;
 }
 function speak(t) {
   speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'bn-BD';
@@ -116,6 +121,7 @@ async function loadMem() {
   } catch {}
 }
 $('base').value = cfg.base; $('tok').value = cfg.token; $('tts').checked = cfg.tts;
+applyPrefs(); ['theme','language','vibe'].forEach(k=>$(k).onchange=savePrefs);
 $('base').disabled = true; $('base').value = 'Connected automatically';
 const saveCfg = () => { cfg = { base: BACKEND_URL, token: $('tok').value.trim(), tts: $('tts').checked }; SV('ai_cfg', cfg); };
 $('tok').onchange = saveCfg; $('tts').onchange = saveCfg;
@@ -133,4 +139,4 @@ if (history.length) {
   SV('nyxelle_sessions', sessions.slice(0,80));
 }
 history = []; activeSessionId = makeId(); SV('ai_history', []);
-renderHistory(); renderChat(); renderTasks(); init();
+renderHistory(); renderChat(); renderTasks(); applyPrefs(); init();
