@@ -39,7 +39,7 @@ function renderHistory() {
 function renderChat() {
   chat.innerHTML = '';
   history.forEach(h => add(h.parts?.[0]?.text || '', h.role === 'user' ? 'user' : 'bot'));
-  if (!history.length) add('Heyyy! Ami Nyxelle 💜 Ki obostha? Ajke ki niye golpo korbi?', 'bot');
+  if (!history.length) add('Heyyy! Ami Nyxelle 💜 Kemon acho? Ajke ki niye golpo korbe?', 'bot');
 }
 function startNewChat() {
   archiveCurrent(); history = []; activeSessionId = makeId(); SV('ai_history', []);
