@@ -81,6 +81,7 @@ const setSt = s => {
 function add(text, cls) {
   document.body.classList.add('chat-active');
   const d = document.createElement('div'); d.className = 'msg ' + cls;
+  d.textContent = text;
   chat.appendChild(d); chat.scrollTop = chat.scrollHeight; return d;
 }
 function archiveCurrent() {
