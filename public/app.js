@@ -19,8 +19,13 @@ function applyPrefs(){
   if(prefs.accent) setAccent(prefs.accent);
 }
 function setAccent(color){
-  document.documentElement.style.setProperty('--pri',color);
-  document.documentElement.style.setProperty('--wallpaper-accent',color);
+  const root=document.documentElement;
+  root.style.setProperty('--pri',color);
+  root.style.setProperty('--wallpaper-accent',color);
+  // Material-You-like palette derived from the wallpaper's dominant color.
+  root.style.setProperty('--bg', 'color-mix(in srgb, '+color+' 22%, #0d0716)');
+  root.style.setProperty('--card', 'color-mix(in srgb, '+color+' 17%, #1a1028)');
+  root.style.setProperty('--line', 'color-mix(in srgb, '+color+' 34%, #3a2658)');
 }
 function savePrefs(){
   prefs={...prefs,theme:$('theme').value,language:$('language').value,vibe:$('vibe').value};
@@ -52,13 +57,20 @@ $('changebg').onclick=()=>$('bgfile').click();
 $('changepfp').onclick=()=>$('pfpfile').click();
 $('bgfile').onchange=e=>readImage(e.target.files[0],(data,accent)=>{prefs.background=data;prefs.accent=accent;SV('nyxelle_prefs',prefs);applyPrefs();e.target.value='';});
 $('pfpfile').onchange=e=>readImage(e.target.files[0],data=>{prefs.profile=data;SV('nyxelle_prefs',prefs);applyPrefs();e.target.value='';});
-$('resetbg').onclick=()=>{prefs.background='';prefs.accent='';SV('nyxelle_prefs',prefs);document.documentElement.style.removeProperty('--pri');applyPrefs();};
+$('resetbg').onclick=()=>{prefs.background='';prefs.accent='';SV('nyxelle_prefs',prefs);['--pri','--wallpaper-accent','--bg','--card','--line'].forEach(v=>document.documentElement.style.removeProperty(v));applyPrefs();};
 $('resetpfp').onclick=()=>{prefs.profile='';SV('nyxelle_prefs',prefs);applyPrefs();};
 const api = (p, o = {}) => fetch((cfg.base || '') + p, { ...o, headers: { 'Content-Type': 'application/json', 'x-token': cfg.token || '' } });
 const chat = $('chat'), input = $('input');
 const makeId = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
 const titleFor = h => (h.find(x => x.role === 'user')?.parts?.[0]?.text || 'New conversation').slice(0,42);
-const setSt = s => { $('orb').className = 'orb ' + s; $('st').textContent = { idle: 'Online', think: 'Thinking…', listen: 'Listening…', speak: 'Speaking…' }[s]; };
+const setSt = s => {
+  const orb=$('orb');
+  ['idle','think','listen','speak'].forEach(x=>orb.classList.remove(x));
+  orb.classList.add(s);
+  // Keep the user's profile photo class when the assistant status changes.
+  orb.classList.toggle('has-profile',!!prefs.profile);
+  $('st').textContent = { idle: 'Online', think: 'Thinking…', listen: 'Listening…', speak: 'Speaking…' }[s];
+};
 function add(text, cls) {
   const d = document.createElement('div'); d.className = 'msg ' + cls; d.textContent = text;
   chat.appendChild(d); chat.scrollTop = chat.scrollHeight; return d;
