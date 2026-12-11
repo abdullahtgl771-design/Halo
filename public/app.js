@@ -8,9 +8,49 @@ let sessions = LS('nyxelle_sessions', []);
 let history = LS('ai_history', []);
 let tasks = LS('ai_tasks', []);
 let busy = false, activeSessionId = null;
-let prefs = LS('nyxelle_prefs', {theme:'dark',language:'auto',vibe:'playful'});
-function applyPrefs(){document.documentElement.dataset.theme=prefs.theme||'dark';['theme','language','vibe'].forEach(k=>{if($(k))$(k).value=prefs[k]||({theme:'dark',language:'auto',vibe:'playful'}[k]);});}
-function savePrefs(){prefs={theme:$('theme').value,language:$('language').value,vibe:$('vibe').value};SV('nyxelle_prefs',prefs);applyPrefs();}
+let prefs = LS('nyxelle_prefs', {theme:'dark',language:'auto',vibe:'playful',background:'',profile:''});
+function applyPrefs(){
+  document.documentElement.dataset.theme=prefs.theme||'dark';
+  ['theme','language','vibe'].forEach(k=>{if($(k))$(k).value=prefs[k]||({theme:'dark',language:'auto',vibe:'playful'}[k]);});
+  document.body.style.setProperty('--wallpaper-image', prefs.background ? 'url("' + prefs.background + '")' : 'none');
+  document.body.classList.toggle('custom-wallpaper', !!prefs.background);
+  $('orb').style.backgroundImage = prefs.profile ? 'url("' + prefs.profile + '")' : '';
+  $('orb').classList.toggle('has-profile', !!prefs.profile);
+  if(prefs.accent) setAccent(prefs.accent);
+}
+function setAccent(color){
+  document.documentElement.style.setProperty('--pri',color);
+  document.documentElement.style.setProperty('--wallpaper-accent',color);
+}
+function savePrefs(){
+  prefs={...prefs,theme:$('theme').value,language:$('language').value,vibe:$('vibe').value};
+  SV('nyxelle_prefs',prefs);applyPrefs();
+}
+function readImage(file, callback){
+  if(!file || !file.type.startsWith('image/')) return;
+  if(file.size > 8*1024*1024){alert('Please choose an image under 8 MB.');return;}
+  const reader=new FileReader();
+  reader.onload=()=>{
+    const img=new Image();
+    img.onload=()=>{
+      const canvas=document.createElement('canvas');canvas.width=48;canvas.height=48;
+      const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,48,48);
+      const data=ctx.getImageData(0,0,48,48).data;let r=0,g=0,b=0,n=0;
+      for(let i=0;i<data.length;i+=16){if(data[i+3]<180)continue;r+=data[i];g+=data[i+1];b+=data[i+2];n++;}
+      if(n){r=Math.round(r/n);g=Math.round(g/n);b=Math.round(b/n);}
+      const accent='rgb('+Math.round(r*.78)+','+Math.round(g*.78)+','+Math.round(b*.78)+')';
+      callback(reader.result,accent);
+    };
+    img.src=reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+$('changebg').onclick=()=>$('bgfile').click();
+$('changepfp').onclick=()=>$('pfpfile').click();
+$('bgfile').onchange=e=>readImage(e.target.files[0],(data,accent)=>{prefs.background=data;prefs.accent=accent;SV('nyxelle_prefs',prefs);applyPrefs();e.target.value='';});
+$('pfpfile').onchange=e=>readImage(e.target.files[0],data=>{prefs.profile=data;SV('nyxelle_prefs',prefs);applyPrefs();e.target.value='';});
+$('resetbg').onclick=()=>{prefs.background='';prefs.accent='';SV('nyxelle_prefs',prefs);document.documentElement.style.removeProperty('--pri');applyPrefs();};
+$('resetpfp').onclick=()=>{prefs.profile='';SV('nyxelle_prefs',prefs);applyPrefs();};
 const api = (p, o = {}) => fetch((cfg.base || '') + p, { ...o, headers: { 'Content-Type': 'application/json', 'x-token': cfg.token || '' } });
 const chat = $('chat'), input = $('input');
 const makeId = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
