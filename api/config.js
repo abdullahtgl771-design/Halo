@@ -5,5 +5,5 @@ module.exports = (req, res) => {
   if (req.method !== 'GET') { res.statusCode = 405; return res.json({ error: 'Method not allowed' }); }
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   res.statusCode = 200;
-  res.end(JSON.stringify({ name: process.env.AI_NAME || 'Nyxelle AI' }));
+  res.end(JSON.stringify({ name: 'Nyxelle AI' }));
 };
