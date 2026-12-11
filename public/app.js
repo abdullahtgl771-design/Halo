@@ -83,7 +83,15 @@ function add(text, cls) {
   document.body.classList.add('chat-active');
   const d = document.createElement('div'); d.className = 'msg ' + cls;
   d.textContent = text;
-  chat.appendChild(d); chat.scrollTop = chat.scrollHeight; return d;
+  if (cls === 'bot' || cls.startsWith('bot ')) {
+    const row = document.createElement('div'); row.className = 'bot-message-row';
+    const avatar = document.createElement('div'); avatar.className = 'bot-message-avatar';
+    if (prefs.profile) {
+      const pic = document.createElement('img'); pic.src = prefs.profile; pic.alt = 'Nyxelle'; avatar.appendChild(pic);
+    } else { avatar.textContent = '💜'; }
+    row.appendChild(avatar); row.appendChild(d); chat.appendChild(row);
+  } else { chat.appendChild(d); }
+  chat.scrollTop = chat.scrollHeight; return d;
 }
 function archiveCurrent() {
   if (!history.length) return;
