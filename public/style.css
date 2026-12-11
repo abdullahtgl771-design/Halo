@@ -72,7 +72,7 @@ input,textarea,select{accent-color:var(--pri)}
 
 
 /* User-customizable wallpaper and profile */
-body.custom-wallpaper{background-image:linear-gradient(rgba(13,7,22,.72),rgba(13,7,22,.82)),var(--wallpaper-image);background-position:center;background-size:cover;background-attachment:fixed}
+body.custom-wallpaper{background-image:linear-gradient(color-mix(in srgb,var(--bg) 76%,transparent),color-mix(in srgb,var(--bg) 88%,transparent)),var(--wallpaper-image);background-position:center;background-size:cover;background-attachment:fixed}
 body.custom-wallpaper:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at top,var(--wallpaper-accent,transparent),transparent 65%);opacity:.18}
 .orb.has-profile{background-position:center;background-size:cover;background-repeat:no-repeat;border:2px solid var(--pri);box-shadow:0 0 22px color-mix(in srgb,var(--pri),transparent 45%)}
 .personalize-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
