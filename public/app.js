@@ -180,7 +180,6 @@ $('backhistory').onclick = () => {
 $('sideclose').onclick = () => $('side').classList.remove('open');
 $('historysearch').oninput = renderHistory;
 $('menu').onclick = () => { $('side').classList.add('open'); $('set').hidden=true; $('historylist').parentElement.hidden=false; $('historysearch').parentElement.hidden=false; $('side').classList.remove('settings-open'); };
-$('newchat').onclick = startNewChat;
 $('clear').onclick = startNewChat;
 $('send').onclick = ask; input.onkeydown = e => { if (e.key === 'Enter') ask(); };
 $('attach').onclick = () => $('side').classList.toggle('open');
