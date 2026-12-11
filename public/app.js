@@ -61,6 +61,13 @@ $('resetbg').onclick=()=>{prefs.background='';prefs.accent='';SV('nyxelle_prefs'
 $('resetpfp').onclick=()=>{prefs.profile='';SV('nyxelle_prefs',prefs);applyPrefs();};
 const api = (p, o = {}) => fetch((cfg.base || '') + p, { ...o, headers: { 'Content-Type': 'application/json', 'x-token': cfg.token || '' } });
 const chat = $('chat'), input = $('input');
+chat.addEventListener('scroll',()=>{
+  const progress=Math.min(1,chat.scrollTop/520);
+  const hue=Math.round(270+progress*52);
+  const alpha=(.22+progress*.16).toFixed(2);
+  document.documentElement.style.setProperty('--glass-tint','hsla('+hue+',58%,22%,'+alpha+')');
+  document.documentElement.style.setProperty('--glass-blur',(24+Math.round(progress*10))+'px');
+});
 const makeId = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
 const titleFor = h => (h.find(x => x.role === 'user')?.parts?.[0]?.text || 'New conversation').slice(0,42);
 const setSt = s => {
