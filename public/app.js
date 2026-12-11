@@ -121,7 +121,7 @@ function renderChat() {
   chat.innerHTML = '';
   document.body.classList.toggle('chat-active', chatStarted);
   if (!chatStarted) return; // Welcome title and artwork are part of the supplied HTML/CSS.
-  history.forEach(h => add(h.parts?.[0]?.text || '', h.role === 'user' ? 'user' : 'bot', h.parts?.find(p=>p.fileAttachment)?.fileAttachment?.name));
+  history.forEach(h => add(h.parts?.[0]?.text || '', h.role === 'user' ? 'user' : 'bot', h.parts?.find(p=>p.fileAttachment||p.fileReference)?.fileAttachment?.name || h.parts?.find(p=>p.fileReference)?.fileReference?.name));
 }
 function startNewChat() {
   archiveCurrent(); history = []; chatStarted=false; activeSessionId = makeId(); SV('ai_history', []);
@@ -156,7 +156,7 @@ async function ask() {
     }
     if (!full) { full = 'Hmm, reply ta asheni. Arekbar try korbe? 🥺'; d.classList.remove('typing-message'); d.textContent = full; }
     const reactions=document.createElement('div'); reactions.className='reaction-row'; ['💜','😂','🥹','✨'].forEach(emoji=>{const b=document.createElement('button');b.className='reaction';b.textContent=emoji;b.onclick=()=>{reactions.querySelectorAll('button').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');};reactions.appendChild(b);}); d.after(reactions);
-    history.push({ role: 'model', parts: [{ text: full }] }); SV('ai_history', history); archiveCurrent(); renderHistory();
+    history.push({ role: 'model', parts: [{ text: full }] }); history=history.map(item=>({...item,parts:(item.parts||[]).map(part=>part.fileAttachment?{fileReference:{name:part.fileAttachment.name,mimeType:part.fileAttachment.mimeType}}:part)})); SV('ai_history', history); archiveCurrent(); renderHistory();
     cfg.tts ? speak(full) : setSt('idle');
   } catch (e) { d.remove(); history.pop(); add('Error: ' + e.message, 'err'); setSt('idle'); }
   busy = false; $('send').disabled = false;
@@ -204,10 +204,10 @@ function renderPendingAttachment(){
 }
 function chooseAttachment(file){
   if(!file) return;
-  const allowed=/^(image\\/(jpeg|png|webp|heic|heif)|video\\/(mp4|webm|quicktime)|application\\/pdf|text\\/(plain|markdown|csv))$/i.test(file.type) || /\\.(txt|md|csv)$/i.test(file.name);
+  const allowed=/^(image\/(jpeg|png|webp|heic|heif)|video\/(mp4|webm|quicktime)|application\/pdf|text\/(plain|markdown|csv))$/i.test(file.type) || /\.(txt|md|csv)$/i.test(file.name);
   if(!allowed){alert('Please choose an image, MP4/WebM video, PDF, TXT, MD or CSV file.');return;}
   if(file.size>2.5*1024*1024){alert('For now, please choose a file smaller than 2.5 MB.');return;}
-  if(file.type.startsWith('text/') || /\\.(txt|md|csv)$/i.test(file.name)){
+  if(file.type.startsWith('text/') || /\.(txt|md|csv)$/i.test(file.name)){
     const reader=new FileReader(); reader.onload=()=>{pendingAttachment={name:file.name,mimeType:'text/plain',text:String(reader.result).slice(0,100000)};renderPendingAttachment();}; reader.readAsText(file); return;
   }
   const reader=new FileReader(); reader.onload=()=>{pendingAttachment={name:file.name,mimeType:file.type,data:String(reader.result).split(',')[1]};renderPendingAttachment();}; reader.readAsDataURL(file);
