@@ -458,3 +458,20 @@ html[data-chat-size="medium"] #input{font-size:15px!important}
 html[data-chat-size="large"] .msg{font-size:16px!important;line-height:1.55!important;max-width:88%!important}
 html[data-chat-size="large"] .bot-message-row .msg.bot{max-width:min(88%,560px)!important}
 html[data-chat-size="large"] #input{font-size:17px!important}
+
+
+/* Small soft-rounded history controls and compact composer attachment picker */
+#side #historylist li{border-radius:16px!important}
+#side .history-search{border-radius:17px!important}
+#side .new-chat-entry{display:flex;align-items:center;gap:9px;width:100%;min-height:42px;padding:8px 13px;text-align:left;border-radius:15px;border:1px solid rgba(221,178,255,.22);background:rgba(180,105,245,.17);color:#fff;font:inherit;font-size:14px}
+#side .new-chat-entry span{font-weight:550}
+#side #set #clear{display:none!important}
+.attachment-menu{position:absolute;z-index:30;left:18px;bottom:calc(100% + 8px);display:flex;gap:7px;padding:8px;border-radius:18px;background:rgba(36,18,53,.72);border:1px solid rgba(235,207,255,.25);backdrop-filter:blur(28px) saturate(160%);-webkit-backdrop-filter:blur(28px) saturate(160%);box-shadow:0 10px 34px #0006}
+.attachment-menu[hidden]{display:none!important}
+.attachment-menu button{display:flex;align-items:center;gap:7px;min-height:38px;padding:7px 10px;border:0;border-radius:12px;background:rgba(255,255,255,.09);color:#fff;font:inherit;font-size:12px;white-space:nowrap}
+.attachment-menu button span{font-size:16px}
+.pending-file-tag{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:min(560px,calc(100% - 30px));margin:0 auto 7px;padding:7px 11px;border:1px solid rgba(235,207,255,.22);border-radius:13px;background:rgba(44,23,62,.68);color:#fff;font-size:12px;backdrop-filter:blur(18px)}
+.pending-file-tag button{border:0;background:transparent;color:#fff;font-size:20px;min-width:28px}
+.message-attachment{display:block;margin-top:7px;padding:6px 9px;border-radius:10px;background:rgba(255,255,255,.10);font-size:12px;opacity:.88}
+#composer{position:relative}
+@media(max-width:520px){.attachment-menu{left:8px;right:8px;justify-content:space-between;gap:5px;padding:7px}.attachment-menu button{flex:1;justify-content:center;padding:7px 5px;font-size:11px}.pending-file-tag{max-width:calc(100% - 28px)}}
