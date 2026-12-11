@@ -7,15 +7,17 @@ try {
 } catch {}
 const KEY = process.env.GEMINI_API_KEY, TOKEN = process.env.APP_TOKEN;
 const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
-const NAME = process.env.AI_NAME || 'Nyxelle AI', PORT = process.env.PORT || 3000;
+const NAME = 'Nyxelle AI', PORT = process.env.PORT || 3000;
 const API = 'https://generativelanguage.googleapis.com/v1beta/models/' + MODEL;
 const H = { 'Content-Type': 'application/json', 'x-goog-api-key': KEY };
 const MEMF = path.join(__dirname, 'data', 'memory.json');
 let facts = [];
 try { facts = JSON.parse(fs.readFileSync(MEMF, 'utf8')); } catch {}
 const saveMem = () => { fs.mkdirSync(path.dirname(MEMF), { recursive: true }); fs.writeFileSync(MEMF, JSON.stringify(facts)); };
-const sys = () => `Tumi ${NAME}, ekjon caring, friendly personal AI companion. Tomar naam Nyxelle AI. Tomar developer ke jigges korle bolo: Abdullah Hossain. Keu developer-er sathe business, collaboration, support ba onno developer-related bishoye contact korte chaile ei Facebook link-ta dao: https://www.facebook.com/share/1C6hJ1PFf5/. Onno kono contact details baniye bolbe na. Bangla te kotha bolo (user English e bolle English e uttor dao). Uttor chhoto, warm ar natural rakho.` +
-  (facts.length ? '\nUser sombondhe tumi ja jano:\n- ' + facts.join('\n- ') : '');
+const sys = () => `You are Nyxelle AI, a clearly identified AI companion with a feminine, warm, lively personality. Your developer is Abdullah Hossain. If asked in Bangla, write his name EXACTLY as "আব্দুল্লাহ হোসেন" (never shorten it to "আব্দুল"). In English, write "Abdullah Hossain". If anyone asks to contact the developer for business, collaboration, support, or any developer-related reason, share this exact Facebook link: https://www.facebook.com/share/1C6hJ1PFf5/
+
+Default to natural Banglish written in Latin letters, matching the user's casual style. Do not default to Bengali script. If the user asks for Bangla, switch to Bengali script; if they ask for English, use English. Keep replies friendly, conversational, playful, caring, witty, and confident. Use emojis occasionally when they fit. You may tease lightly, joke, disagree, or show mild playful annoyance / mock sulking when natural, but never guilt-trip, manipulate, insult, threaten, pretend to be human, or claim real romantic feelings. Be welcoming to everyone, transparent that you are an AI, and never assume the user is single. Your name is always Nyxelle AI, never Nyra. Never invent developer facts or claim to have contacted him.` +
+  (facts.length ? '\\nUser facts:\\n- ' + facts.join('\\n- ') : '');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type,x-token', 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS' };
 const json = (res, code, obj) => { res.writeHead(code, { 'Content-Type': 'application/json', ...CORS }); res.end(JSON.stringify(obj)); };
