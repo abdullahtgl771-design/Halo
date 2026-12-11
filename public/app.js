@@ -81,17 +81,24 @@ const setSt = s => {
   orb.classList.toggle('has-profile',!!prefs.profile);
   $('st').textContent = { idle: 'Online', think: 'Thinking…', listen: 'Listening…', speak: 'Speaking…' }[s];
 };
-function add(text, cls, attachmentName) {
+function add(text, cls, attachmentName, attachmentPreview) {
   document.body.classList.add('chat-active');
   const d = document.createElement('div'); d.className = 'msg ' + cls;
   d.textContent = text;
-  if (attachmentName) { const fileTag=document.createElement('div'); fileTag.className='message-attachment'; fileTag.textContent='📎 '+attachmentName; d.appendChild(fileTag); }
+  if (attachmentName) { const fileTag=document.createElement('div'); fileTag.className='message-attachment'; fileTag.textContent=attachmentName; d.appendChild(fileTag); }
+  if (attachmentPreview) {
+    const media=document.createElement(attachmentPreview.mimeType?.startsWith('video/')?'video':'img');
+    media.className='message-media'; media.src=attachmentPreview.url;
+    if(media.tagName==='VIDEO'){media.controls=true;media.playsInline=true;media.preload='metadata';}
+    else media.alt=attachmentName||'Attached image preview';
+    d.appendChild(media);
+  }
   if (cls === 'bot' || cls.startsWith('bot ')) {
     const row = document.createElement('div'); row.className = 'bot-message-row';
     const avatar = document.createElement('div'); avatar.className = 'bot-message-avatar';
     if (prefs.profile) {
       const pic = document.createElement('img'); pic.src = prefs.profile; pic.alt = 'Nyxelle'; avatar.appendChild(pic);
-    } else { avatar.textContent = '💜'; }
+    } else { avatar.textContent = ' '; }
     row.appendChild(avatar); row.appendChild(d); chat.appendChild(row);
   } else { chat.appendChild(d); }
   chat.scrollTop = chat.scrollHeight; return d;
@@ -139,7 +146,7 @@ async function ask() {
   const text = input.value.trim(); if ((!text && !pendingAttachment) || busy) return;
   chatStarted=true; document.body.classList.add('chat-active');
   if(!history.length) chat.innerHTML='';
-  input.value = ''; const shownText=text || ('Please analyze this file: '+pendingAttachment.name); const attached=pendingAttachment; add(shownText, 'user', attached?.name); const userParts=[{text:shownText}]; if(attached?.text) userParts[0].text+='\\n\\nAttached file ('+attached.name+') contents:\\n'+attached.text; else if(attached) userParts.push({fileAttachment:attached}); history.push({ role: 'user', parts: userParts }); pendingAttachment=null; renderPendingAttachment();
+  input.value = ''; const shownText=text || ('Please analyze this file: '+pendingAttachment.name); const attached=pendingAttachment; add(shownText, 'user', attached?.name, attached?.previewUrl ? {url:attached.previewUrl,mimeType:attached.mimeType} : null); const userParts=[{text:shownText}]; if(attached?.text) userParts[0].text+='\\n\\nAttached file ('+attached.name+') contents:\\n'+attached.text; else if(attached) userParts.push({fileAttachment:attached}); history.push({ role: 'user', parts: userParts }); pendingAttachment=null; renderPendingAttachment();
   const d = add('', 'bot typing-message'); d.innerHTML = '<div class="typing" role="status" aria-label="Nyxelle is typing"><span></span><span></span><span></span></div>'; setSt('think'); busy = true; let full = ''; $('send').disabled = true;
   try {
     const r = await api('/api/chat', { method: 'POST', body: JSON.stringify({ history: history.slice(-20), preferences: prefs }) });
@@ -155,7 +162,6 @@ async function ask() {
       }
     }
     if (!full) { full = 'Hmm, reply ta asheni. Arekbar try korbe? 🥺'; d.classList.remove('typing-message'); d.textContent = full; }
-    const reactions=document.createElement('div'); reactions.className='reaction-row'; ['💜','😂','🥹','✨'].forEach(emoji=>{const b=document.createElement('button');b.className='reaction';b.textContent=emoji;b.onclick=()=>{reactions.querySelectorAll('button').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');};reactions.appendChild(b);}); d.after(reactions);
     history.push({ role: 'model', parts: [{ text: full }] }); history=history.map(item=>({...item,parts:(item.parts||[]).map(part=>part.fileAttachment?{fileReference:{name:part.fileAttachment.name,mimeType:part.fileAttachment.mimeType}}:part)})); SV('ai_history', history); archiveCurrent(); renderHistory();
     cfg.tts ? speak(full) : setSt('idle');
   } catch (e) { d.remove(); history.pop(); add('Error: ' + e.message, 'err'); setSt('idle'); }
@@ -198,9 +204,18 @@ function renderPendingAttachment(){
   let tag=$('pendingFileTag'); if(tag) tag.remove();
   if(!pendingAttachment) return;
   tag=document.createElement('div'); tag.id='pendingFileTag'; tag.className='pending-file-tag';
-  const name=document.createElement('span'); name.textContent='📎 '+pendingAttachment.name;
+  const info=document.createElement('div'); info.className='pending-file-info';
+  const name=document.createElement('span'); name.className='pending-file-name'; name.textContent=pendingAttachment.name;
+  info.appendChild(name);
+  if(pendingAttachment.previewUrl){
+    const media=document.createElement(pendingAttachment.mimeType?.startsWith('video/')?'video':'img');
+    media.className='pending-file-preview'; media.src=pendingAttachment.previewUrl;
+    if(media.tagName==='VIDEO'){media.controls=true;media.playsInline=true;media.preload='metadata';}
+    else media.alt='Selected image preview';
+    info.appendChild(media);
+  }
   const remove=document.createElement('button'); remove.type='button'; remove.textContent='×'; remove.setAttribute('aria-label','Remove attachment'); remove.onclick=()=>{pendingAttachment=null;renderPendingAttachment();};
-  tag.append(name,remove); $('composer').before(tag);
+  tag.append(info,remove); $('composer').before(tag);
 }
 function chooseAttachment(file){
   if(!file) return;
@@ -210,7 +225,7 @@ function chooseAttachment(file){
   if(file.type.startsWith('text/') || /\.(txt|md|csv)$/i.test(file.name)){
     const reader=new FileReader(); reader.onload=()=>{pendingAttachment={name:file.name,mimeType:'text/plain',text:String(reader.result).slice(0,100000)};renderPendingAttachment();}; reader.readAsText(file); return;
   }
-  const reader=new FileReader(); reader.onload=()=>{pendingAttachment={name:file.name,mimeType:file.type,data:String(reader.result).split(',')[1]};renderPendingAttachment();}; reader.readAsDataURL(file);
+  const reader=new FileReader(); reader.onload=()=>{pendingAttachment={name:file.name,mimeType:file.type,data:String(reader.result).split(',')[1],previewUrl:String(reader.result)};renderPendingAttachment();}; reader.readAsDataURL(file);
 }
 $('cameraPick').onclick=()=>{$('attachmentMenu').hidden=true;$('cameraFile').click();};
 $('photosPick').onclick=()=>{$('attachmentMenu').hidden=true;$('photosFile').click();};
