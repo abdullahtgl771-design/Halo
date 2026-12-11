@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AI</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0d0716">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <aside id="side">
+    <nav>
+      <button data-t="tasks" class="on">Tasks</button><button data-t="notes">Notes</button>
+      <button data-t="mem">Memory</button><button data-t="set">Settings</button>
+    </nav>
+    <section id="tasks"><div class="row"><input id="tin" placeholder="Notun task"><button id="tadd">+</button></div><ul id="tlist"></ul></section>
+    <section id="notes" hidden><textarea id="ntext" placeholder="Notes..."></textarea></section>
+    <section id="mem" hidden><ul id="mlist"></ul><small>Kotha bolar shomoy auto shikhe</small></section>
+    <section id="set" hidden>
+      <label>Server URL (APK er jonno)</label><input id="base" placeholder="http://127.0.0.1:3000">
+      <label>Token (optional)</label><input id="tok">
+      <label class="chk"><input type="checkbox" id="tts"> Voice reply</label>
+      <button id="clear">Chat clear</button>
+    </section>
+  </aside>
+  <div class="main">
+    <header>
+      <button id="menu">☰</button><div class="orb" id="orb"></div>
+      <div><b id="nm">Nyra</b><small id="st">online</small></div>
+    </header>
+    <main id="chat"></main>
+    <footer>
+      <button id="mic">🎤</button>
+      <input id="input" placeholder="Kichu bolo..." autocomplete="off">
+      <button id="send">Send</button>
+    </footer>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
