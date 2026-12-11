@@ -129,7 +129,7 @@ async function ask() {
   chatStarted=true; document.body.classList.add('chat-active');
   if(!history.length) chat.innerHTML='';
   input.value = ''; add(text, 'user'); history.push({ role: 'user', parts: [{ text }] });
-  const d = add('…', 'bot'); d.innerHTML = '<div class="typing"><span></span><span></span><span></span></div>'; setSt('think'); busy = true; let full = ''; $('send').disabled = true;
+  const d = add('', 'bot typing-message'); d.innerHTML = '<div class="typing" role="status" aria-label="Nyxelle is typing"><span></span><span></span><span></span></div>'; setSt('think'); busy = true; let full = ''; $('send').disabled = true;
   try {
     const r = await api('/api/chat', { method: 'POST', body: JSON.stringify({ history: history.slice(-20), preferences: prefs }) });
     if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'HTTP ' + r.status);
@@ -140,10 +140,10 @@ async function ask() {
       const parts = buf.split('\n\n'); buf = parts.pop();
       for (const p of parts) {
         if (!p.startsWith('data: ') || p.slice(6) === '[DONE]') continue;
-        full += JSON.parse(p.slice(6)); d.textContent = full; chat.scrollTop = chat.scrollHeight;
+        full += JSON.parse(p.slice(6)); d.classList.remove('typing-message'); d.textContent = full; chat.scrollTop = chat.scrollHeight;
       }
     }
-    if (!full) { full = 'Hmm, reply ta asheni. Arekbar try korbe? 🥺'; d.textContent = full; }
+    if (!full) { full = 'Hmm, reply ta asheni. Arekbar try korbe? 🥺'; d.classList.remove('typing-message'); d.textContent = full; }
     const reactions=document.createElement('div'); reactions.className='reaction-row'; ['💜','😂','🥹','✨'].forEach(emoji=>{const b=document.createElement('button');b.className='reaction';b.textContent=emoji;b.onclick=()=>{reactions.querySelectorAll('button').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');};reactions.appendChild(b);}); d.after(reactions);
     history.push({ role: 'model', parts: [{ text: full }] }); SV('ai_history', history); archiveCurrent(); renderHistory();
     cfg.tts ? speak(full) : setSt('idle');
