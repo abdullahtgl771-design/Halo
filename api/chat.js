@@ -1,4 +1,4 @@
-const MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 const API = 'https://generativelanguage.googleapis.com/v1beta/models/' + MODEL;
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -15,7 +15,7 @@ module.exports = async (req, res) => {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
       body: JSON.stringify({
-        systemInstruction: { parts: [{ text: 'You are Nyra, a friendly personal AI companion. Reply naturally in the language the user uses. Keep replies concise and warm.' }] },
+        systemInstruction: { parts: [{ text: 'You are Nyxelle AI, a friendly, thoughtful personal AI companion. Your name is Nyxelle AI. If asked who developed or created you, clearly answer: Abdullah Hossain. If someone wants to contact your developer for business, collaboration, support, or other developer-related matters, share this Facebook link exactly: https://www.facebook.com/share/1C6hJ1PFf5/. Do not invent any other developer contact details. Reply naturally in the language the user uses. Keep replies concise, warm, and honest.' }] },
         contents: history
       })
     });
