@@ -8,11 +8,13 @@ let sessions = LS('nyxelle_sessions', []);
 let history = LS('ai_history', []);
 let tasks = LS('ai_tasks', []);
 let busy = false, activeSessionId = null, chatStarted = false;
-let prefs = LS('nyxelle_prefs', {theme:'dark',language:'auto',vibe:'all',background:'',profile:''});
+let prefs = LS('nyxelle_prefs', {theme:'dark',language:'auto',vibe:'all',chatSize:'medium',background:'',profile:''});
+if(!['small','medium','large'].includes(prefs.chatSize)) prefs.chatSize='medium';
 if(!prefs.vibe) prefs.vibe='all';
 function applyPrefs(){
   document.documentElement.dataset.theme=prefs.theme||'dark';
-  ['theme','language','vibe'].forEach(k=>{if($(k))$(k).value=prefs[k]||({theme:'dark',language:'auto',vibe:'all'}[k]);});
+  ['theme','language','vibe','chatSize'].forEach(k=>{if($(k))$(k).value=prefs[k]||({theme:'dark',language:'auto',vibe:'all',chatSize:'medium'}[k]);});
+  document.documentElement.dataset.chatSize=prefs.chatSize||'medium';
   document.body.style.setProperty('--wallpaper-image', prefs.background ? 'url("' + prefs.background + '")' : 'url("bg.jpg")');
   document.body.classList.toggle('custom-wallpaper', !!prefs.background);
   $('orb').style.backgroundImage = prefs.profile ? 'url("' + prefs.profile + '")' : '';
@@ -29,7 +31,7 @@ function setAccent(color){
   root.style.setProperty('--line', 'color-mix(in srgb, '+color+' 34%, #3a2658)');
 }
 function savePrefs(){
-  prefs={...prefs,language:$('language').value,vibe:$('vibe').value};
+  prefs={...prefs,language:$('language').value,vibe:$('vibe').value,chatSize:$('chatSize').value};
   SV('nyxelle_prefs',prefs);applyPrefs();
 }
 function readImage(file, callback){
@@ -170,7 +172,7 @@ if (SR) {
   $('mic').onclick = () => { $('mic').classList.add('on'); setSt('listen'); rec.start(); };
 } else $('mic').style.display = 'none';
 $('tts').checked = cfg.tts;
-applyPrefs(); ['language','vibe'].forEach(k=>$(k).onchange=savePrefs);
+applyPrefs(); ['language','vibe','chatSize'].forEach(k=>$(k).onchange=savePrefs);
 const saveCfg = () => { cfg = { ...cfg, base: BACKEND_URL, tts: $('tts').checked }; SV('ai_cfg', cfg); };
 $('tts').onchange = saveCfg;
 $('settingsbtn').onclick = () => {
