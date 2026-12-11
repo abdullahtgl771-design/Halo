@@ -399,3 +399,49 @@ header #orb.has-profile{
 @media(max-width:800px){
   header .orb,header #orb{flex-basis:52px!important;width:52px!important;height:52px!important;min-width:52px;min-height:52px}
 }
+
+
+/* Messenger-style assistant avatar beside each reply; keep header compact */
+header .orb,header #orb{display:none!important}
+.bot-message-row{display:flex;align-items:flex-end;gap:8px;width:100%;margin:0 0 14px}
+.bot-message-row .bot-message-avatar{flex:0 0 28px;width:28px;height:28px;border-radius:50%;overflow:hidden;display:grid;place-items:center;margin-bottom:4px;background:radial-gradient(circle at 35% 25%,#f3dfff,#bd70fa 48%,#55208a);border:1px solid rgba(245,220,255,.58);box-shadow:0 2px 10px rgba(143,65,215,.28);font-size:14px}
+.bot-message-row .bot-message-avatar img{display:block;width:100%;height:100%;object-fit:cover}
+.bot-message-row .msg.bot{margin:0;max-width:min(86%,560px)}
+.bot-message-row .reaction-row{margin-left:0}
+header{height:68px!important;min-height:68px;padding:calc(env(safe-area-inset-top) + 7px) 14px 7px!important;gap:10px!important}
+header #menu{width:42px!important;height:42px!important;min-width:42px!important;font-size:19px!important}
+header .ttl b{font-size:17px!important}
+header .ttl span{font-size:12px!important}
+header #st{font-size:12px!important}
+#side{width:min(78vw,310px)!important;padding:calc(env(safe-area-inset-top) + 10px) 12px max(10px,env(safe-area-inset-bottom))!important;gap:10px!important}
+.drawer-head{min-height:40px!important}
+.drawer-head strong{font-size:21px!important}
+.close-btn{width:38px!important;height:38px!important;font-size:25px!important}
+.history-search{height:42px!important;padding:0 10px!important;border-radius:13px!important}
+.history-search input{height:38px!important;font-size:14px!important}
+.history-heading{font-size:12px!important}
+#side .history-section{font-size:13px}
+#side #historylist{gap:4px!important}
+#side #historylist li{padding:3px 5px!important;border-radius:10px!important}
+#side #historylist li .history-item{font-size:13px!important;padding:6px 5px!important}
+#side .history-action,#side .history-delete{font-size:16px!important;min-width:29px!important;padding:3px 5px!important}
+.drawer-bottom{padding-top:7px!important}
+.settings-entry{min-height:42px!important;padding:8px 11px!important;font-size:13px!important;border-radius:12px!important}
+.settings-entry span{font-size:18px!important}
+#side #set{gap:11px!important}
+.settings-title h2{font-size:18px!important}
+.settings-title button{width:36px!important;height:36px!important}
+.settings-group{gap:7px!important;padding:10px!important;border-radius:14px!important}
+.settings-group h3{font-size:12px!important}
+.settings-group>button{min-height:38px!important;font-size:13px!important}
+.settings-group label{font-size:12px!important}
+#side #language,#side #vibe{height:40px!important;padding:7px 9px!important;font-size:13px!important}
+#side #clear{min-height:38px!important}
+.settings-footer p{font-size:11px!important}
+.settings-footer a{font-size:12px!important}
+.settings-footer small{font-size:9px!important}
+@media(max-width:800px){
+ header{height:66px!important}
+ #side{width:min(78vw,310px)!important}
+ .bot-message-row .msg.bot{max-width:calc(100% - 36px)}
+}
