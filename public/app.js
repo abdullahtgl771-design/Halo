@@ -7,7 +7,7 @@ cfg.base = BACKEND_URL; SV('ai_cfg', cfg);
 let sessions = LS('nyxelle_sessions', []);
 let history = LS('ai_history', []);
 let tasks = LS('ai_tasks', []);
-let busy = false, activeSessionId = null, chatStarted = false;
+let busy = false, activeSessionId = null, chatStarted = false, pendingAttachment = null;
 let prefs = LS('nyxelle_prefs', {theme:'dark',language:'auto',vibe:'all',chatSize:'medium',background:'',profile:''});
 if(!['small','medium','large'].includes(prefs.chatSize)) prefs.chatSize='medium';
 if(!prefs.vibe) prefs.vibe='all';
@@ -81,10 +81,11 @@ const setSt = s => {
   orb.classList.toggle('has-profile',!!prefs.profile);
   $('st').textContent = { idle: 'Online', think: 'Thinking…', listen: 'Listening…', speak: 'Speaking…' }[s];
 };
-function add(text, cls) {
+function add(text, cls, attachmentName) {
   document.body.classList.add('chat-active');
   const d = document.createElement('div'); d.className = 'msg ' + cls;
   d.textContent = text;
+  if (attachmentName) { const fileTag=document.createElement('div'); fileTag.className='message-attachment'; fileTag.textContent='📎 '+attachmentName; d.appendChild(fileTag); }
   if (cls === 'bot' || cls.startsWith('bot ')) {
     const row = document.createElement('div'); row.className = 'bot-message-row';
     const avatar = document.createElement('div'); avatar.className = 'bot-message-avatar';
@@ -120,7 +121,7 @@ function renderChat() {
   chat.innerHTML = '';
   document.body.classList.toggle('chat-active', chatStarted);
   if (!chatStarted) return; // Welcome title and artwork are part of the supplied HTML/CSS.
-  history.forEach(h => add(h.parts?.[0]?.text || '', h.role === 'user' ? 'user' : 'bot'));
+  history.forEach(h => add(h.parts?.[0]?.text || '', h.role === 'user' ? 'user' : 'bot', h.parts?.find(p=>p.fileAttachment)?.fileAttachment?.name));
 }
 function startNewChat() {
   archiveCurrent(); history = []; chatStarted=false; activeSessionId = makeId(); SV('ai_history', []);
@@ -135,10 +136,10 @@ async function init() {
   } catch { setSt('idle'); add('Could not connect to the server. Please try again in a moment.', 'err'); }
 }
 async function ask() {
-  const text = input.value.trim(); if (!text || busy) return;
+  const text = input.value.trim(); if ((!text && !pendingAttachment) || busy) return;
   chatStarted=true; document.body.classList.add('chat-active');
   if(!history.length) chat.innerHTML='';
-  input.value = ''; add(text, 'user'); history.push({ role: 'user', parts: [{ text }] });
+  input.value = ''; const shownText=text || ('Please analyze this file: '+pendingAttachment.name); const attached=pendingAttachment; add(shownText, 'user', attached?.name); const userParts=[{text:shownText}]; if(attached?.text) userParts[0].text+='\\n\\nAttached file ('+attached.name+') contents:\\n'+attached.text; else if(attached) userParts.push({fileAttachment:attached}); history.push({ role: 'user', parts: userParts }); pendingAttachment=null; renderPendingAttachment();
   const d = add('', 'bot typing-message'); d.innerHTML = '<div class="typing" role="status" aria-label="Nyxelle is typing"><span></span><span></span><span></span></div>'; setSt('think'); busy = true; let full = ''; $('send').disabled = true;
   try {
     const r = await api('/api/chat', { method: 'POST', body: JSON.stringify({ history: history.slice(-20), preferences: prefs }) });
@@ -190,9 +191,33 @@ $('backhistory').onclick = () => {
 $('sideclose').onclick = () => $('side').classList.remove('open');
 $('historysearch').oninput = renderHistory;
 $('menu').onclick = () => { $('side').classList.add('open'); $('set').hidden=true; $('historylist').parentElement.hidden=false; $('historysearch').parentElement.hidden=false; $('side').classList.remove('settings-open'); };
-$('clear').onclick = startNewChat;
+$('newchat').onclick = startNewChat;
 $('send').onclick = ask; input.onkeydown = e => { if (e.key === 'Enter') ask(); };
-$('attach').onclick = () => $('side').classList.toggle('open');
+$('attach').onclick = e => { e.stopPropagation(); $('attachmentMenu').hidden = !$('attachmentMenu').hidden; };
+function renderPendingAttachment(){
+  let tag=$('pendingFileTag'); if(tag) tag.remove();
+  if(!pendingAttachment) return;
+  tag=document.createElement('div'); tag.id='pendingFileTag'; tag.className='pending-file-tag';
+  const name=document.createElement('span'); name.textContent='📎 '+pendingAttachment.name;
+  const remove=document.createElement('button'); remove.type='button'; remove.textContent='×'; remove.setAttribute('aria-label','Remove attachment'); remove.onclick=()=>{pendingAttachment=null;renderPendingAttachment();};
+  tag.append(name,remove); $('composer').before(tag);
+}
+function chooseAttachment(file){
+  if(!file) return;
+  const allowed=/^(image\\/(jpeg|png|webp|heic|heif)|video\\/(mp4|webm|quicktime)|application\\/pdf|text\\/(plain|markdown|csv))$/i.test(file.type) || /\\.(txt|md|csv)$/i.test(file.name);
+  if(!allowed){alert('Please choose an image, MP4/WebM video, PDF, TXT, MD or CSV file.');return;}
+  if(file.size>2.5*1024*1024){alert('For now, please choose a file smaller than 2.5 MB.');return;}
+  if(file.type.startsWith('text/') || /\\.(txt|md|csv)$/i.test(file.name)){
+    const reader=new FileReader(); reader.onload=()=>{pendingAttachment={name:file.name,mimeType:'text/plain',text:String(reader.result).slice(0,100000)};renderPendingAttachment();}; reader.readAsText(file); return;
+  }
+  const reader=new FileReader(); reader.onload=()=>{pendingAttachment={name:file.name,mimeType:file.type,data:String(reader.result).split(',')[1]};renderPendingAttachment();}; reader.readAsDataURL(file);
+}
+$('cameraPick').onclick=()=>{$('attachmentMenu').hidden=true;$('cameraFile').click();};
+$('photosPick').onclick=()=>{$('attachmentMenu').hidden=true;$('photosFile').click();};
+$('filesPick').onclick=()=>{$('attachmentMenu').hidden=true;$('docsFile').click();};
+['cameraFile','photosFile','docsFile'].forEach(id=>$(id).onchange=e=>{chooseAttachment(e.target.files[0]);e.target.value='';});
+document.addEventListener('click',e=>{if(!e.target.closest('#attachmentMenu')&&!e.target.closest('#attach'))$('attachmentMenu').hidden=true;});
+
 if (history.length) {
   const legacy = { id: makeId(), title: titleFor(history), updatedAt: Date.now(), messages: history };
   if (!sessions.some(s => JSON.stringify(s.messages) === JSON.stringify(history))) sessions.unshift(legacy);
