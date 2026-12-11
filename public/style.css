@@ -445,3 +445,16 @@ header #st{font-size:12px!important}
  #side{width:min(78vw,310px)!important}
  .bot-message-row .msg.bot{max-width:calc(100% - 36px)}
 }
+
+
+/* User-selectable chat text and message bubble sizing */
+html[data-chat-size="small"] .msg{font-size:13px!important;line-height:1.42!important;padding:10px 12px!important;max-width:82%!important}
+html[data-chat-size="small"] .bot-message-row .msg.bot{max-width:min(82%,520px)!important}
+html[data-chat-size="small"] .bot-message-row .bot-message-avatar{width:25px;height:25px;flex-basis:25px}
+html[data-chat-size="small"] #input{font-size:14px!important}
+html[data-chat-size="medium"] .msg{font-size:15px!important;line-height:1.5!important;padding:12px 15px!important;max-width:86%!important}
+html[data-chat-size="medium"] .bot-message-row .msg.bot{max-width:min(86%,540px)!important}
+html[data-chat-size="medium"] #input{font-size:15px!important}
+html[data-chat-size="large"] .msg{font-size:16px!important;line-height:1.55!important;max-width:88%!important}
+html[data-chat-size="large"] .bot-message-row .msg.bot{max-width:min(88%,560px)!important}
+html[data-chat-size="large"] #input{font-size:17px!important}
