@@ -28,18 +28,21 @@ function savePrefs(){
 }
 function readImage(file, callback){
   if(!file || !file.type.startsWith('image/')) return;
-  if(file.size > 8*1024*1024){alert('Please choose an image under 8 MB.');return;}
+  if(file.size > 15*1024*1024){alert('Please choose an image under 15 MB.');return;}
   const reader=new FileReader();
   reader.onload=()=>{
     const img=new Image();
     img.onload=()=>{
-      const canvas=document.createElement('canvas');canvas.width=48;canvas.height=48;
-      const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(img,0,0,48,48);
-      const data=ctx.getImageData(0,0,48,48).data;let r=0,g=0,b=0,n=0;
+      const sample=document.createElement('canvas');sample.width=48;sample.height=48;
+      const sctx=sample.getContext('2d',{willReadFrequently:true});sctx.drawImage(img,0,0,48,48);
+      const data=sctx.getImageData(0,0,48,48).data;let r=0,g=0,b=0,n=0;
       for(let i=0;i<data.length;i+=16){if(data[i+3]<180)continue;r+=data[i];g+=data[i+1];b+=data[i+2];n++;}
       if(n){r=Math.round(r/n);g=Math.round(g/n);b=Math.round(b/n);}
       const accent='rgb('+Math.round(r*.78)+','+Math.round(g*.78)+','+Math.round(b*.78)+')';
-      callback(reader.result,accent);
+      const scale=Math.min(1,1280/Math.max(img.width,img.height));
+      const out=document.createElement('canvas');out.width=Math.max(1,Math.round(img.width*scale));out.height=Math.max(1,Math.round(img.height*scale));
+      out.getContext('2d').drawImage(img,0,0,out.width,out.height);
+      callback(out.toDataURL('image/jpeg',.82),accent);
     };
     img.src=reader.result;
   };
