@@ -53,6 +53,7 @@ module.exports = async (req, res) => {
     for (const entry of history) {
       const parts = [];
       for (const part of (entry.parts || [])) {
+        if (part.fileReference) continue;
         if (!part.fileAttachment) { parts.push(part); continue; }
         const file = part.fileAttachment;
         if (file.mimeType?.startsWith('video/')) parts.push(await geminiVideoPart(file));
