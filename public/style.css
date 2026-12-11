@@ -142,11 +142,7 @@ body.chat-active #attach,body.chat-active #mic,body.chat-active #send{width:42px
 html,body{height:100%;margin:0;overflow:hidden}
 body{background:#090411;color:#f5efff}
 .app{position:relative;display:block;width:100%;height:100dvh;overflow:hidden;background:#090411}
-.bg{position:absolute;inset:0;z-index:0;background:
- radial-gradient(ellipse at 52% 34%,rgba(109,23,155,.42),transparent 38%),
- radial-gradient(ellipse at 50% 75%,rgba(74,15,112,.38),transparent 50%),
- radial-gradient(ellipse at 12% 8%,rgba(150,35,180,.25),transparent 25%),
- linear-gradient(180deg,#080411,#160721 56%,#080411);transition:filter .6s,transform .6s}
+.bg{position:absolute;inset:0;z-index:0;background-image:var(--wallpaper-image),radial-gradient(ellipse at 52% 34%,rgba(109,23,155,.42),transparent 38%),radial-gradient(ellipse at 50% 75%,rgba(74,15,112,.38),transparent 50%),radial-gradient(ellipse at 12% 8%,rgba(150,35,180,.25),transparent 25%),linear-gradient(180deg,#080411,#160721 56%,#080411);background-position:center;background-size:cover;background-repeat:no-repeat;transition:filter .6s,transform .6s}
 .bg:before{content:"";position:absolute;inset:0;background-image:radial-gradient(circle at 15% 18%,#d15bff55 0 1px,transparent 2px),radial-gradient(circle at 78% 32%,#e9a5ff66 0 1px,transparent 2px),radial-gradient(circle at 22% 72%,#c35aff66 0 1px,transparent 2px);background-size:90px 110px,130px 150px,170px 180px;opacity:.6}
 .veil{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(8,3,20,.48),transparent 28%,rgba(8,3,20,.10) 60%,rgba(8,3,20,.78))}
 .main{position:absolute;inset:0;z-index:2;display:block;min-width:0;height:100dvh;background:transparent}
