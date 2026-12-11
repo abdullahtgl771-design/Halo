@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Dancing+Script:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=messenger-avatar-compact-v5">
+<link rel="stylesheet" href="style.css?v=compact-attach-menu-v8">
 </head>
 <body>
 <div class="app" id="app">
@@ -76,15 +76,16 @@
     <main id="chat"></main>
     <div class="bottom" id="bottom">
       <div class="pill glass" id="pill">Chat</div>
+      <input id="cameraFile" type="file" accept="image/*" capture="environment" hidden>
+      <input id="photosFile" type="file" accept="image/*,video/*" hidden>
+      <input id="docsFile" type="file" accept="application/pdf,text/plain,text/markdown,text/csv,.txt,.md,.csv" hidden>
+      <div class="dock glass" id="composer">
       <div class="attachment-menu glass" id="attachmentMenu" hidden>
         <button type="button" id="cameraPick"><span>📷</span> Camera</button>
         <button type="button" id="photosPick"><span>▧</span> Photos</button>
         <button type="button" id="filesPick"><span>📄</span> Files</button>
       </div>
-      <input id="cameraFile" type="file" accept="image/*" capture="environment" hidden>
-      <input id="photosFile" type="file" accept="image/*,video/*" hidden>
-      <input id="docsFile" type="file" accept="application/pdf,text/plain,text/markdown,text/csv,.txt,.md,.csv" hidden>
-      <div class="dock glass" id="composer">
+
         <input id="input" placeholder="Message Nyxelle..." autocomplete="off">
         <button class="ic" id="attach" aria-label="Tools"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
         <button class="ic" id="mic" aria-label="Voice input"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
@@ -93,6 +94,6 @@
     </div>
   </div>
 </div>
-<script src="app.js?v=attach-newchat-v7"></script>
+<script src="app.js?v=compact-attach-menu-v8"></script>
 </body>
 </html>
