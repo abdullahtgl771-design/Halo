@@ -3,7 +3,7 @@ const LS = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } 
 const SV = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 const BACKEND_URL = 'https://nyra-backend-abdullah-hossain.vercel.app';
 let cfg = LS('ai_cfg', { base: BACKEND_URL, token: '', tts: false });
-if (!cfg.base) { cfg.base = BACKEND_URL; SV('ai_cfg', cfg); }
+if (cfg.base !== BACKEND_URL) { cfg.base = BACKEND_URL; SV('ai_cfg', cfg); }
 let history = LS('ai_history', []), tasks = LS('ai_tasks', []), busy = false;
 const api = (p, o = {}) => fetch((cfg.base || '') + p, { ...o, headers: { 'Content-Type': 'application/json', 'x-token': cfg.token || '' } });
 const chat = $('chat'), input = $('input');
