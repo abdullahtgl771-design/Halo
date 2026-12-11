@@ -3,27 +3,58 @@ const LS = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } 
 const SV = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 const BACKEND_URL = window.location.origin;
 let cfg = LS('ai_cfg', { base: BACKEND_URL, token: '', tts: false });
-if (cfg.base !== BACKEND_URL) { cfg.base = BACKEND_URL; SV('ai_cfg', cfg); }
-let history = LS('ai_history', []), tasks = LS('ai_tasks', []), busy = false;
+cfg.base = BACKEND_URL; SV('ai_cfg', cfg);
+let sessions = LS('nyxelle_sessions', []);
+let history = LS('ai_history', []);
+let tasks = LS('ai_tasks', []);
+let busy = false, activeSessionId = null;
 const api = (p, o = {}) => fetch((cfg.base || '') + p, { ...o, headers: { 'Content-Type': 'application/json', 'x-token': cfg.token || '' } });
 const chat = $('chat'), input = $('input');
-const setSt = s => { $('orb').className = 'orb ' + s; $('st').textContent = { idle: 'online', think: 'bhabche...', listen: 'shunche...', speak: 'bolche...' }[s]; };
-
+const makeId = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+const titleFor = h => (h.find(x => x.role === 'user')?.parts?.[0]?.text || 'New conversation').slice(0,42);
+const setSt = s => { $('orb').className = 'orb ' + s; $('st').textContent = { idle: 'Online', think: 'Thinking…', listen: 'Listening…', speak: 'Speaking…' }[s]; };
 function add(text, cls) {
   const d = document.createElement('div'); d.className = 'msg ' + cls; d.textContent = text;
   chat.appendChild(d); chat.scrollTop = chat.scrollHeight; return d;
 }
-history.forEach(h => add(h.parts[0].text, h.role === 'user' ? 'user' : 'bot'));
-
+function archiveCurrent() {
+  if (!history.length) return;
+  const id = activeSessionId || makeId();
+  const existing = sessions.findIndex(s => s.id === id);
+  const item = { id, title: titleFor(history), updatedAt: Date.now(), messages: history };
+  if (existing >= 0) sessions[existing] = item; else sessions.unshift(item);
+  sessions = sessions.slice(0,80); SV('nyxelle_sessions', sessions);
+}
+function renderHistory() {
+  const list = $('historylist'); list.innerHTML = '';
+  sessions.slice().sort((a,b) => b.updatedAt-a.updatedAt).forEach(session => {
+    const li = document.createElement('li');
+    const open = document.createElement('button'); open.className = 'history-item'; open.textContent = session.title || 'New conversation';
+    open.onclick = () => { archiveCurrent(); history = session.messages || []; activeSessionId = session.id; SV('ai_history', history); renderChat(); renderHistory(); if (innerWidth <= 800) $('side').classList.remove('open'); };
+    const del = document.createElement('button'); del.className = 'history-delete'; del.textContent = '×'; del.title = 'Delete chat';
+    del.onclick = e => { e.stopPropagation(); sessions = sessions.filter(s => s.id !== session.id); SV('nyxelle_sessions', sessions); renderHistory(); };
+    li.append(open, del); list.appendChild(li);
+  });
+}
+function renderChat() {
+  chat.innerHTML = '';
+  history.forEach(h => add(h.parts?.[0]?.text || '', h.role === 'user' ? 'user' : 'bot'));
+  if (!history.length) add('Heyyy! Ami Nyxelle 💜 Ki obostha? Ajke ki niye golpo korbi?', 'bot');
+}
+function startNewChat() {
+  archiveCurrent(); history = []; activeSessionId = makeId(); SV('ai_history', []);
+  renderChat(); renderHistory(); input.focus();
+  document.querySelectorAll('nav button').forEach(x => x.classList.remove('on'));
+  ['tasks','notes','mem','set'].forEach(s => $(s).hidden = true);
+  if (innerWidth <= 800) $('side').classList.remove('open');
+}
 async function init() {
   try {
-    const c = await (await api('/api/config')).json();
-    $('nm').textContent = c.name; document.title = c.name + ' AI'; input.placeholder = c.name + ' ke kichu bolo...';
-    if (!history.length) add('Hey, ami ' + c.name + '. Kemon acho?', 'bot');
+    const r = await api('/api/config'); if (!r.ok) throw new Error('HTTP ' + r.status);
+    const c = await r.json(); $('nm').textContent = 'Nyxelle AI'; document.title = 'Nyxelle AI'; input.placeholder = 'Message Nyxelle...';
     loadMem();
-  } catch { add('Server e connect hoy nai. Settings e Server URL dekho.', 'err'); }
+  } catch { setSt('idle'); add('Could not connect to the server. Please try again in a moment.', 'err'); }
 }
-
 async function ask() {
   const text = input.value.trim(); if (!text || busy) return;
   input.value = ''; add(text, 'user'); history.push({ role: 'user', parts: [{ text }] });
@@ -41,19 +72,17 @@ async function ask() {
         full += JSON.parse(p.slice(6)); d.textContent = full; chat.scrollTop = chat.scrollHeight;
       }
     }
-    if (!full) { full = '(khali reply)'; d.textContent = full; }
-    history.push({ role: 'model', parts: [{ text: full }] }); SV('ai_history', history.slice(-40));
+    if (!full) { full = 'Hmm, amar reply ta asheni. Arekbar bolbi? 🥺'; d.textContent = full; }
+    history.push({ role: 'model', parts: [{ text: full }] }); SV('ai_history', history); archiveCurrent(); renderHistory();
     cfg.tts ? speak(full) : setSt('idle');
     setTimeout(loadMem, 5000);
   } catch (e) { d.remove(); history.pop(); add('Error: ' + e.message, 'err'); setSt('idle'); }
   busy = false;
 }
-
 function speak(t) {
   speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'bn-BD';
   u.onstart = () => setSt('speak'); u.onend = u.onerror = () => setSt('idle'); speechSynthesis.speak(u);
 }
-
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 if (SR) {
   const rec = new SR(); rec.lang = 'bn-BD';
@@ -61,8 +90,6 @@ if (SR) {
   rec.onend = () => { $('mic').classList.remove('on'); if (!busy) setSt('idle'); };
   $('mic').onclick = () => { $('mic').classList.add('on'); setSt('listen'); rec.start(); };
 } else $('mic').style.display = 'none';
-
-// tasks
 function renderTasks() {
   $('tlist').innerHTML = '';
   tasks.forEach((t, i) => {
@@ -76,35 +103,34 @@ function renderTasks() {
 }
 $('tadd').onclick = () => { const t = $('tin').value.trim(); if (t) { tasks.push({ t, d: false }); $('tin').value = ''; SV('ai_tasks', tasks); renderTasks(); } };
 $('tin').onkeydown = e => { if (e.key === 'Enter') $('tadd').click(); };
-
-// notes
 $('ntext').value = LS('ai_notes', ''); $('ntext').oninput = () => SV('ai_notes', $('ntext').value);
-
-// memory
 async function loadMem() {
   try {
-    const { facts } = await (await api('/api/memory')).json();
-    $('mlist').innerHTML = '';
-    facts.forEach(f => {
-      const li = document.createElement('li'); li.innerHTML = '<span></span><button>✕</button>';
+    const { facts } = await (await api('/api/memory')).json(); $('mlist').innerHTML = '';
+    (facts || []).forEach(f => {
+      const li = document.createElement('li'); li.innerHTML = '<span></span><button>×</button>';
       li.querySelector('span').textContent = f;
-      li.querySelector('button').onclick = async () => {
-        await api('/api/memory', { method: 'POST', body: JSON.stringify({ facts: facts.filter(x => x !== f) }) }); loadMem();
-      };
+      li.querySelector('button').onclick = async () => { await api('/api/memory', { method: 'POST', body: JSON.stringify({ facts: facts.filter(x => x !== f) }) }); loadMem(); };
       $('mlist').appendChild(li);
     });
   } catch {}
 }
-
-// settings + tabs
 $('base').value = cfg.base; $('tok').value = cfg.token; $('tts').checked = cfg.tts;
-const saveCfg = () => { cfg = { base: $('base').value.trim().replace(/\/$/, ''), token: $('tok').value.trim(), tts: $('tts').checked }; SV('ai_cfg', cfg); };
-['base', 'tok'].forEach(i => $(i).onchange = () => { saveCfg(); init(); }); $('tts').onchange = saveCfg;
+$('base').disabled = true; $('base').value = 'Connected automatically';
+const saveCfg = () => { cfg = { base: BACKEND_URL, token: $('tok').value.trim(), tts: $('tts').checked }; SV('ai_cfg', cfg); };
+$('tok').onchange = saveCfg; $('tts').onchange = saveCfg;
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
   document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
   ['tasks', 'notes', 'mem', 'set'].forEach(s => $(s).hidden = s !== b.dataset.t);
 });
 $('menu').onclick = () => $('side').classList.toggle('open');
-$('clear').onclick = () => { history = []; SV('ai_history', []); chat.innerHTML = ''; add('Chat clear hoyeche.', 'bot'); };
+$('newchat').onclick = startNewChat;
+$('clear').onclick = startNewChat;
 $('send').onclick = ask; input.onkeydown = e => { if (e.key === 'Enter') ask(); };
-renderTasks(); init();
+if (history.length) {
+  const legacy = { id: makeId(), title: titleFor(history), updatedAt: Date.now(), messages: history };
+  if (!sessions.some(s => JSON.stringify(s.messages) === JSON.stringify(history))) sessions.unshift(legacy);
+  SV('nyxelle_sessions', sessions.slice(0,80));
+}
+history = []; activeSessionId = makeId(); SV('ai_history', []);
+renderHistory(); renderChat(); renderTasks(); init();
