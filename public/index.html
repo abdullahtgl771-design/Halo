@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="bn">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -12,33 +12,38 @@
 <body>
 <div class="app">
   <aside id="side">
+    <div class="side-top"><button id="newchat" class="newchat">＋ New Chat</button></div>
+    <section class="history-section">
+      <h3>Chat History</h3>
+      <ul id="historylist"></ul>
+    </section>
     <nav>
       <button data-t="tasks" class="on">Tasks</button><button data-t="notes">Notes</button>
       <button data-t="mem">Memory</button><button data-t="set">Settings</button>
     </nav>
-    <section id="tasks"><div class="row"><input id="tin" placeholder="Notun task"><button id="tadd">+</button></div><ul id="tlist"></ul></section>
-    <section id="notes" hidden><textarea id="ntext" placeholder="Notes..."></textarea></section>
-    <section id="mem" hidden><ul id="mlist"></ul><small>Kotha bolar shomoy auto shikhe</small></section>
+    <section id="tasks"><div class="row"><input id="tin" placeholder="New task"><button id="tadd">+</button></div><ul id="tlist"></ul></section>
+    <section id="notes" hidden><textarea id="ntext" placeholder="Write your notes..."></textarea></section>
+    <section id="mem" hidden><ul id="mlist"></ul><small>Things Nyxelle remembers</small></section>
     <section id="set" hidden>
-      <label>Server URL (APK er jonno)</label><input id="base" placeholder="http://127.0.0.1:3000">
-      <label>Token (optional)</label><input id="tok">
-      <label class="chk"><input type="checkbox" id="tts"> Voice reply</label>
-      <button id="clear">Chat clear</button>
+      <label>Server URL</label><input id="base" placeholder="https://your-server.vercel.app">
+      <label>Access token (optional)</label><input id="tok">
+      <label class="chk"><input type="checkbox" id="tts"> Voice replies</label>
+      <button id="clear">Clear Current Chat</button>
     </section>
   </aside>
   <div class="main">
     <header>
-      <button id="menu">☰</button><div class="orb" id="orb"></div>
-      <div><b id="nm">Nyxelle AI</b><small id="st">online</small></div>
+      <button id="menu" aria-label="Open menu">☰</button><div class="orb" id="orb"></div>
+      <div><b id="nm">Nyxelle AI</b><small id="st">Online</small></div>
     </header>
     <main id="chat"></main>
     <footer>
-      <button id="mic">🎤</button>
-      <input id="input" placeholder="Kichu bolo..." autocomplete="off">
+      <button id="mic" aria-label="Voice input">🎤</button>
+      <input id="input" placeholder="Message Nyxelle..." autocomplete="off">
       <button id="send">Send</button>
     </footer>
   </div>
 </div>
-<script src="app.js?v=nyxelle-20261212-1"></script>
+<script src="app.js?v=nyxelle-history-20261212-2"></script>
 </body>
 </html>
