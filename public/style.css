@@ -475,3 +475,6 @@ html[data-chat-size="large"] #input{font-size:17px!important}
 .message-attachment{display:block;margin-top:7px;padding:6px 9px;border-radius:10px;background:rgba(255,255,255,.10);font-size:12px;opacity:.88}
 #composer{position:relative}
 @media(max-width:520px){.attachment-menu{left:8px;right:8px;justify-content:space-between;gap:5px;padding:7px}.attachment-menu button{flex:1;justify-content:center;padding:7px 5px;font-size:11px}.pending-file-tag{max-width:calc(100% - 28px)}}
+
+#composer{overflow:visible!important}
+.attachment-menu{left:5px;bottom:calc(100% + 8px)}
