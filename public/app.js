@@ -8,10 +8,11 @@ let sessions = LS('nyxelle_sessions', []);
 let history = LS('ai_history', []);
 let tasks = LS('ai_tasks', []);
 let busy = false, activeSessionId = null, chatStarted = false;
-let prefs = LS('nyxelle_prefs', {theme:'dark',language:'auto',vibe:'playful',background:'',profile:''});
+let prefs = LS('nyxelle_prefs', {theme:'dark',language:'auto',vibe:'all',background:'',profile:''});
+if(!prefs.vibe) prefs.vibe='all';
 function applyPrefs(){
   document.documentElement.dataset.theme=prefs.theme||'dark';
-  ['theme','language','vibe'].forEach(k=>{if($(k))$(k).value=prefs[k]||({theme:'dark',language:'auto',vibe:'playful'}[k]);});
+  ['theme','language','vibe'].forEach(k=>{if($(k))$(k).value=prefs[k]||({theme:'dark',language:'auto',vibe:'all'}[k]);});
   document.body.style.setProperty('--wallpaper-image', prefs.background ? 'url("' + prefs.background + '")' : 'url("bg.jpg")');
   document.body.classList.toggle('custom-wallpaper', !!prefs.background);
   $('orb').style.backgroundImage = prefs.profile ? 'url("' + prefs.profile + '")' : '';
@@ -28,7 +29,7 @@ function setAccent(color){
   root.style.setProperty('--line', 'color-mix(in srgb, '+color+' 34%, #3a2658)');
 }
 function savePrefs(){
-  prefs={...prefs,theme:$('theme').value,language:$('language').value,vibe:$('vibe').value};
+  prefs={...prefs,language:$('language').value,vibe:$('vibe').value};
   SV('nyxelle_prefs',prefs);applyPrefs();
 }
 function readImage(file, callback){
@@ -94,7 +95,8 @@ function archiveCurrent() {
 }
 function renderHistory() {
   const list = $('historylist'); list.innerHTML = '';
-  sessions.slice().sort((a,b) => b.updatedAt-a.updatedAt).forEach(session => {
+  const query=($('historysearch')?.value||'').trim().toLowerCase();
+  sessions.slice().sort((a,b) => b.updatedAt-a.updatedAt).filter(session => (session.title||'New conversation').toLowerCase().includes(query)).forEach(session => {
     const li = document.createElement('li');
     const open = document.createElement('button'); open.className = 'history-item'; open.textContent = session.title || 'New conversation';
     open.onclick = () => { archiveCurrent(); history = session.messages || []; chatStarted=history.length>0; activeSessionId = session.id; SV('ai_history', history); renderChat(); renderHistory(); if (innerWidth <= 800) $('side').classList.remove('open'); };
@@ -113,7 +115,7 @@ function renderChat() {
 function startNewChat() {
   archiveCurrent(); history = []; chatStarted=false; activeSessionId = makeId(); SV('ai_history', []);
   renderChat(); renderHistory(); input.focus();
-  document.querySelectorAll('nav button').forEach(x => x.classList.remove('on'));
+  $('set').hidden=true; $('historylist').parentElement.hidden=false; $('historysearch').parentElement.hidden=false; $('side').classList.remove('settings-open');
   ['tasks','notes','mem','set'].forEach(s => $(s).hidden = true);
   if (innerWidth <= 800) $('side').classList.remove('open');
 }
@@ -187,16 +189,25 @@ async function loadMem() {
     });
   } catch {}
 }
-$('base').value = cfg.base; $('tok').value = cfg.token; $('tts').checked = cfg.tts;
-applyPrefs(); ['theme','language','vibe'].forEach(k=>$(k).onchange=savePrefs);
-$('base').disabled = true; $('base').value = 'Connected automatically';
-const saveCfg = () => { cfg = { base: BACKEND_URL, token: $('tok').value.trim(), tts: $('tts').checked }; SV('ai_cfg', cfg); };
-$('tok').onchange = saveCfg; $('tts').onchange = saveCfg;
-document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
-  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
-  ['tasks', 'notes', 'mem', 'set'].forEach(s => $(s).hidden = s !== b.dataset.t);
-});
-$('menu').onclick = () => $('side').classList.toggle('open');
+$('tts').checked = cfg.tts;
+applyPrefs(); ['language','vibe'].forEach(k=>$(k).onchange=savePrefs);
+const saveCfg = () => { cfg = { ...cfg, base: BACKEND_URL, tts: $('tts').checked }; SV('ai_cfg', cfg); };
+$('tts').onchange = saveCfg;
+$('settingsbtn').onclick = () => {
+  $('set').hidden=false;
+  $('historylist').parentElement.hidden=true;
+  $('historysearch').parentElement.hidden=true;
+  $('side').classList.add('settings-open');
+};
+$('backhistory').onclick = () => {
+  $('set').hidden=true;
+  $('historylist').parentElement.hidden=false;
+  $('historysearch').parentElement.hidden=false;
+  $('side').classList.remove('settings-open');
+};
+$('sideclose').onclick = () => $('side').classList.remove('open');
+$('historysearch').oninput = renderHistory;
+$('menu').onclick = () => { $('side').classList.add('open'); $('set').hidden=true; $('historylist').parentElement.hidden=false; $('historysearch').parentElement.hidden=false; $('side').classList.remove('settings-open'); };
 $('newchat').onclick = startNewChat;
 $('clear').onclick = startNewChat;
 $('send').onclick = ask; input.onkeydown = e => { if (e.key === 'Enter') ask(); };
