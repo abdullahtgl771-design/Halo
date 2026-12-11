@@ -122,7 +122,6 @@ async function init() {
   try {
     const r = await api('/api/config'); if (!r.ok) throw new Error('HTTP ' + r.status);
     const c = await r.json(); $('nm').textContent = 'Nyxelle AI'; document.title = 'Nyxelle AI'; input.placeholder = 'Message Nyxelle...';
-    loadMem();
   } catch { setSt('idle'); add('Could not connect to the server. Please try again in a moment.', 'err'); }
 }
 async function ask() {
@@ -148,7 +147,6 @@ async function ask() {
     const reactions=document.createElement('div'); reactions.className='reaction-row'; ['💜','😂','🥹','✨'].forEach(emoji=>{const b=document.createElement('button');b.className='reaction';b.textContent=emoji;b.onclick=()=>{reactions.querySelectorAll('button').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');};reactions.appendChild(b);}); d.after(reactions);
     history.push({ role: 'model', parts: [{ text: full }] }); SV('ai_history', history); archiveCurrent(); renderHistory();
     cfg.tts ? speak(full) : setSt('idle');
-    setTimeout(loadMem, 5000);
   } catch (e) { d.remove(); history.pop(); add('Error: ' + e.message, 'err'); setSt('idle'); }
   busy = false; $('send').disabled = false;
 }
@@ -163,31 +161,6 @@ if (SR) {
   rec.onend = () => { $('mic').classList.remove('on'); if (!busy) setSt('idle'); };
   $('mic').onclick = () => { $('mic').classList.add('on'); setSt('listen'); rec.start(); };
 } else $('mic').style.display = 'none';
-function renderTasks() {
-  $('tlist').innerHTML = '';
-  tasks.forEach((t, i) => {
-    const li = document.createElement('li'); if (t.d) li.className = 'done';
-    li.innerHTML = '<input type="checkbox" ' + (t.d ? 'checked' : '') + '><span></span><button>✕</button>';
-    li.querySelector('span').textContent = t.t;
-    li.querySelector('input').onchange = () => { t.d = !t.d; SV('ai_tasks', tasks); renderTasks(); };
-    li.querySelector('button').onclick = () => { tasks.splice(i, 1); SV('ai_tasks', tasks); renderTasks(); };
-    $('tlist').appendChild(li);
-  });
-}
-$('tadd').onclick = () => { const t = $('tin').value.trim(); if (t) { tasks.push({ t, d: false }); $('tin').value = ''; SV('ai_tasks', tasks); renderTasks(); } };
-$('tin').onkeydown = e => { if (e.key === 'Enter') $('tadd').click(); };
-$('ntext').value = LS('ai_notes', ''); $('ntext').oninput = () => SV('ai_notes', $('ntext').value);
-async function loadMem() {
-  try {
-    const { facts } = await (await api('/api/memory')).json(); $('mlist').innerHTML = '';
-    (facts || []).forEach(f => {
-      const li = document.createElement('li'); li.innerHTML = '<span></span><button>×</button>';
-      li.querySelector('span').textContent = f;
-      li.querySelector('button').onclick = async () => { await api('/api/memory', { method: 'POST', body: JSON.stringify({ facts: facts.filter(x => x !== f) }) }); loadMem(); };
-      $('mlist').appendChild(li);
-    });
-  } catch {}
-}
 $('tts').checked = cfg.tts;
 applyPrefs(); ['language','vibe'].forEach(k=>$(k).onchange=savePrefs);
 const saveCfg = () => { cfg = { ...cfg, base: BACKEND_URL, tts: $('tts').checked }; SV('ai_cfg', cfg); };
@@ -217,6 +190,6 @@ if (history.length) {
   SV('nyxelle_sessions', sessions.slice(0,80));
 }
 history = []; activeSessionId = makeId(); SV('ai_history', []);
-renderHistory(); renderChat(); renderTasks(); applyPrefs();
+renderHistory(); renderChat(); applyPrefs();
 new ResizeObserver(()=>document.documentElement.style.setProperty('--dockh', $('bottom').offsetHeight+'px')).observe($('bottom'));
 init();
