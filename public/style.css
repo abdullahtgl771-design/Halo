@@ -186,3 +186,15 @@ body.chat-active main#chat{padding-bottom:105px}
 @media(max-width:800px){header{padding-left:20px;padding-right:20px}main#chat{padding-left:14px;padding-right:14px}.bottom{left:0;right:0;padding-left:18px;padding-right:18px}.hero{top:64%}}
 @media(prefers-reduced-motion:no-preference){.bg{animation:wallpaperPulse 9s ease-in-out infinite alternate}}
 @keyframes wallpaperPulse{to{filter:saturate(1.18) brightness(1.06)}}
+
+/* Preserve the existing drawer navigation in the new visual shell */
+#side{position:absolute;top:0;bottom:0;left:0;width:min(86%,320px);padding:max(14px,env(safe-area-inset-top)) 14px 14px;z-index:10;transform:translateX(-105%);transition:transform .3s;background:rgba(16,9,30,.90);backdrop-filter:blur(24px);border-right:1px solid var(--line);overflow-y:auto}
+#side.open{transform:translateX(0)}
+#side .history-section{min-height:90px}
+#side .history-section h3{font-size:13px;opacity:.65;margin:4px 6px 8px}
+#side .history-item{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#side .history-action,#side .history-delete{padding:4px 7px;background:transparent;border:0;color:inherit}
+#side .personalize-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#side .personalize-actions button{font-size:12px;padding:10px 8px;min-height:44px}
+#side #theme,#side #language,#side #vibe{background:rgba(255,255,255,.07);color:#fff;border:1px solid var(--line);padding:10px;border-radius:10px;width:100%}
+#side .settings-note{font-size:11px;line-height:1.5}
