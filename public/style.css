@@ -77,3 +77,62 @@ body.custom-wallpaper:before{content:"";position:fixed;inset:0;pointer-events:no
 .orb.has-profile{background-position:center;background-size:cover;background-repeat:no-repeat;border:2px solid var(--pri);box-shadow:0 0 22px color-mix(in srgb,var(--pri),transparent 45%)}
 .personalize-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .personalize-actions button{font-size:12px;padding:10px 8px;min-height:44px}
+
+
+/* Nyxelle immersive home — glass composer and adaptive scroll tint */
+:root{--glass-tint:rgba(68,24,112,.24);--glass-blur:26px}
+html,body{min-height:100%;overflow:hidden}
+body{background:radial-gradient(ellipse at 50% 34%,#39105f 0%,#170927 48%,#080411 100%);background-attachment:fixed}
+.app,.main{height:100dvh;min-height:0}
+.main{position:relative;background:transparent}
+header{position:absolute;z-index:4;top:0;left:0;right:0;height:86px!important;padding:calc(env(safe-area-inset-top) + 12px) 22px 12px;background:linear-gradient(180deg,rgba(8,3,20,.64),transparent);border:0;backdrop-filter:blur(10px)}
+header #menu{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:rgba(245,224,255,.12);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(18px);font-size:23px}
+header .orb{display:none}
+header #nm{font-size:20px;font-weight:600;text-shadow:0 2px 10px #000}
+header #st{font-size:14px;color:#e2d2ef}
+main#chat{position:absolute;inset:0;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;padding:90px 18px 150px;gap:12px;scrollbar-width:none}
+main#chat::-webkit-scrollbar{display:none}
+.welcome-scene{position:relative;isolation:isolate;display:flex;flex:1;min-height:540px;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 12px 28px;overflow:hidden}
+.welcome-art{position:absolute;inset:-85px -25px 10px;z-index:-1;overflow:hidden;background:
+ radial-gradient(ellipse at 50% 43%,rgba(173,54,255,.30),transparent 36%),
+ radial-gradient(ellipse at 48% 65%,rgba(98,25,155,.46),transparent 56%),
+ radial-gradient(ellipse at 50% 100%,rgba(123,36,174,.28),transparent 50%),
+ radial-gradient(ellipse at 20% 12%,rgba(154,39,202,.20),transparent 25%),
+ linear-gradient(180deg,#080412 0%,#12051f 55%,#080411 100%)}
+.welcome-art:before{content:"";position:absolute;width:min(78vw,420px);height:min(78vw,420px);border-radius:50%;left:50%;top:35%;transform:translate(-50%,-50%);background:radial-gradient(circle at 38% 35%,#5c237a 0 8%,#21102f 34%,#0b0613 68%);box-shadow:0 0 75px #a22bdf55,0 0 140px #60129b33;filter:blur(1px)}
+.welcome-art:after{content:"";position:absolute;inset:0;background:repeating-radial-gradient(circle at 50% 40%,transparent 0 48px,rgba(199,91,255,.055) 49px 50px,transparent 51px 88px);mask-image:linear-gradient(transparent,#000 25%,#000 75%,transparent)}
+.glow-orb{position:absolute;left:50%;top:38%;width:min(62vw,320px);height:min(62vw,320px);transform:translate(-50%,-50%);border-radius:48% 52% 50% 50%;background:radial-gradient(ellipse at 50% 30%,rgba(255,186,255,.24),rgba(156,54,218,.16) 35%,transparent 70%);filter:blur(20px)}
+.butterfly{position:absolute;top:27%;right:17%;font-size:46px;color:#e8a5ff;text-shadow:0 0 22px #cf5bff;transform:rotate(20deg)}
+.heart{position:absolute;color:#ed8dff;font-size:52px;text-shadow:0 0 16px #ce55ff;line-height:1}
+.heart-one{left:10%;top:34%;transform:rotate(-20deg)}.heart-two{right:8%;top:46%;transform:rotate(18deg)}
+.sparkle{position:absolute;left:22%;top:57%;font-size:32px;color:#ffe6a6;text-shadow:0 0 18px #ffd0ff}
+.welcome-brand{text-align:center;margin:0 0 34px;text-shadow:0 3px 24px #08010f}
+.welcome-title{font-family:Georgia,serif;font-style:italic;font-size:clamp(42px,11vw,76px);font-weight:600;letter-spacing:.01em;color:#f2c0ff;text-shadow:0 0 12px #d34bff,0 0 34px #a72aff,0 5px 16px #000;white-space:nowrap}
+.welcome-subtitle{margin-top:8px;font-family:Georgia,serif;font-style:italic;font-size:clamp(17px,4.8vw,25px);color:#f3d8ff;text-shadow:0 0 14px #c04aff}
+.welcome-chat{min-height:48px;min-width:94px;border-radius:28px;padding:8px 24px;background:rgba(245,221,255,.12);border:1px solid rgba(245,221,255,.30);backdrop-filter:blur(18px);font-size:18px;box-shadow:0 5px 24px #0005}
+#composer{position:absolute;z-index:5;left:18px;right:18px;bottom:max(16px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid rgba(236,207,255,.23);border-radius:34px;background:var(--glass-tint);backdrop-filter:blur(var(--glass-blur)) saturate(155%);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(155%);box-shadow:0 12px 42px rgba(0,0,0,.35),inset 0 1px rgba(255,255,255,.13);transition:background .25s,border-color .25s,padding .25s,border-radius .25s}
+.composer-field{min-width:0;flex:1;display:flex;align-items:center;gap:8px}
+#composer input{min-width:0;flex:1;width:100%;border:0!important;outline:0;background:transparent!important;box-shadow:none!important;padding:12px 8px;color:#fff;font-size:18px}
+#composer input::placeholder{color:rgba(244,230,255,.64)}
+#attach,#mic,#send{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border-radius:50%;padding:0;border:0;background:transparent;color:#fff;font-size:30px}
+#attach{font-size:34px;font-weight:300}
+#mic{font-size:27px;color:#f1d9ff}
+#send{background:#3449b8;color:#fff;font-size:30px;box-shadow:0 0 22px #4057d966}
+#send:disabled{opacity:.55}
+#composer:focus-within{border-color:rgba(220,164,255,.52);box-shadow:0 12px 44px #0006,0 0 0 1px rgba(196,111,255,.10),inset 0 1px rgba(255,255,255,.18)}
+body.chat-active main#chat{padding-top:100px;padding-bottom:112px}
+body.chat-active #composer{left:12px;right:12px;bottom:max(8px,env(safe-area-inset-bottom));padding:6px 10px;border-radius:25px}
+body.chat-active #composer input{font-size:16px;padding:8px}
+body.chat-active #attach,body.chat-active #mic,body.chat-active #send{width:42px;height:42px;flex-basis:42px;font-size:25px}
+.msg{max-width:88%;font-size:16px}
+.bot{background:rgba(43,24,62,.64);border:1px solid rgba(225,187,255,.18);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.user{background:linear-gradient(135deg,#9146dfd9,#aa56efdf);backdrop-filter:blur(14px)}
+@media(min-width:801px){.welcome-scene{min-height:620px}.welcome-title{font-size:76px}#composer{max-width:780px;left:50%;right:auto;width:calc(100% - 48px);transform:translateX(-50%)}body.chat-active #composer{left:50%;right:auto;transform:translateX(-50%)}}
+@media(max-width:800px){aside{z-index:8}header{height:82px!important}main#chat{padding-left:14px;padding-right:14px}.welcome-scene{min-height:calc(100dvh - 180px);padding-bottom:24px}.welcome-art{inset:-45px -20px 0}.welcome-brand{margin-bottom:28px}#composer{left:18px;right:18px;gap:6px;padding:10px 12px}#composer input{font-size:17px}}
+@media(prefers-reduced-motion:no-preference){.welcome-art:before{animation:welcomeGlow 5s ease-in-out infinite alternate}.butterfly{animation:floatButterfly 4s ease-in-out infinite alternate}}
+@keyframes welcomeGlow{to{transform:translate(-50%,-50%) scale(1.08);filter:blur(8px)}}
+@keyframes floatButterfly{to{transform:translateY(-12px) rotate(32deg)}}
+:root[data-theme=light] #composer{color:#261331;background:rgba(255,255,255,.32);border-color:rgba(255,255,255,.65)}
+:root[data-theme=light] #composer input{color:#251331}
+:root[data-theme=light] #composer input::placeholder{color:rgba(40,24,54,.58)}
+:root[data-theme=light] .welcome-title{color:#7b299e;text-shadow:0 0 18px #e6b2ff}
