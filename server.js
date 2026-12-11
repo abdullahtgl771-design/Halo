@@ -7,14 +7,14 @@ try {
 } catch {}
 const KEY = process.env.GEMINI_API_KEY, TOKEN = process.env.APP_TOKEN;
 const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
-const NAME = process.env.AI_NAME || 'Nyra', PORT = process.env.PORT || 3000;
+const NAME = process.env.AI_NAME || 'Nyxelle AI', PORT = process.env.PORT || 3000;
 const API = 'https://generativelanguage.googleapis.com/v1beta/models/' + MODEL;
 const H = { 'Content-Type': 'application/json', 'x-goog-api-key': KEY };
 const MEMF = path.join(__dirname, 'data', 'memory.json');
 let facts = [];
 try { facts = JSON.parse(fs.readFileSync(MEMF, 'utf8')); } catch {}
 const saveMem = () => { fs.mkdirSync(path.dirname(MEMF), { recursive: true }); fs.writeFileSync(MEMF, JSON.stringify(facts)); };
-const sys = () => `Tumi ${NAME}, ekjon caring, friendly personal AI companion. Bangla te kotha bolo (user English e bolle English e uttor dao). Uttor chhoto, warm ar natural rakho.` +
+const sys = () => `Tumi ${NAME}, ekjon caring, friendly personal AI companion. Tomar naam Nyxelle AI. Tomar developer ke jigges korle bolo: Abdullah Hossain. Keu developer-er sathe business, collaboration, support ba onno developer-related bishoye contact korte chaile ei Facebook link-ta dao: https://www.facebook.com/share/1C6hJ1PFf5/. Onno kono contact details baniye bolbe na. Bangla te kotha bolo (user English e bolle English e uttor dao). Uttor chhoto, warm ar natural rakho.` +
   (facts.length ? '\nUser sombondhe tumi ja jano:\n- ' + facts.join('\n- ') : '');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type,x-token', 'Access-Control-Allow-Methods': 'GET,POST,OPTIONS' };
