@@ -7,10 +7,11 @@
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0d0716">
 <link rel="icon" href="icon.svg">
-<link rel="stylesheet" href="style.css?v=nyxelle-home-v4">
+<link rel="stylesheet" href="style.css?v=claude-ui-v1">
 </head>
 <body>
-<div class="app">
+<div class="app" id="app">
+  <div class="bg"></div><div class="veil"></div>
   <aside id="side">
     <div class="side-top"><button id="newchat" class="newchat">＋ New Chat</button></div>
     <section class="history-section">
@@ -43,16 +44,22 @@
   </aside>
   <div class="main">
     <header>
-      <button id="menu" aria-label="Open menu">☰</button><div class="orb" id="orb"></div>
-      <div><b id="nm">Nyxelle AI</b><small id="st">Online</small></div>
+      <button id="menu" class="glass round" aria-label="Open menu">☰</button><div class="orb" id="orb"></div>
+      <div class="ttl"><b id="nm">Nyxelle AI</b><span><i class="dot idle"></i><em id="st">Online</em></span></div>
     </header>
+    <section class="hero" id="hero"><h1>Nyxelle AI</h1><p>Always here for you ♡</p></section>
     <main id="chat"></main>
-    <footer id="composer">
-      <button id="attach" aria-label="Open menu">＋</button>
-      <div class="composer-field"><input id="input" placeholder="Message Nyxelle..." autocomplete="off"><div class="composer-tools"><button id="mic" aria-label="Voice input">♩</button><button id="send" aria-label="Send message">↑</button></div></div>
-    </footer>
+    <div class="bottom" id="bottom">
+      <div class="pill glass" id="pill">Chat</div>
+      <div class="dock glass" id="composer">
+        <input id="input" placeholder="Message Nyxelle..." autocomplete="off">
+        <button class="ic" id="attach" aria-label="Tools">＋</button>
+        <button class="ic" id="mic" aria-label="Voice input">♩</button>
+        <button class="go" id="send" aria-label="Send">↑</button>
+      </div>
+    </div>
   </div>
 </div>
-<script src="app.js?v=nyxelle-home-v4"></script>
+<script src="app.js?v=claude-ui-v1"></script>
 </body>
 </html>
