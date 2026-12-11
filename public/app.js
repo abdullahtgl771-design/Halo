@@ -116,7 +116,6 @@ function startNewChat() {
   archiveCurrent(); history = []; chatStarted=false; activeSessionId = makeId(); SV('ai_history', []);
   renderChat(); renderHistory(); input.focus();
   $('set').hidden=true; $('historylist').parentElement.hidden=false; $('historysearch').parentElement.hidden=false; $('side').classList.remove('settings-open');
-  ['tasks','notes','mem','set'].forEach(s => $(s).hidden = true);
   if (innerWidth <= 800) $('side').classList.remove('open');
 }
 async function init() {
