@@ -198,3 +198,16 @@ body.chat-active main#chat{padding-bottom:105px}
 #side .personalize-actions button{font-size:12px;padding:10px 8px;min-height:44px}
 #side #theme,#side #language,#side #vibe{background:rgba(255,255,255,.07);color:#fff;border:1px solid var(--line);padding:10px;border-radius:10px;width:100%}
 #side .settings-note{font-size:11px;line-height:1.5}
+
+/* Final composer alignment and single send icon */
+.bottom{left:0;right:0;width:100%;padding-left:12px;padding-right:12px;box-sizing:border-box}
+.dock{width:calc(100% - 10px);max-width:680px;min-width:0;margin-inline:auto;box-sizing:border-box;grid-template-columns:minmax(0,1fr) 40px 40px 44px;gap:4px;overflow:hidden}
+#composer{width:calc(100% - 10px);max-width:680px;min-width:0;margin-inline:auto;box-sizing:border-box;overflow:hidden}
+#composer input,#input{min-width:0;width:100%;max-width:100%;box-sizing:border-box}
+#send{width:42px;height:42px;min-width:42px;padding:0;display:grid;place-items:center}
+#send .i-bars{display:none!important}
+#send .i-send{display:block!important;width:21px;height:21px}
+#attach,#mic{width:38px;height:38px;min-width:38px;flex-basis:38px}
+body.chat-active .dock{grid-template-columns:minmax(0,1fr) 38px 38px 42px;gap:3px;padding:5px 7px}
+body.chat-active #send{width:40px;height:40px;min-width:40px}
+@media(max-width:800px){.bottom{padding-left:12px;padding-right:12px}.dock,#composer{width:calc(100% - 8px)}}
