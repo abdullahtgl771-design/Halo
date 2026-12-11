@@ -12,7 +12,7 @@ let prefs = LS('nyxelle_prefs', {theme:'dark',language:'auto',vibe:'playful',bac
 function applyPrefs(){
   document.documentElement.dataset.theme=prefs.theme||'dark';
   ['theme','language','vibe'].forEach(k=>{if($(k))$(k).value=prefs[k]||({theme:'dark',language:'auto',vibe:'playful'}[k]);});
-  document.body.style.setProperty('--wallpaper-image', prefs.background ? 'url("' + prefs.background + '")' : 'none');
+  document.body.style.setProperty('--wallpaper-image', prefs.background ? 'url("' + prefs.background + '")' : 'url("bg.jpg")');
   document.body.classList.toggle('custom-wallpaper', !!prefs.background);
   $('orb').style.backgroundImage = prefs.profile ? 'url("' + prefs.profile + '")' : '';
   $('orb').classList.toggle('has-profile', !!prefs.profile);
@@ -79,7 +79,8 @@ const setSt = s => {
   $('st').textContent = { idle: 'Online', think: 'Thinking…', listen: 'Listening…', speak: 'Speaking…' }[s];
 };
 function add(text, cls) {
-  const d = document.createElement('div'); d.className = 'msg ' + cls; d.textContent = text;
+  document.body.classList.add('chat-active');
+  const d = document.createElement('div'); d.className = 'msg ' + cls;
   chat.appendChild(d); chat.scrollTop = chat.scrollHeight; return d;
 }
 function archiveCurrent() {
@@ -105,14 +106,7 @@ function renderHistory() {
 function renderChat() {
   chat.innerHTML = '';
   document.body.classList.toggle('chat-active', chatStarted);
-  if (!chatStarted) {
-    const welcome=document.createElement('section');
-    welcome.className='welcome-scene';
-    welcome.innerHTML='<div class="welcome-art" aria-hidden="true"><span class="glow-orb"></span><span class="butterfly">✦</span><span class="heart heart-one">♡</span><span class="heart heart-two">♡</span><span class="sparkle">✧</span></div><div class="welcome-brand"><div class="welcome-title">Nyxelle AI</div><div class="welcome-subtitle">Always here for you ♡</div></div><button class="welcome-chat" id="welcomeChat">Chat</button>';
-    chat.appendChild(welcome);
-    $('welcomeChat').onclick=()=>input.focus();
-    return;
-  }
+  if (!chatStarted) return; // Welcome title and artwork are part of the supplied HTML/CSS.
   history.forEach(h => add(h.parts?.[0]?.text || '', h.role === 'user' ? 'user' : 'bot'));
 }
 function startNewChat() {
@@ -212,4 +206,6 @@ if (history.length) {
   SV('nyxelle_sessions', sessions.slice(0,80));
 }
 history = []; activeSessionId = makeId(); SV('ai_history', []);
-renderHistory(); renderChat(); renderTasks(); applyPrefs(); init();
+renderHistory(); renderChat(); renderTasks(); applyPrefs();
+new ResizeObserver(()=>document.documentElement.style.setProperty('--dockh', $('bottom').offsetHeight+'px')).observe($('bottom'));
+init();
