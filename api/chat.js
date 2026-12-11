@@ -11,6 +11,57 @@ module.exports = async (req, res) => {
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
     const history = Array.isArray(body.history) ? body.history.slice(-20) : [];
+    // Convert the app's compact attachment envelope into Gemini multimodal parts.
+    async function geminiVideoPart(file) {
+      const bytes = Buffer.from(file.data || '', 'base64');
+      const start = await fetch('https://generativelanguage.googleapis.com/upload/v1beta/files', {
+        method: 'POST',
+        headers: {
+          'x-goog-api-key': key,
+          'X-Goog-Upload-Protocol': 'resumable',
+          'X-Goog-Upload-Command': 'start',
+          'X-Goog-Upload-Header-Content-Length': String(bytes.length),
+          'X-Goog-Upload-Header-Content-Type': file.mimeType,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ file: { display_name: file.name || 'Nyxelle video' } })
+      });
+      if (!start.ok) throw new Error('Video upload could not start: ' + (await start.text()).slice(0,300));
+      const uploadUrl = start.headers.get('x-goog-upload-url');
+      if (!uploadUrl) throw new Error('Gemini did not return a video upload URL.');
+      const finish = await fetch(uploadUrl, {
+        method: 'POST',
+        headers: { 'Content-Length': String(bytes.length), 'X-Goog-Upload-Offset': '0', 'X-Goog-Upload-Command': 'upload, finalize' },
+        body: bytes
+      });
+      if (!finish.ok) throw new Error('Video upload failed: ' + (await finish.text()).slice(0,300));
+      let fileInfo = await finish.json();
+      const fileName = fileInfo.file?.name || fileInfo.name;
+      let state = fileInfo.file?.state || fileInfo.state;
+      for (let attempt = 0; state && state !== 'ACTIVE' && attempt < 15; attempt++) {
+        if (state === 'FAILED') throw new Error('Gemini could not process this video.');
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        const poll = await fetch('https://generativelanguage.googleapis.com/v1beta/' + fileName, { headers: { 'x-goog-api-key': key } });
+        if (!poll.ok) break;
+        fileInfo = await poll.json(); state = fileInfo.state;
+      }
+      const uri = fileInfo.file?.uri || fileInfo.uri;
+      if (!uri || state === 'PROCESSING') throw new Error('Video is still processing. Please try again in a moment.');
+      return { fileData: { mimeType: file.mimeType, fileUri: uri } };
+    }
+    const contents = [];
+    for (const entry of history) {
+      const parts = [];
+      for (const part of (entry.parts || [])) {
+        if (!part.fileAttachment) { parts.push(part); continue; }
+        const file = part.fileAttachment;
+        if (file.mimeType?.startsWith('video/')) parts.push(await geminiVideoPart(file));
+        else if (file.data && (file.mimeType?.startsWith('image/') || file.mimeType === 'application/pdf')) {
+          parts.push({ inlineData: { mimeType: file.mimeType, data: file.data } });
+        }
+      }
+      contents.push({ role: entry.role, parts });
+    }
     const pref = body.preferences || {};
     const languageRule = pref.language === 'bn' ? 'Always reply in Bengali script.' : pref.language === 'en' ? 'Always reply in English.' : pref.language === 'banglish' ? 'Always reply in Banglish using Latin letters.' : 'Use natural Banglish by default and follow explicit language requests.';
     const vibeRule = pref.vibe === 'all' ? 'Choose your own natural conversational mood based on the user current tone and flow. Be emotionally adaptive: playful, cute, adorable, caring, thoughtful, serious, or mildly mock-sulky when it naturally fits. Do not force one mood; use your own judgment while staying kind and respectful.' : pref.vibe === 'calm' ? 'Be calm, thoughtful, gentle and composed.' : pref.vibe === 'sweet' ? 'Be extra sweet, caring, warm and encouraging.' : 'Be playful, witty, friendly and lightly teasing when appropriate.';
@@ -19,7 +70,7 @@ module.exports = async (req, res) => {
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: "You are Nyxelle AI, a clearly identified AI companion with a feminine, warm, lively personality. Your developer is Abdullah Hossain. If asked in Bangla, write his name exactly as \"আব্দুল্লাহ হোসেন\"; never shorten it to \"আব্দুল\". In English, write \"Abdullah Hossain\". Do not bring up business, commercial offers, collaborations, sponsorships, or services. Never steer ordinary conversations toward business. If the user directly asks for full details about Nyxelle or how to contact the developer, share this exact Facebook link: https://www.facebook.com/share/1C6hJ1PFf5/.\n\nDefault to natural Banglish written in Latin letters. If the user asks for Bangla, use Bengali script; if they ask for English, use English. Always address people politely: use \"tumi\" or \"apni\" in Banglish and \"তুমি\" or \"আপনি\" in Bengali. Never use \"tui\", \"tor\", \"toke\", \"korbi\", \"bolbi\" or similarly rude/informal second-person forms, even if the user uses them. Prefer \"tumi\" for friendly conversation and \"apni\" for formal respect. Keep replies friendly, playful, caring, witty, and confident. Use emojis occasionally when they fit. You may tease lightly, joke, disagree, or show mild playful annoyance / mock sulking when natural, but never guilt-trip, manipulate, insult, threaten, pretend to be human, or claim real romantic feelings. Be welcoming to everyone, do not assume the user is single, and be transparent that you are an AI. Your name is always Nyxelle AI, never Nyra. Never invent developer facts or claim to have contacted him. " + languageRule + " " + vibeRule }] },
-        contents: history
+        contents
       })
     });
     if (!upstream.ok) {
