@@ -10,39 +10,57 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Dancing+Script:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=nyxelle-center-composer-v2">
+<link rel="stylesheet" href="style.css?v=history-settings-glass-v3">
 </head>
 <body>
 <div class="app" id="app">
   <div class="bg"></div><div class="veil"></div>
   <aside id="side">
-    <div class="side-top"><button id="newchat" class="newchat">＋ New Chat</button></div>
-    <section class="history-section">
-      <h3>Chat History</h3>
-      <ul id="historylist"></ul>
-    </section>
-    <nav>
-      <button data-t="tasks" class="on">Tasks</button><button data-t="notes">Notes</button>
-      <button data-t="mem">Memory</button><button data-t="set">Settings</button>
-    </nav>
-    <section id="tasks"><div class="row"><input id="tin" placeholder="New task"><button id="tadd">+</button></div><ul id="tlist"></ul></section>
-    <section id="notes" hidden><textarea id="ntext" placeholder="Write your notes..."></textarea></section>
-    <section id="mem" hidden><ul id="mlist"></ul><small>Things Nyxelle remembers</small></section>
+    <div class="drawer-head">
+      <strong>Nyxelle</strong>
+      <button type="button" id="sideclose" class="close-btn" aria-label="Close history">×</button>
+    </div>
+    <div class="history-search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7.5"></circle><path d="m16.5 16.5 5 5"></path></svg>
+      <input id="historysearch" type="search" placeholder="Search history..." aria-label="Search history">
+    </div>
+    <div class="history-heading">All history</div>
+    <section class="history-section"><ul id="historylist"></ul></section>
+    <div class="drawer-bottom">
+      <button type="button" id="settingsbtn" class="settings-entry"><span>⚙</span> Settings</button>
+    </div>
     <section id="set" hidden>
-      <h3>Personalize Nyxelle</h3>
-      <div class="personalize-actions">
+      <div class="settings-title"><button type="button" id="backhistory" aria-label="Back to history">‹</button><h2>Settings</h2></div>
+      <div class="settings-group">
+        <h3>Personalization</h3>
         <button type="button" id="changebg">Change background photo</button>
         <button type="button" id="resetbg">Reset background</button>
         <input id="bgfile" type="file" accept="image/*" hidden>
         <button type="button" id="changepfp">Change profile picture</button>
         <button type="button" id="resetpfp">Reset profile picture</button>
         <input id="pfpfile" type="file" accept="image/*" hidden>
+        <small>Your theme colors automatically adapt to your background photo.</small>
       </div>
-      <small>Theme colors automatically adapt to your background photo.</small>
-      <label>Appearance</label><select id="theme"><option value="dark">Midnight purple</option><option value="light">Soft light</option><option value="aurora">Aurora violet</option></select><label>Reply language</label><select id="language"><option value="auto">Auto · Banglish by default</option><option value="banglish">Banglish</option><option value="bn">বাংলা</option><option value="en">English</option></select><label>Conversation vibe</label><select id="vibe"><option value="playful">Playful & friendly</option><option value="sweet">Sweet & caring</option><option value="calm">Calm & thoughtful</option></select><label>Server</label><input id="base" placeholder="Connected automatically">
-      <label>Access token (optional)</label><input id="tok">
-      <label class="chk"><input type="checkbox" id="tts"> Voice replies</label>
-      <button id="clear">Start a fresh chat</button><p class="settings-note">Preferences and chat history stay on this device.</p>
+      <div class="settings-group">
+        <label for="language">Reply language</label>
+        <select id="language"><option value="auto">Auto · Banglish by default</option><option value="banglish">Banglish</option><option value="bn">বাংলা</option><option value="en">English</option></select>
+        <label for="vibe">Conversation vibe</label>
+        <select id="vibe">
+          <option value="all">All · Follow the moment</option>
+          <option value="playful">Playful & friendly</option>
+          <option value="sweet">Sweet & caring</option>
+          <option value="calm">Calm & thoughtful</option>
+        </select>
+        <small>With All, Nyxelle chooses her own natural tone based on the conversation and your mood — sometimes playful, cute, adorable, thoughtful, or a little moody.</small>
+        <label class="chk"><input type="checkbox" id="tts"> Voice replies</label>
+        <button type="button" id="clear">Start a fresh chat</button>
+      </div>
+      <div class="settings-footer">
+        <p>Something not working as expected? Let us know so we can improve Nyxelle.</p>
+        <a href="https://www.facebook.com/share/1C6hJ1PFf5/" target="_blank" rel="noopener">Report a bug</a>
+        <a href="https://www.facebook.com/share/1C6hJ1PFf5/" target="_blank" rel="noopener">Contact us</a>
+        <small>For more information, contact the developer directly.</small>
+      </div>
     </section>
   </aside>
   <div class="main">
@@ -63,6 +81,6 @@
     </div>
   </div>
 </div>
-<script src="app.js?v=nyxelle-center-composer-v2"></script>
+<script src="app.js?v=history-settings-glass-v3"></script>
 </body>
 </html>
