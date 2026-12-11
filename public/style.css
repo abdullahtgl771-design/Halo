@@ -510,3 +510,30 @@ html[data-chat-size="large"] #input{font-size:17px!important}
 .pending-file-preview{display:block;width:auto;max-width:100%;max-height:150px;object-fit:contain;align-self:flex-start;border-radius:12px;border:1px solid rgba(235,207,255,.2)}
 .message-media{display:block;max-width:100%;max-height:360px;width:auto;height:auto;object-fit:contain;margin-top:9px;border-radius:13px;border:1px solid rgba(235,207,255,.2)}
 .msg.user .message-media{max-width:min(100%,300px)}
+
+/* Keep the typing indicator compact instead of stretching like a normal reply bubble. */
+.bot-message-row .msg.bot.typing-message{
+  flex:0 0 auto!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:fit-content!important;
+  min-width:64px!important;
+  max-width:76px!important;
+  min-height:38px!important;
+  padding:9px 13px!important;
+  margin:0!important;
+  border-radius:18px!important;
+  box-sizing:border-box!important;
+}
+.bot-message-row .msg.bot.typing-message .typing{
+  width:auto!important;
+  height:16px!important;
+  min-height:16px!important;
+  gap:5px!important;
+}
+.bot-message-row .msg.bot.typing-message .typing span{
+  width:6px!important;
+  height:6px!important;
+  flex:0 0 6px!important;
+}
