@@ -478,3 +478,35 @@ html[data-chat-size="large"] #input{font-size:17px!important}
 
 #composer{overflow:visible!important}
 .attachment-menu{left:5px;bottom:calc(100% + 8px)}
+
+
+/* Fix assistant bubble width: reactions removed, avatar + message use full row */
+.bot-message-row{display:flex;align-items:flex-end;gap:8px;width:100%;max-width:100%;margin:0 0 14px;min-width:0}
+.bot-message-row .msg.bot{flex:1 1 0;width:100%;min-width:0;max-width:none!important;box-sizing:border-box}
+.bot-message-row .bot-message-avatar{flex:0 0 28px}
+.reaction-row{display:none!important}
+
+/* Compact vertical glass attachment picker, matching the reference */
+.attachment-menu{
+  left:8px!important;right:auto!important;bottom:calc(100% + 9px)!important;
+  width:min(245px,calc(100vw - 48px));display:flex;flex-direction:column;gap:5px;
+  padding:9px;border-radius:21px;background:rgba(35,19,51,.76);
+  border:1px solid rgba(235,207,255,.25);
+  -webkit-backdrop-filter:blur(30px) saturate(165%);backdrop-filter:blur(30px) saturate(165%);
+  box-shadow:0 12px 38px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.10)
+}
+.attachment-menu[hidden]{display:none!important}
+.attachment-menu button{
+  width:100%;min-height:48px;display:flex;align-items:center;justify-content:flex-start;gap:13px;
+  padding:8px 12px;border:0;border-radius:14px;background:rgba(255,255,255,.075);
+  color:#fff;font:inherit;font-size:14px;text-align:left
+}
+.attachment-menu button:active{background:rgba(185,117,255,.2)}
+.attachment-menu button svg{width:23px;height:23px;flex:0 0 23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.attachment-menu button span{font-size:14px}
+.pending-file-tag{max-width:min(420px,calc(100% - 36px));align-items:flex-start;padding:8px 10px}
+.pending-file-info{display:flex;flex-direction:column;gap:7px;min-width:0;flex:1}
+.pending-file-name{font-size:12px;overflow-wrap:anywhere}
+.pending-file-preview{display:block;width:auto;max-width:100%;max-height:150px;object-fit:contain;align-self:flex-start;border-radius:12px;border:1px solid rgba(235,207,255,.2)}
+.message-media{display:block;max-width:100%;max-height:360px;width:auto;height:auto;object-fit:contain;margin-top:9px;border-radius:13px;border:1px solid rgba(235,207,255,.2)}
+.msg.user .message-media{max-width:min(100%,300px)}
