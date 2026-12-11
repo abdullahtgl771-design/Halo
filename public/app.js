@@ -7,7 +7,7 @@ cfg.base = BACKEND_URL; SV('ai_cfg', cfg);
 let sessions = LS('nyxelle_sessions', []);
 let history = LS('ai_history', []);
 let tasks = LS('ai_tasks', []);
-let busy = false, activeSessionId = null;
+let busy = false, activeSessionId = null, chatStarted = false;
 let prefs = LS('nyxelle_prefs', {theme:'dark',language:'auto',vibe:'playful',background:'',profile:''});
 function applyPrefs(){
   document.documentElement.dataset.theme=prefs.theme||'dark';
@@ -88,7 +88,7 @@ function renderHistory() {
   sessions.slice().sort((a,b) => b.updatedAt-a.updatedAt).forEach(session => {
     const li = document.createElement('li');
     const open = document.createElement('button'); open.className = 'history-item'; open.textContent = session.title || 'New conversation';
-    open.onclick = () => { archiveCurrent(); history = session.messages || []; activeSessionId = session.id; SV('ai_history', history); renderChat(); renderHistory(); if (innerWidth <= 800) $('side').classList.remove('open'); };
+    open.onclick = () => { archiveCurrent(); history = session.messages || []; chatStarted=history.length>0; activeSessionId = session.id; SV('ai_history', history); renderChat(); renderHistory(); if (innerWidth <= 800) $('side').classList.remove('open'); };
     const rename = document.createElement('button'); rename.className='history-action'; rename.textContent='✎'; rename.title='Rename chat'; rename.onclick=()=>{const name=prompt('Rename conversation',session.title||'New conversation');if(name&&name.trim()){session.title=name.trim().slice(0,55);SV('nyxelle_sessions',sessions);renderHistory();}};
     const del = document.createElement('button'); del.className = 'history-delete'; del.textContent = '×'; del.title = 'Delete chat';
     del.onclick = e => { e.stopPropagation(); sessions = sessions.filter(s => s.id !== session.id); SV('nyxelle_sessions', sessions); renderHistory(); };
@@ -97,11 +97,19 @@ function renderHistory() {
 }
 function renderChat() {
   chat.innerHTML = '';
+  document.body.classList.toggle('chat-active', chatStarted);
+  if (!chatStarted) {
+    const welcome=document.createElement('section');
+    welcome.className='welcome-scene';
+    welcome.innerHTML='<div class="welcome-art" aria-hidden="true"><span class="glow-orb"></span><span class="butterfly">✦</span><span class="heart heart-one">♡</span><span class="heart heart-two">♡</span><span class="sparkle">✧</span></div><div class="welcome-brand"><div class="welcome-title">Nyxelle AI</div><div class="welcome-subtitle">Always here for you ♡</div></div><button class="welcome-chat" id="welcomeChat">Chat</button>';
+    chat.appendChild(welcome);
+    $('welcomeChat').onclick=()=>input.focus();
+    return;
+  }
   history.forEach(h => add(h.parts?.[0]?.text || '', h.role === 'user' ? 'user' : 'bot'));
-  if (!history.length) add('Heyyy! Ami Nyxelle 💜 Kemon acho? Ajke ki niye golpo korbe?', 'bot');
 }
 function startNewChat() {
-  archiveCurrent(); history = []; activeSessionId = makeId(); SV('ai_history', []);
+  archiveCurrent(); history = []; chatStarted=false; activeSessionId = makeId(); SV('ai_history', []);
   renderChat(); renderHistory(); input.focus();
   document.querySelectorAll('nav button').forEach(x => x.classList.remove('on'));
   ['tasks','notes','mem','set'].forEach(s => $(s).hidden = true);
@@ -116,6 +124,8 @@ async function init() {
 }
 async function ask() {
   const text = input.value.trim(); if (!text || busy) return;
+  chatStarted=true; document.body.classList.add('chat-active');
+  if(!history.length) chat.innerHTML='';
   input.value = ''; add(text, 'user'); history.push({ role: 'user', parts: [{ text }] });
   const d = add('…', 'bot'); d.innerHTML = '<div class="typing"><span></span><span></span><span></span></div>'; setSt('think'); busy = true; let full = ''; $('send').disabled = true;
   try {
@@ -188,6 +198,7 @@ $('menu').onclick = () => $('side').classList.toggle('open');
 $('newchat').onclick = startNewChat;
 $('clear').onclick = startNewChat;
 $('send').onclick = ask; input.onkeydown = e => { if (e.key === 'Enter') ask(); };
+$('attach').onclick = () => $('side').classList.toggle('open');
 if (history.length) {
   const legacy = { id: makeId(), title: titleFor(history), updatedAt: Date.now(), messages: history };
   if (!sessions.some(s => JSON.stringify(s.messages) === JSON.stringify(history))) sessions.unshift(legacy);
