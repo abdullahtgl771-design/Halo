@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0d0716">
 <link rel="icon" href="icon.svg">
-<link rel="stylesheet" href="style.css?v=nyxelle-ui-v3-1">
+<link rel="stylesheet" href="style.css?v=nyxelle-home-v4">
 </head>
 <body>
 <div class="app">
@@ -47,13 +47,12 @@
       <div><b id="nm">Nyxelle AI</b><small id="st">Online</small></div>
     </header>
     <main id="chat"></main>
-    <footer>
-      <button id="mic" aria-label="Voice input">🎤</button>
-      <input id="input" placeholder="Message Nyxelle..." autocomplete="off">
-      <button id="send">Send</button>
+    <footer id="composer">
+      <button id="attach" aria-label="Open menu">＋</button>
+      <div class="composer-field"><input id="input" placeholder="Message Nyxelle..." autocomplete="off"><div class="composer-tools"><button id="mic" aria-label="Voice input">♩</button><button id="send" aria-label="Send message">↑</button></div></div>
     </footer>
   </div>
 </div>
-<script src="app.js?v=nyxelle-ui-v3-1"></script>
+<script src="app.js?v=nyxelle-home-v4"></script>
 </body>
 </html>
