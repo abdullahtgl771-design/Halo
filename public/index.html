@@ -25,10 +25,10 @@
     <section id="notes" hidden><textarea id="ntext" placeholder="Write your notes..."></textarea></section>
     <section id="mem" hidden><ul id="mlist"></ul><small>Things Nyxelle remembers</small></section>
     <section id="set" hidden>
-      <label>Server URL</label><input id="base" placeholder="https://your-server.vercel.app">
+      <label>Appearance</label><select id="theme"><option value="dark">Midnight purple</option><option value="light">Soft light</option><option value="aurora">Aurora violet</option></select><label>Reply language</label><select id="language"><option value="auto">Auto · Banglish by default</option><option value="banglish">Banglish</option><option value="bn">বাংলা</option><option value="en">English</option></select><label>Conversation vibe</label><select id="vibe"><option value="playful">Playful & friendly</option><option value="sweet">Sweet & caring</option><option value="calm">Calm & thoughtful</option></select><label>Server</label><input id="base" placeholder="Connected automatically">
       <label>Access token (optional)</label><input id="tok">
       <label class="chk"><input type="checkbox" id="tts"> Voice replies</label>
-      <button id="clear">Clear Current Chat</button>
+      <button id="clear">Start a fresh chat</button><p class="settings-note">Preferences and chat history stay on this device.</p>
     </section>
   </aside>
   <div class="main">
