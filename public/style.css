@@ -537,3 +537,10 @@ html[data-chat-size="large"] #input{font-size:17px!important}
   height:6px!important;
   flex:0 0 6px!important;
 }
+
+/* Slightly enlarge only the assistant avatar beside chat messages. */
+.bot-message-row .bot-message-avatar{
+  flex:0 0 34px!important;
+  width:34px!important;
+  height:34px!important;
+}
