@@ -25,6 +25,16 @@
     <section id="notes" hidden><textarea id="ntext" placeholder="Write your notes..."></textarea></section>
     <section id="mem" hidden><ul id="mlist"></ul><small>Things Nyxelle remembers</small></section>
     <section id="set" hidden>
+      <h3>Personalize Nyxelle</h3>
+      <div class="personalize-actions">
+        <button type="button" id="changebg">Change background photo</button>
+        <button type="button" id="resetbg">Reset background</button>
+        <input id="bgfile" type="file" accept="image/*" hidden>
+        <button type="button" id="changepfp">Change profile picture</button>
+        <button type="button" id="resetpfp">Reset profile picture</button>
+        <input id="pfpfile" type="file" accept="image/*" hidden>
+      </div>
+      <small>Theme colors automatically adapt to your background photo.</small>
       <label>Appearance</label><select id="theme"><option value="dark">Midnight purple</option><option value="light">Soft light</option><option value="aurora">Aurora violet</option></select><label>Reply language</label><select id="language"><option value="auto">Auto · Banglish by default</option><option value="banglish">Banglish</option><option value="bn">বাংলা</option><option value="en">English</option></select><label>Conversation vibe</label><select id="vibe"><option value="playful">Playful & friendly</option><option value="sweet">Sweet & caring</option><option value="calm">Calm & thoughtful</option></select><label>Server</label><input id="base" placeholder="Connected automatically">
       <label>Access token (optional)</label><input id="tok">
       <label class="chk"><input type="checkbox" id="tts"> Voice replies</label>
