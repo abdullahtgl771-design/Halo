@@ -69,3 +69,11 @@ input,textarea,select{accent-color:var(--pri)}
 :root[data-theme=light] .bot{background:rgba(255,255,255,.92)}
 :root[data-theme=aurora]{--bg:#090f20;--card:#171a37;--line:#30365f;--txt:#eff2ff;--muted:#a4acd0;--pri:#9b72ff}
 :root[data-theme=aurora] body{background:radial-gradient(circle at top,#171536,#090f20 70%)}
+
+
+/* User-customizable wallpaper and profile */
+body.custom-wallpaper{background-image:linear-gradient(rgba(13,7,22,.72),rgba(13,7,22,.82)),var(--wallpaper-image);background-position:center;background-size:cover;background-attachment:fixed}
+body.custom-wallpaper:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at top,var(--wallpaper-accent,transparent),transparent 65%);opacity:.18}
+.orb.has-profile{background-position:center;background-size:cover;background-repeat:no-repeat;border:2px solid var(--pri);box-shadow:0 0 22px color-mix(in srgb,var(--pri),transparent 45%)}
+.personalize-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.personalize-actions button{font-size:12px;padding:10px 8px;min-height:44px}
