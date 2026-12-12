@@ -544,3 +544,22 @@ html[data-chat-size="large"] #input{font-size:17px!important}
   width:34px!important;
   height:34px!important;
 }
+
+
+/* Refined frosted-glass attachment picker */
+.attachment-menu{
+  background:rgba(38,18,58,.58)!important;
+  border:1px solid rgba(235,207,255,.28)!important;
+  border-radius:23px!important;
+  -webkit-backdrop-filter:blur(32px) saturate(175%)!important;
+  backdrop-filter:blur(32px) saturate(175%)!important;
+  box-shadow:0 14px 40px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.12)!important;
+}
+.attachment-menu button{
+  background:rgba(255,255,255,.105)!important;
+  border:1px solid rgba(240,220,255,.09)!important;
+  border-radius:15px!important;
+}
+.attachment-menu button:active{
+  background:rgba(185,117,255,.22)!important;
+}
