@@ -142,6 +142,21 @@ async function init() {
     const c = await r.json(); $('nm').textContent = 'Nyxelle AI'; document.title = 'Nyxelle AI'; input.placeholder = 'Message Nyxelle...';
   } catch { setSt('idle'); add('Could not connect to the server. Please try again in a moment.', 'err'); }
 }
+// Keep the request below Vercel's serverless body-size ceiling.
+function getSafeRequestHistory(items, maxBytes=3.8*1024*1024){
+  const picked=[]; let used=0;
+  for(let i=items.length-1;i>=0;i--){
+    const item=items[i];
+    const size=new TextEncoder().encode(JSON.stringify(item)).length;
+    if(used+size>maxBytes){
+      if(!picked.length) throw new Error('Ei message/attachment ta onek boro. Choto message ba 2.5 MB-er niche file diye try koro.');
+      break;
+    }
+    picked.unshift(item); used+=size;
+  }
+  return picked;
+}
+
 async function ask() {
   const text = input.value.trim(); if ((!text && !pendingAttachment) || busy) return;
   chatStarted=true; document.body.classList.add('chat-active');
@@ -149,7 +164,7 @@ async function ask() {
   input.value = ''; const shownText=text || ('Please analyze this file: '+pendingAttachment.name); const attached=pendingAttachment; add(shownText, 'user', attached?.name, attached?.previewUrl ? {url:attached.previewUrl,mimeType:attached.mimeType} : null); const userParts=[{text:shownText}]; if(attached?.text) userParts[0].text+='\\n\\nAttached file ('+attached.name+') contents:\\n'+attached.text; else if(attached) userParts.push({fileAttachment:attached}); history.push({ role: 'user', parts: userParts }); pendingAttachment=null; renderPendingAttachment();
   const d = add('', 'bot typing-message'); d.innerHTML = '<div class="typing" role="status" aria-label="Nyxelle is typing"><span></span><span></span><span></span></div>'; setSt('think'); busy = true; let full = ''; $('send').disabled = true;
   try {
-    const r = await api('/api/chat', { method: 'POST', body: JSON.stringify({ history: history.slice(-20), preferences: prefs }) });
+    const r = await api('/api/chat', { method: 'POST', body: JSON.stringify({ history: getSafeRequestHistory(history.slice(-20)), preferences: prefs }) });
     if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'HTTP ' + r.status);
     const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '';
     for (;;) {
