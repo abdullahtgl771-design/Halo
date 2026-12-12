@@ -563,3 +563,38 @@ html[data-chat-size="large"] #input{font-size:17px!important}
 .attachment-menu button:active{
   background:rgba(185,117,255,.22)!important;
 }
+
+
+/* Final attachment picker glass override: keep it visibly frosted on mobile browsers. */
+#attachmentMenu.attachment-menu{
+  position:absolute!important;
+  z-index:60!important;
+  isolation:isolate!important;
+  width:min(246px,calc(100vw - 48px))!important;
+  display:flex!important;
+  flex-direction:column!important;
+  gap:6px!important;
+  padding:10px!important;
+  border-radius:22px!important;
+  background:rgba(37,17,55,.82)!important;
+  border:1px solid rgba(235,207,255,.32)!important;
+  -webkit-backdrop-filter:blur(38px) saturate(180%)!important;
+  backdrop-filter:blur(38px) saturate(180%)!important;
+  box-shadow:0 16px 42px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.14)!important;
+}
+#attachmentMenu.attachment-menu[hidden]{display:none!important}
+#attachmentMenu.attachment-menu button{
+  width:100%!important;
+  min-height:48px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:13px!important;
+  padding:8px 13px!important;
+  border-radius:15px!important;
+  background:rgba(104,73,126,.48)!important;
+  border:1px solid rgba(244,225,255,.16)!important;
+  color:#fff!important;
+}
+#attachmentMenu.attachment-menu button svg{width:22px!important;height:22px!important;flex:0 0 22px!important}
+#attachmentMenu.attachment-menu button span{font-size:14px!important}
