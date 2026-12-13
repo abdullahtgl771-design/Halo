@@ -781,3 +781,38 @@ input:focus,select:focus{border-color:rgba(218,169,255,.58)!important;box-shadow
 .settings-section-toggle:active{filter:brightness(1.08)}
 .settings-section-content.section-opening{animation:sectionReveal 190ms cubic-bezier(.2,.75,.25,1) both}
 .settings-section-content.section-closing{animation:sectionHide 150ms ease both;pointer-events:none}
+
+/* Settings section icon tiles inspired by the supplied reference */
+.settings-section-icon{width:52px;height:52px;flex-basis:52px;border:0;border-radius:15px;background:rgba(168,85,247,.15);color:#c89aff}
+.settings-section-icon.icon-notifications{background:rgba(245,158,11,.14);color:#f6c94c}
+.settings-section-icon.icon-about{background:rgba(20,184,166,.14);color:#55dbc9}
+.settings-section-icon svg{width:27px;height:27px;stroke-width:1.8}
+.settings-subdivider{height:1px;background:rgba(225,195,255,.13);margin:12px 0}
+.settings-group h3{margin:2px 0 6px;font-size:14px}
+.setting-switch{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0}
+.setting-switch span{display:flex;flex-direction:column;gap:4px}
+.setting-switch strong{font-size:13px}
+.setting-switch small{font-size:11px;color:var(--muted)}
+.setting-switch input{width:21px;height:21px;accent-color:#b76bfa;flex:0 0 auto}
+.settings-section-content input:not([type=checkbox]){width:100%;min-height:42px;padding:9px 12px;border-radius:12px;border:1px solid rgba(225,195,255,.18);background:rgba(24,13,37,.78);color:var(--txt)}
+.pattern-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:210px;margin:12px auto}
+.pattern-grid button{width:48px;height:48px;min-height:48px;justify-self:center;border:1px solid rgba(225,195,255,.22);border-radius:50%;background:rgba(255,255,255,.07);position:relative}
+.pattern-grid button:after{content:"";width:10px;height:10px;border-radius:50%;background:rgba(235,214,255,.55)}
+.pattern-grid button.selected{background:rgba(177,95,245,.3);border-color:#d6a7ff;box-shadow:0 0 0 4px rgba(177,95,245,.13)}
+.pattern-grid button.selected:after{background:#e8c7ff;box-shadow:0 0 10px #c58bff}
+.secondary-action{margin-top:4px!important}
+.notification-times{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center}
+.notification-times label{font-size:12px}
+.notification-times input{min-height:38px!important}
+.about-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid rgba(225,195,255,.12);font-size:13px}
+.about-row strong{font-weight:600}
+.about-link{display:block;padding:11px 0;color:#d9b5ff;text-decoration:none;font-size:13px}
+.lock-screen{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:22px;background:rgba(8,4,15,.94);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.lock-screen[hidden]{display:none}
+.lock-card{width:min(100%,360px);padding:26px 22px;border:1px solid rgba(225,195,255,.22);border-radius:24px;background:linear-gradient(145deg,rgba(57,32,78,.98),rgba(20,12,31,.98));text-align:center;box-shadow:0 18px 60px rgba(0,0,0,.38)}
+.lock-mark{font-size:34px;color:#d5a5ff}
+.lock-card h2{margin:8px 0;font-size:21px}.lock-card p,.lock-card small{color:#c9bad5;font-size:13px}
+.lock-card input{width:100%;min-height:48px;margin:12px 0;padding:12px;border-radius:13px;border:1px solid rgba(225,195,255,.2);background:#1a1028;color:white;text-align:center;font-size:18px;letter-spacing:4px}
+.lock-card>div>button,.lock-card>button{width:100%;min-height:46px;border:1px solid rgba(225,195,255,.25);border-radius:13px;background:#7540a0;color:white}
+.lock-card .pattern-grid{margin:18px auto}
+@media(prefers-reduced-motion:reduce){.settings-section-content.section-opening,.settings-section-content.section-closing{animation:none}}
