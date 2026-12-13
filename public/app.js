@@ -556,8 +556,9 @@ new ResizeObserver(()=>document.documentElement.style.setProperty('--dockh', $('
 init();
 
 
-// Keep the owner dashboard out of ordinary users' Settings. Open the site with ?admin=1 to reveal it.
-if(new URLSearchParams(window.location.search).get('admin')==='1') $('adminSettingsSection').hidden=false;
+// ?admin=1 opens a dedicated full-screen owner portal instead of the chat interface.
+const isAdminPortal=new URLSearchParams(window.location.search).get('admin')==='1';
+if(isAdminPortal){document.body.classList.add('admin-portal-mode');$('adminPortal').hidden=false;}
 
 async function loadAdminAnalytics(){
   const key=$('adminCode').value.trim();
