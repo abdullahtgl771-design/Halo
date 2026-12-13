@@ -28,6 +28,10 @@
       "dest": "/api/chat.js"
     },
     {
+      "src": "/api/analytics",
+      "dest": "/api/analytics.js"
+    },
+    {
       "src": "/",
       "dest": "/public/index.html"
     },
