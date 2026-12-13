@@ -683,3 +683,48 @@ input:focus,select:focus{border-color:rgba(218,169,255,.58)!important;box-shadow
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
 }
+
+
+/* Fix settings cards being flex-shrunk and clipped inside the drawer */
+#side.settings-open{display:flex!important;flex-direction:column!important;overflow:hidden!important}
+#side.settings-open #set{
+  display:flex!important;
+  flex:1 1 0!important;
+  min-height:0!important;
+  height:auto!important;
+  max-height:none!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  align-items:stretch!important;
+  padding:0 3px max(18px,env(safe-area-inset-bottom))!important;
+  gap:13px!important;
+}
+#side.settings-open #set>.settings-title,
+#side.settings-open #set>.settings-section,
+#side.settings-open #set>.settings-footer{
+  flex:0 0 auto!important;
+  min-height:max-content!important;
+  width:100%!important;
+}
+#side.settings-open #set>.settings-section{overflow:visible!important}
+#side.settings-open .settings-section-content{
+  width:100%!important;
+  min-height:0!important;
+  overflow:visible!important;
+}
+#side.settings-open .settings-section-content .settings-group{
+  width:100%!important;
+  min-height:max-content!important;
+  box-sizing:border-box!important;
+}
+#side.settings-open .settings-section-content .settings-group>*{flex-shrink:0}
+#side.settings-open .settings-section-toggle{min-height:76px!important}
+#side.settings-open .settings-footer{padding-bottom:20px!important}
+#side.settings-open #set::-webkit-scrollbar{width:4px}
+#side.settings-open #set::-webkit-scrollbar-thumb{background:rgba(225,195,255,.28);border-radius:99px}
+@media(max-width:800px){
+  #side.settings-open{width:min(88vw,390px)!important;max-width:390px!important}
+  #side.settings-open #set{padding-bottom:calc(22px + env(safe-area-inset-bottom))!important}
+}
