@@ -56,12 +56,12 @@ function readImage(file, callback){
   };
   reader.readAsDataURL(file);
 }
-$('changebg').onclick=()=>$('bgfile').click();
-$('changepfp').onclick=()=>$('pfpfile').click();
-$('bgfile').onchange=e=>readImage(e.target.files[0],(data,accent)=>{prefs.background=data;prefs.accent=accent;SV('nyxelle_prefs',prefs);applyPrefs();e.target.value='';});
-$('pfpfile').onchange=e=>readImage(e.target.files[0],data=>{prefs.profile=data;SV('nyxelle_prefs',prefs);applyPrefs();e.target.value='';});
-$('resetbg').onclick=()=>{prefs.background='';prefs.accent='';SV('nyxelle_prefs',prefs);['--pri','--wallpaper-accent','--bg','--card','--line'].forEach(v=>document.documentElement.style.removeProperty(v));applyPrefs();};
-$('resetpfp').onclick=()=>{prefs.profile='';SV('nyxelle_prefs',prefs);applyPrefs();};
+if($('changebg'))$('changebg').onclick=()=>$('bgfile')?.click();
+if($('changepfp'))$('changepfp').onclick=()=>$('pfpfile')?.click();
+if($('bgfile'))$('bgfile').onchange=e=>readImage(e.target.files[0],(data,accent)=>{prefs.background=data;prefs.accent=accent;SV('nyxelle_prefs',prefs);applyPrefs();e.target.value='';});
+if($('pfpfile'))$('pfpfile').onchange=e=>readImage(e.target.files[0],data=>{prefs.profile=data;SV('nyxelle_prefs',prefs);applyPrefs();e.target.value='';});
+if($('resetbg'))$('resetbg').onclick=()=>{prefs.background='';prefs.accent='';SV('nyxelle_prefs',prefs);['--pri','--wallpaper-accent','--bg','--card','--line'].forEach(v=>document.documentElement.style.removeProperty(v));applyPrefs();};
+if($('resetpfp'))$('resetpfp').onclick=()=>{prefs.profile='';SV('nyxelle_prefs',prefs);applyPrefs();};
 const api = (p, o = {}) => fetch((cfg.base || '') + p, { ...o, headers: { 'Content-Type': 'application/json', 'x-token': cfg.token || '' } });
 const chat = $('chat'), input = $('input');
 chat.addEventListener('scroll',()=>{
