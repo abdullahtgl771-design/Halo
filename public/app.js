@@ -361,6 +361,13 @@ function toggleAttachmentMenu(force){
     menu.hidden=false;
     menu.classList.remove('is-closing');
     button.classList.add('menu-open');
+    const composer=$('composer');
+    const composerRect=composer.getBoundingClientRect();
+    const buttonRect=button.getBoundingClientRect();
+    const menuWidth=menu.getBoundingClientRect().width||245;
+    const left=Math.max(6,Math.min(composerRect.width-menuWidth-6,buttonRect.left-composerRect.left+buttonRect.width/2-menuWidth));
+    menu.style.left=left+'px';
+    menu.style.right='auto';
     requestAnimationFrame(()=>requestAnimationFrame(()=>menu.classList.add('is-open')));
   }else{
     menu.classList.remove('is-open');
