@@ -32,7 +32,7 @@ function setAccent(color){
 }
 function savePrefs(){
   prefs={...prefs,language:$('language').value,vibe:$('vibe').value,chatSize:$('chatSize').value};
-  SV('nyxelle_prefs',prefs);applyPrefs();
+  SV('nyxelle_prefs',prefs);applyPrefs();scheduleBackup();
 }
 function readImage(file, callback){
   if(!file || !file.type.startsWith('image/')) return;
@@ -156,9 +156,57 @@ async function backupRequest(payload){
   if(!response.ok) throw new Error(result.error||'Backup request failed ('+response.status+').');
   return result;
 }
+function getPersonalSnapshot(){
+  return {
+    mood:personalLS('mood_checkin',null),
+    relationshipMemory:personalLS('relationship_memory',[]),
+    journal:personalLS('private_journal',''),
+    journalUpdatedAt:Number(LS('nyxelle_private_journal_updated',0))||0,
+    affection:Number(prefs.affection??50),
+    affectionUpdatedAt:Number(LS('nyxelle_affection_updated',0))||0
+  };
+}
+function mergePersonalSnapshot(remote={},local=getPersonalSnapshot()){
+  const remoteMood=remote.mood||null,localMood=local.mood||null;
+  const mood=(Number(remoteMood?.savedAt)||0)>(Number(localMood?.savedAt)||0)?remoteMood:localMood;
+  const memories=new Map();
+  [...(remote.relationshipMemory||[]),...(local.relationshipMemory||[])].forEach(item=>{
+    if(!item)return;
+    const key=(String(item.label||'').trim().toLowerCase()+'|'+String(item.value||'').trim().toLowerCase());
+    if(key!=='|')memories.set(key,item);
+  });
+  const journalRemoteAt=Number(remote.journalUpdatedAt)||0;
+  const journalLocalAt=Number(local.journalUpdatedAt)||0;
+  const useRemoteJournal=journalRemoteAt>journalLocalAt;
+  const useRemoteAffection=(Number(remote.affectionUpdatedAt)||0)>(Number(local.affectionUpdatedAt)||0);
+  return {
+    mood,
+    relationshipMemory:[...memories.values()].slice(-60),
+    journal:useRemoteJournal?String(remote.journal||''):String(local.journal||''),
+    journalUpdatedAt:Math.max(journalRemoteAt,journalLocalAt),
+    affection:useRemoteAffection?Number(remote.affection??50):Number(local.affection??50),
+    affectionUpdatedAt:Math.max(Number(remote.affectionUpdatedAt)||0,Number(local.affectionUpdatedAt)||0)
+  };
+}
+function applyPersonalSnapshot(data){
+  if(!data)return;
+  if(data.mood)SV('nyxelle_mood_checkin',data.mood);
+  SV('nyxelle_relationship_memory',Array.isArray(data.relationshipMemory)?data.relationshipMemory.slice(-60):[]);
+  SV('nyxelle_private_journal',String(data.journal||''));
+  SV('nyxelle_private_journal_updated',Number(data.journalUpdatedAt)||0);
+  prefs={...prefs,affection:Math.max(0,Math.min(100,Number(data.affection??prefs.affection??50)))};
+  SV('nyxelle_prefs',prefs);
+  SV('nyxelle_affection_updated',Number(data.affectionUpdatedAt)||0);
+  if($('moodToday'))$('moodToday').value=data.mood?.mood||'';
+  if($('moodNote'))$('moodNote').value=data.mood?.note||'';
+  if($('privateJournal'))$('privateJournal').value=String(data.journal||'');
+  if($('affectionLevel'))$('affectionLevel').value=prefs.affection;
+  setAffectionLabel();
+  renderRelationshipMemories();
+}
 function makeBackupSnapshot(){
   const copy=sessions.slice(0,80).map(s=>({...s,messages:(s.messages||[]).slice(-160)}));
-  const snapshot={version:1,sessions:copy,savedAt:Date.now()};
+  const snapshot={version:2,sessions:copy,personal:getPersonalSnapshot(),savedAt:Date.now()};
   const maxBytes=3.25*1024*1024;
   while(copy.length && new TextEncoder().encode(JSON.stringify(snapshot)).length>maxBytes) copy.pop();
   return snapshot;
@@ -187,10 +235,16 @@ async function uploadBackup(){
     }catch(error){
       if(!String(error.message).includes('No backup was found')) throw error;
     }
-    const merged=mergeCloudSessions(remoteSessions,sessions);
+    const remoteSnapshot=remoteSessions && !Array.isArray(remoteSessions) ? remoteSessions : null;
+    const remoteList=Array.isArray(remoteSessions)?remoteSessions:(Array.isArray(remoteSnapshot?.sessions)?remoteSnapshot.sessions:[]);
+    const merged=mergeCloudSessions(remoteList,sessions);
     const changed=JSON.stringify(merged)!==JSON.stringify(sessions);
     sessions=merged;
     if(changed){SV('nyxelle_sessions',sessions);renderHistory();}
+    const remotePersonal=remoteSnapshot?.personal||{};
+    const mergedPersonal=mergePersonalSnapshot(remotePersonal,getPersonalSnapshot());
+    const personalChanged=JSON.stringify(mergedPersonal)!==JSON.stringify(getPersonalSnapshot());
+    if(personalChanged)applyPersonalSnapshot(mergedPersonal);
     const data=makeBackupSnapshot();
     await backupRequest({action:'save',recoveryCode:code,data});
     setBackupStatus('Synced with your other browsers.');
@@ -233,6 +287,7 @@ $('restoreBackup').onclick=async()=>{
     const result=await backupRequest({action:'restore',recoveryCode:code});
     const restored=result.data||{};
     sessions=mergeCloudSessions(Array.isArray(restored.sessions)?restored.sessions:[],sessions);
+    if(restored.personal)applyPersonalSnapshot(mergePersonalSnapshot(restored.personal,getPersonalSnapshot()));
     history=[];activeSessionId=null;chatStarted=false;
     localStorage.setItem(RECOVERY_KEY,code);
     SV('nyxelle_sessions',sessions);SV('ai_history',[]);
@@ -336,7 +391,7 @@ function renderRelationshipMemories(){
   personalLS('relationship_memory',[]).forEach((item,index)=>{
     const li=document.createElement('li'),label=document.createElement('span'),del=document.createElement('button');
     label.textContent=item.label+': '+item.value;del.type='button';del.textContent='×';del.setAttribute('aria-label','Delete memory');
-    del.onclick=()=>{const items=personalLS('relationship_memory',[]);items.splice(index,1);SV('nyxelle_relationship_memory',items);renderRelationshipMemories();};
+    del.onclick=()=>{const items=personalLS('relationship_memory',[]);items.splice(index,1);SV('nyxelle_relationship_memory',items);renderRelationshipMemories();scheduleBackup();};
     li.append(label,del);list.appendChild(li);
   });
 }
@@ -350,23 +405,23 @@ if($('moodNote'))$('moodNote').value=savedMood.note||'';
 if($('saveMood'))$('saveMood').onclick=()=>{
   const mood=$('moodToday').value;if(!mood){$('moodStatus').textContent='Choose a mood first.';return;}
   SV('nyxelle_mood_checkin',{mood,note:$('moodNote').value.trim(),savedAt:Date.now()});
-  $('moodStatus').textContent='Mood saved. Nyxelle can be more thoughtful in your chats. 💜';
+  $('moodStatus').textContent='Mood saved and syncing to your other browsers. 💜';scheduleBackup();
 };
 if($('saveRelationshipMemory'))$('saveRelationshipMemory').onclick=()=>{
   const label=$('memoryLabel').value.trim(),value=$('memoryValue').value.trim();if(!label||!value)return;
   const items=personalLS('relationship_memory',[]);items.unshift({label:label.slice(0,60),value:value.slice(0,180)});
-  SV('nyxelle_relationship_memory',items.slice(0,60));$('memoryLabel').value='';$('memoryValue').value='';renderRelationshipMemories();
+  SV('nyxelle_relationship_memory',items.slice(0,60));$('memoryLabel').value='';$('memoryValue').value='';renderRelationshipMemories();scheduleBackup();
 };
 if($('affectionLevel')){
   $('affectionLevel').value=prefs.affection??50;setAffectionLabel();
-  $('affectionLevel').oninput=()=>{prefs.affection=Number($('affectionLevel').value);SV('nyxelle_prefs',prefs);setAffectionLabel();};
+  $('affectionLevel').oninput=()=>{prefs.affection=Number($('affectionLevel').value);SV('nyxelle_prefs',prefs);SV('nyxelle_affection_updated',Date.now());setAffectionLabel();scheduleBackup();};
 }
 if($('saveJournal'))$('saveJournal').onclick=()=>{
-  SV('nyxelle_private_journal',$('privateJournal').value);$('journalStatus').textContent='Journal saved on this device only.';
+  SV('nyxelle_private_journal',$('privateJournal').value);SV('nyxelle_private_journal_updated',Date.now());$('journalStatus').textContent='Journal saved and syncing across your browsers.';scheduleBackup();
 };
 if($('clearJournal'))$('clearJournal').onclick=()=>{
   if(!confirm('Clear your private journal from this device?'))return;
-  $('privateJournal').value='';localStorage.removeItem('nyxelle_private_journal');$('journalStatus').textContent='Journal cleared from this device.';
+  $('privateJournal').value='';localStorage.removeItem('nyxelle_private_journal');SV('nyxelle_private_journal_updated',Date.now());$('journalStatus').textContent='Journal cleared and syncing across your browsers.';scheduleBackup();
 };
 if($('privateJournal'))$('privateJournal').value=personalLS('private_journal','');
 renderRelationshipMemories();
