@@ -354,7 +354,22 @@ $('historysearch').oninput = renderHistory;
 $('menu').onclick = () => { $('side').classList.add('open'); $('set').hidden=true; $('historylist').parentElement.hidden=false; $('historysearch').parentElement.hidden=false; $('side').classList.remove('settings-open'); };
 $('newchat').onclick = startNewChat;
 $('send').onclick = ask; input.onkeydown = e => { if (e.key === 'Enter') ask(); };
-$('attach').onclick = e => { e.stopPropagation(); $('attachmentMenu').hidden = !$('attachmentMenu').hidden; };
+function toggleAttachmentMenu(force){
+  const menu=$('attachmentMenu'),button=$('attach');
+  const opening=typeof force==='boolean'?force:menu.hidden;
+  if(opening){
+    menu.hidden=false;
+    menu.classList.remove('is-closing');
+    button.classList.add('menu-open');
+    requestAnimationFrame(()=>requestAnimationFrame(()=>menu.classList.add('is-open')));
+  }else{
+    menu.classList.remove('is-open');
+    menu.classList.add('is-closing');
+    button.classList.remove('menu-open');
+    window.setTimeout(()=>{if(!menu.classList.contains('is-open')){menu.hidden=true;menu.classList.remove('is-closing');}},240);
+  }
+}
+$('attach').onclick = e => { e.stopPropagation(); toggleAttachmentMenu(); };
 function renderPendingAttachment(){
   let tag=$('pendingFileTag'); if(tag) tag.remove();
   if(!pendingAttachment) return;
@@ -382,11 +397,11 @@ function chooseAttachment(file){
   }
   const reader=new FileReader(); reader.onload=()=>{pendingAttachment={name:file.name,mimeType:file.type,data:String(reader.result).split(',')[1],previewUrl:String(reader.result)};renderPendingAttachment();}; reader.readAsDataURL(file);
 }
-$('cameraPick').onclick=()=>{$('attachmentMenu').hidden=true;$('cameraFile').click();};
-$('photosPick').onclick=()=>{$('attachmentMenu').hidden=true;$('photosFile').click();};
-$('filesPick').onclick=()=>{$('attachmentMenu').hidden=true;$('docsFile').click();};
+$('cameraPick').onclick=()=>{toggleAttachmentMenu(false);$('cameraFile').click();};
+$('photosPick').onclick=()=>{toggleAttachmentMenu(false);$('photosFile').click();};
+$('filesPick').onclick=()=>{toggleAttachmentMenu(false);$('docsFile').click();};
 ['cameraFile','photosFile','docsFile'].forEach(id=>$(id).onchange=e=>{chooseAttachment(e.target.files[0]);e.target.value='';});
-document.addEventListener('click',e=>{if(!e.target.closest('#attachmentMenu')&&!e.target.closest('#attach'))$('attachmentMenu').hidden=true;});
+document.addEventListener('click',e=>{if(!e.target.closest('#attachmentMenu')&&!e.target.closest('#attach'))toggleAttachmentMenu(false);});
 
 if (history.length) {
   const legacy = { id: makeId(), title: titleFor(history), updatedAt: Date.now(), messages: history };
