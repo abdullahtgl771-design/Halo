@@ -317,48 +317,6 @@ if (SR) {
   $('mic').onclick = () => { $('mic').classList.add('on'); setSt('listen'); rec.start(); };
 } else $('mic').style.display = 'none';
 
-/* Touch-following light and gentle magnetic tilt for glass surfaces */
-(()=>{
-  const selector='.settings-section,.settings-section-toggle,.settings-section-content,.history-item,.history-action,.history-delete,.new-chat-entry,.settings-entry,.msg,.dock,.attachment-menu button,.pending-file-tag,.message-attachment,.bot-message-avatar,.drawer-head,.history-heading,.settings-title,.pill';
-  let active=null,pointerId=null;
-  const reset=()=>{
-    if(!active)return;
-    active.classList.remove('touch-tracking');
-    active.style.removeProperty('--touch-x');active.style.removeProperty('--touch-y');
-    active.style.removeProperty('--track-rx');active.style.removeProperty('--track-ry');
-    active.style.removeProperty('--track-dx');active.style.removeProperty('--track-dy');
-    active=null;pointerId=null;
-  };
-  const update=(el,e)=>{
-    const r=el.getBoundingClientRect();
-    if(!r.width||!r.height)return;
-    const x=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
-    const y=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));
-    const dx=(x-.5)*2,dy=(y-.5)*2;
-    el.style.setProperty('--touch-x',(x*100)+'%');
-    el.style.setProperty('--touch-y',(y*100)+'%');
-    el.style.setProperty('--track-rx',(dx*1.25)+'deg');
-    el.style.setProperty('--track-ry',(-dy*1.1)+'deg');
-    el.style.setProperty('--track-dx',(dx*1.15)+'px');
-    el.style.setProperty('--track-dy',(dy*1.15)+'px');
-  };
-  document.addEventListener('pointerdown',e=>{
-    if(e.pointerType==='mouse'&&e.button!==0)return;
-    const el=e.target.closest(selector);
-    if(!el||el.closest('[hidden]'))return;
-    reset();active=el;pointerId=e.pointerId;
-    el.classList.add('touch-tracking');update(el,e);
-  },{passive:true});
-  document.addEventListener('pointermove',e=>{
-    if(!active||e.pointerId!==pointerId)return;
-    update(active,e);
-  },{passive:true});
-  const finish=e=>{if(active&&(!e||e.pointerId===pointerId))reset()};
-  document.addEventListener('pointerup',finish,{passive:true});
-  document.addEventListener('pointercancel',finish,{passive:true});
-  window.addEventListener('blur',()=>reset());
-})();
-
 applyPrefs(); ['language','vibe','chatSize'].forEach(k=>$(k).onchange=savePrefs);
 document.querySelectorAll('.settings-section-toggle').forEach(toggle=>{
   toggle.addEventListener('click',()=>{
@@ -465,3 +423,39 @@ setInterval(()=>{if(!document.hidden)uploadBackup();},20000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)uploadBackup();});
 new ResizeObserver(()=>document.documentElement.style.setProperty('--dockh', $('bottom').offsetHeight+'px')).observe($('bottom'));
 init();
+/* Restrained touch-following light: stays clipped inside the card, never moves layout */
+(()=>{
+  const selector='.settings-section,.history-item,.msg,.new-chat-entry,.settings-entry,.attachment-menu';
+  let current=null, pointer=null, raf=0, point=null;
+  const end=()=>{
+    if(!current)return;
+    current.classList.remove('nyx-light-active');
+    current.style.removeProperty('--nyx-light-x');
+    current.style.removeProperty('--nyx-light-y');
+    current=null;pointer=null;point=null;
+  };
+  const paint=()=>{
+    raf=0;
+    if(!current||!point)return;
+    const r=current.getBoundingClientRect();
+    const x=Math.max(0,Math.min(r.width,point.x-r.left));
+    const y=Math.max(0,Math.min(r.height,point.y-r.top));
+    current.style.setProperty('--nyx-light-x',x+'px');
+    current.style.setProperty('--nyx-light-y',y+'px');
+  };
+  document.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='mouse'&&e.button!==0)return;
+    const el=e.target.closest(selector);
+    if(!el||el.closest('[hidden]'))return;
+    end();current=el;pointer=e.pointerId;point={x:e.clientX,y:e.clientY};
+    current.classList.add('nyx-light-active');paint();
+  },{passive:true});
+  document.addEventListener('pointermove',e=>{
+    if(!current||e.pointerId!==pointer)return;
+    point={x:e.clientX,y:e.clientY};
+    if(!raf)raf=requestAnimationFrame(paint);
+  },{passive:true});
+  document.addEventListener('pointerup',e=>{if(current&&e.pointerId===pointer)end()},{passive:true});
+  document.addEventListener('pointercancel',end,{passive:true});
+  window.addEventListener('blur',end);
+})();
