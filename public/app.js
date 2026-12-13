@@ -107,7 +107,7 @@ function archiveCurrent() {
   if (!history.length) return;
   const id = activeSessionId || makeId();
   const existing = sessions.findIndex(s => s.id === id);
-  const item = { id, title: titleFor(history), updatedAt: Date.now(), messages: history };
+  const item = { id, title: titleFor(history), updatedAt: Math.max(Date.now(), (Number(sessions[existing]?.updatedAt)||0)+1), messages: history };
   if (existing >= 0) sessions[existing] = item; else sessions.unshift(item);
   sessions = sessions.slice(0,80); SV('nyxelle_sessions', sessions); scheduleBackup();
 }
@@ -116,8 +116,8 @@ function renderHistory() {
   const query=($('historysearch')?.value||'').trim().toLowerCase();
   sessions.slice().sort((a,b) => b.updatedAt-a.updatedAt).filter(session => (session.title||'New conversation').toLowerCase().includes(query)).forEach(session => {
     const li = document.createElement('li');
-    const open = document.createElement('button'); open.className = 'history-item'; open.textContent = session.title || 'New conversation';
-    open.onclick = () => { archiveCurrent(); history = session.messages || []; chatStarted=history.length>0; activeSessionId = session.id; SV('ai_history', history); renderChat(); renderHistory(); if (innerWidth <= 800) $('side').classList.remove('open'); };
+    const open = document.createElement('button'); open.className = 'history-item'; open.classList.toggle('active', session.id === activeSessionId); open.textContent = session.title || 'New conversation';
+    open.onclick = () => { if(session.id !== activeSessionId) archiveCurrent(); const latest=sessions.find(s=>s.id===session.id)||session; history = latest.messages || []; chatStarted=history.length>0; activeSessionId = session.id; SV('ai_history', history); renderChat(); renderHistory(); if (innerWidth <= 800) $('side').classList.remove('open'); };
     const rename = document.createElement('button'); rename.className='history-action'; rename.textContent='✎'; rename.title='Rename chat'; rename.onclick=()=>{const name=prompt('Rename conversation',session.title||'New conversation');if(name&&name.trim()){session.title=name.trim().slice(0,55);SV('nyxelle_sessions',sessions);scheduleBackup();renderHistory();}};
     const del = document.createElement('button'); del.className = 'history-delete'; del.textContent = '×'; del.title = 'Delete chat';
     del.onclick = e => { e.stopPropagation(); sessions = sessions.filter(s => s.id !== session.id); SV('nyxelle_sessions', sessions); scheduleBackup(); renderHistory(); };
@@ -238,10 +238,15 @@ async function uploadBackup(){
     }
     const remoteSnapshot=remoteSessions && !Array.isArray(remoteSessions) ? remoteSessions : null;
     const remoteList=Array.isArray(remoteSessions)?remoteSessions:(Array.isArray(remoteSnapshot?.sessions)?remoteSnapshot.sessions:[]);
+    const previousActive=sessions.find(s=>s.id===activeSessionId);
     const merged=mergeCloudSessions(remoteList,sessions);
     const changed=JSON.stringify(merged)!==JSON.stringify(sessions);
     sessions=merged;
     if(changed){SV('nyxelle_sessions',sessions);renderHistory();}
+    const syncedActive=sessions.find(s=>s.id===activeSessionId);
+    if(previousActive && syncedActive && Number(syncedActive.updatedAt)>Number(previousActive.updatedAt) && JSON.stringify(syncedActive.messages)!==JSON.stringify(history)){
+      history=syncedActive.messages||[]; chatStarted=history.length>0; SV('ai_history',history); renderChat();
+    }
     const remotePersonal=remoteSnapshot?.personal||{};
     const mergedPersonal=mergePersonalSnapshot(remotePersonal,getPersonalSnapshot());
     const personalChanged=JSON.stringify(mergedPersonal)!==JSON.stringify(getPersonalSnapshot());
@@ -537,7 +542,7 @@ localStorage.removeItem('nyxelle_security');
 initializeBackup();
 setInterval(checkGreetingNotifications,30000);
 checkGreetingNotifications();
-setInterval(()=>{if(!document.hidden)uploadBackup();},20000);
+setInterval(()=>{if(!document.hidden)uploadBackup();},8000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)uploadBackup();});
 new ResizeObserver(()=>document.documentElement.style.setProperty('--dockh', $('bottom').offsetHeight+'px')).observe($('bottom'));
 init();
