@@ -163,16 +163,38 @@ function makeBackupSnapshot(){
   while(copy.length && new TextEncoder().encode(JSON.stringify(snapshot)).length>maxBytes) copy.pop();
   return snapshot;
 }
+function mergeCloudSessions(remote, local){
+  const byId=new Map();
+  [...(remote||[]),...(local||[])].forEach(item=>{
+    if(!item||!item.id)return;
+    const previous=byId.get(item.id);
+    const itemTime=Number(item.updatedAt)||0;
+    const previousTime=Number(previous?.updatedAt)||0;
+    if(!previous || itemTime>previousTime || (itemTime===previousTime && (item.messages||[]).length>(previous.messages||[]).length)) byId.set(item.id,item);
+  });
+  return [...byId.values()].sort((a,b)=>(Number(b.updatedAt)||0)-(Number(a.updatedAt)||0)).slice(0,80);
+}
 async function uploadBackup(){
   const code=localStorage.getItem(RECOVERY_KEY);
   if(!code)return;
   if(backupBusy){backupTimer=setTimeout(uploadBackup,1800);return;}
   backupBusy=true;
   try{
+    let remoteSessions=[];
+    try{
+      const remote=await backupRequest({action:'restore',recoveryCode:code});
+      remoteSessions=Array.isArray(remote.data?.sessions)?remote.data.sessions:[];
+    }catch(error){
+      if(!String(error.message).includes('No backup was found')) throw error;
+    }
+    const merged=mergeCloudSessions(remoteSessions,sessions);
+    const changed=JSON.stringify(merged)!==JSON.stringify(sessions);
+    sessions=merged;
+    if(changed){SV('nyxelle_sessions',sessions);renderHistory();}
     const data=makeBackupSnapshot();
     await backupRequest({action:'save',recoveryCode:code,data});
-    setBackupStatus('Backup is up to date.');
-  }catch(error){setBackupStatus(error.message||'Backup could not be updated.',true);}
+    setBackupStatus('Synced with your other browsers.');
+  }catch(error){setBackupStatus(error.message||'Cloud sync could not be completed.',true);}
   finally{backupBusy=false;}
 }
 function scheduleBackup(){
@@ -182,18 +204,15 @@ function scheduleBackup(){
 async function initializeBackup(){
   try{
     let code=localStorage.getItem(RECOVERY_KEY);
-    const data=makeBackupSnapshot();
     if(!code){
-      const result=await backupRequest({action:'create',data});
+      const result=await backupRequest({action:'create',data:makeBackupSnapshot()});
       code=result.recoveryCode;
       localStorage.setItem(RECOVERY_KEY,code);
-    }else{
-      await backupRequest({action:'save',recoveryCode:code,data});
     }
     $('recoveryCode').value=displayRecoveryCode(code);
-    setBackupStatus('Your private cloud backup is ready.');
+    await uploadBackup();
   }catch(error){
-    setBackupStatus(error.message||'Cloud backup is temporarily unavailable.',true);
+    setBackupStatus(error.message||'Cloud sync is temporarily unavailable.',true);
   }
 }
 $('copyRecoveryCode').onclick=async()=>{
@@ -213,7 +232,7 @@ $('restoreBackup').onclick=async()=>{
   try{
     const result=await backupRequest({action:'restore',recoveryCode:code});
     const restored=result.data||{};
-    sessions=Array.isArray(restored.sessions)?restored.sessions:[];
+    sessions=mergeCloudSessions(Array.isArray(restored.sessions)?restored.sessions:[],sessions);
     history=[];activeSessionId=null;chatStarted=false;
     localStorage.setItem(RECOVERY_KEY,code);
     SV('nyxelle_sessions',sessions);SV('ai_history',[]);
@@ -340,5 +359,7 @@ if (history.length) {
 history = []; activeSessionId = makeId(); SV('ai_history', []);
 renderHistory(); renderChat(); applyPrefs();
 initializeBackup();
+setInterval(()=>{if(!document.hidden)uploadBackup();},20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)uploadBackup();});
 new ResizeObserver(()=>document.documentElement.style.setProperty('--dockh', $('bottom').offsetHeight+'px')).observe($('bottom'));
 init();
