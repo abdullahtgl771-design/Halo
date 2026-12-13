@@ -728,3 +728,50 @@ input:focus,select:focus{border-color:rgba(218,169,255,.58)!important;box-shadow
   #side.settings-open{width:min(88vw,390px)!important;max-width:390px!important}
   #side.settings-open #set{padding-bottom:calc(22px + env(safe-area-inset-bottom))!important}
 }
+
+
+/* Attachment picker grows directly out of the plus button, like the reference clip */
+#composer{position:relative!important}
+#attach{position:relative!important;z-index:12;transform-origin:center}
+#attach svg{transition:transform 300ms cubic-bezier(.2,.8,.2,1)}
+#attach.menu-open svg{transform:rotate(45deg)}
+#attachmentMenu.attachment-menu{
+  z-index:11!important;
+  transform-origin:calc(100% - 24px) 100%;
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+  transform:translate(10px,18px) scale(.18,.12);
+  clip-path:inset(72% 0 0 72% round 22px);
+  transition:transform 360ms cubic-bezier(.16,1,.3,1),
+             opacity 180ms ease,
+             clip-path 360ms cubic-bezier(.16,1,.3,1),
+             visibility 0s linear 360ms;
+  will-change:transform,opacity,clip-path;
+}
+#attachmentMenu.attachment-menu.is-open{
+  opacity:1;visibility:visible;pointer-events:auto;
+  transform:translate(0,0) scale(1);
+  clip-path:inset(0 0 0 0 round 22px);
+  transition:transform 360ms cubic-bezier(.16,1,.3,1),
+             opacity 180ms ease,
+             clip-path 360ms cubic-bezier(.16,1,.3,1),
+             visibility 0s;
+}
+#attachmentMenu.attachment-menu.is-closing{
+  opacity:0;visibility:hidden;pointer-events:none;
+  transform:translate(10px,16px) scale(.2,.12);
+  clip-path:inset(72% 0 0 72% round 22px);
+  transition:transform 230ms cubic-bezier(.4,0,1,1),opacity 160ms ease,clip-path 230ms ease,visibility 0s linear 230ms;
+}
+#attachmentMenu.attachment-menu button{
+  opacity:0;transform:translateY(8px) scale(.97);
+  transition:opacity 180ms ease,transform 260ms cubic-bezier(.2,.8,.2,1),background 180ms ease;
+}
+#attachmentMenu.attachment-menu.is-open button{opacity:1;transform:translateY(0) scale(1)}
+#attachmentMenu.attachment-menu.is-open button:nth-child(1){transition-delay:65ms}
+#attachmentMenu.attachment-menu.is-open button:nth-child(2){transition-delay:100ms}
+#attachmentMenu.attachment-menu.is-open button:nth-child(3){transition-delay:135ms}
+@media(prefers-reduced-motion:reduce){
+ #attachmentMenu.attachment-menu,#attachmentMenu.attachment-menu button,#attach svg{transition-duration:.01ms!important}
+}
