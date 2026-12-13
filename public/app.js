@@ -524,6 +524,7 @@ $('lockEnabled').checked=!!savedSecurity.enabled;
 $('lockMethod').value=savedSecurity.method||'pin';updateLockMethod();
 $('lockStatus').textContent=savedSecurity.enabled?'App lock is enabled. Save a new PIN or pattern to change it.':'App lock is off.';
 
+if(lockConfig().enabled)showLockScreen();
 initializeBackup().then(()=>showLockScreen());
 setInterval(checkGreetingNotifications,30000);
 checkGreetingNotifications();
