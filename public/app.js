@@ -160,6 +160,7 @@ function getPersonalSnapshot(){
   return {
     mood:personalLS('mood_checkin',null),
     relationshipMemory:personalLS('relationship_memory',[]),
+    relationshipMemoryUpdatedAt:Number(LS('nyxelle_relationship_memory_updated',0))||0,
     journal:personalLS('private_journal',''),
     journalUpdatedAt:Number(LS('nyxelle_private_journal_updated',0))||0,
     affection:Number(prefs.affection??50),
@@ -169,19 +170,18 @@ function getPersonalSnapshot(){
 function mergePersonalSnapshot(remote={},local=getPersonalSnapshot()){
   const remoteMood=remote.mood||null,localMood=local.mood||null;
   const mood=(Number(remoteMood?.savedAt)||0)>(Number(localMood?.savedAt)||0)?remoteMood:localMood;
-  const memories=new Map();
-  [...(remote.relationshipMemory||[]),...(local.relationshipMemory||[])].forEach(item=>{
-    if(!item)return;
-    const key=(String(item.label||'').trim().toLowerCase()+'|'+String(item.value||'').trim().toLowerCase());
-    if(key!=='|')memories.set(key,item);
-  });
+  const remoteMemoryAt=Number(remote.relationshipMemoryUpdatedAt)||0;
+  const localMemoryAt=Number(local.relationshipMemoryUpdatedAt)||0;
+  const memorySource=remoteMemoryAt>localMemoryAt?remote.relationshipMemory:local.relationshipMemory;
+  const memories=Array.isArray(memorySource)?memorySource.slice(-60):[];
   const journalRemoteAt=Number(remote.journalUpdatedAt)||0;
   const journalLocalAt=Number(local.journalUpdatedAt)||0;
   const useRemoteJournal=journalRemoteAt>journalLocalAt;
   const useRemoteAffection=(Number(remote.affectionUpdatedAt)||0)>(Number(local.affectionUpdatedAt)||0);
   return {
     mood,
-    relationshipMemory:[...memories.values()].slice(-60),
+    relationshipMemory:memories,
+    relationshipMemoryUpdatedAt:Math.max(remoteMemoryAt,localMemoryAt),
     journal:useRemoteJournal?String(remote.journal||''):String(local.journal||''),
     journalUpdatedAt:Math.max(journalRemoteAt,journalLocalAt),
     affection:useRemoteAffection?Number(remote.affection??50):Number(local.affection??50),
@@ -192,6 +192,7 @@ function applyPersonalSnapshot(data){
   if(!data)return;
   if(data.mood)SV('nyxelle_mood_checkin',data.mood);
   SV('nyxelle_relationship_memory',Array.isArray(data.relationshipMemory)?data.relationshipMemory.slice(-60):[]);
+  SV('nyxelle_relationship_memory_updated',Number(data.relationshipMemoryUpdatedAt)||0);
   SV('nyxelle_private_journal',String(data.journal||''));
   SV('nyxelle_private_journal_updated',Number(data.journalUpdatedAt)||0);
   prefs={...prefs,affection:Math.max(0,Math.min(100,Number(data.affection??prefs.affection??50)))};
@@ -391,7 +392,7 @@ function renderRelationshipMemories(){
   personalLS('relationship_memory',[]).forEach((item,index)=>{
     const li=document.createElement('li'),label=document.createElement('span'),del=document.createElement('button');
     label.textContent=item.label+': '+item.value;del.type='button';del.textContent='×';del.setAttribute('aria-label','Delete memory');
-    del.onclick=()=>{const items=personalLS('relationship_memory',[]);items.splice(index,1);SV('nyxelle_relationship_memory',items);renderRelationshipMemories();scheduleBackup();};
+    del.onclick=()=>{const items=personalLS('relationship_memory',[]);items.splice(index,1);SV('nyxelle_relationship_memory',items);SV('nyxelle_relationship_memory_updated',Date.now());renderRelationshipMemories();scheduleBackup();};
     li.append(label,del);list.appendChild(li);
   });
 }
@@ -410,7 +411,7 @@ if($('saveMood'))$('saveMood').onclick=()=>{
 if($('saveRelationshipMemory'))$('saveRelationshipMemory').onclick=()=>{
   const label=$('memoryLabel').value.trim(),value=$('memoryValue').value.trim();if(!label||!value)return;
   const items=personalLS('relationship_memory',[]);items.unshift({label:label.slice(0,60),value:value.slice(0,180)});
-  SV('nyxelle_relationship_memory',items.slice(0,60));$('memoryLabel').value='';$('memoryValue').value='';renderRelationshipMemories();scheduleBackup();
+  SV('nyxelle_relationship_memory',items.slice(0,60));SV('nyxelle_relationship_memory_updated',Date.now());$('memoryLabel').value='';$('memoryValue').value='';renderRelationshipMemories();scheduleBackup();
 };
 if($('affectionLevel')){
   $('affectionLevel').value=prefs.affection??50;setAffectionLabel();
