@@ -32,6 +32,21 @@
     </div>
     <section id="set" hidden>
       <div class="settings-title"><button type="button" id="backhistory" aria-label="Back to history">‹</button><h2>Settings</h2></div>
+      <div class="settings-group backup-group">
+        <h3>Backup &amp; Restore</h3>
+        <small>Your chats are securely backed up to your private cloud storage.</small>
+        <label for="recoveryCode">Your Recovery Code</label>
+        <div class="recovery-code-row">
+          <input id="recoveryCode" type="text" readonly placeholder="Generating your code…" autocomplete="off">
+          <button type="button" id="copyRecoveryCode" aria-label="Copy recovery code">Copy</button>
+        </div>
+        <button type="button" id="backupNow">Back up chats now</button>
+        <label for="restoreCode">Restore with a Recovery Code</label>
+        <input id="restoreCode" type="text" placeholder="Enter your recovery code" autocomplete="off" autocapitalize="characters">
+        <button type="button" id="restoreBackup">Restore chat history</button>
+        <p class="recovery-warning">⚠ NEVER SHARE YOUR RECOVERY CODE WITH ANYONE. Anyone with this code may access your chat history.</p>
+        <small id="backupStatus" role="status">Preparing secure backup…</small>
+      </div>
       <div class="settings-group">
         <h3>Personalization</h3>
         <button type="button" id="changebg">Change background photo</button>
@@ -56,7 +71,6 @@
           <option value="calm">Calm & thoughtful</option>
         </select>
         <small>With All, Nyxelle chooses her own natural tone based on the conversation and your mood — sometimes playful, cute, adorable, thoughtful, or a little moody.</small>
-        <label class="chk"><input type="checkbox" id="tts"> Voice replies</label>
 
       </div>
       <div class="settings-footer">
