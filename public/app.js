@@ -204,7 +204,7 @@ $('copyRecoveryCode').onclick=async()=>{
 };
 $('backupNow').onclick=async()=>{
   $('backupNow').disabled=true;setBackupStatus('Backing up your chats…');
-  await uploadBackup();$('backupNow').disabled=false;
+  if(!localStorage.getItem(RECOVERY_KEY)) await initializeBackup(); else await uploadBackup();$('backupNow').disabled=false;
 };
 $('restoreBackup').onclick=async()=>{
   const code=normalizeRecoveryCode($('restoreCode').value);
