@@ -263,6 +263,23 @@ function getSafeRequestHistory(items, maxBytes=3.8*1024*1024){
   return picked;
 }
 
+function buildCrossChatMemory(){
+  const entries=[];
+  const recent=sessions.slice().sort((a,b)=>(Number(b.updatedAt)||0)-(Number(a.updatedAt)||0)).slice(0,12);
+  for(const session of recent){
+    const messages=(session.messages||[]).slice(-12);
+    const useful=messages.filter(m=>m.role==='user'||m.role==='model').map(m=>{
+      const text=(m.parts||[]).map(p=>p.text||'').join(' ').trim();
+      if(!text || /^(Please analyze this file:)/i.test(text)) return '';
+      return (m.role==='user'?'User: ':'Nyxelle: ')+text;
+    }).filter(Boolean).slice(-6);
+    if(useful.length) entries.push('Previous chat — '+String(session.title||'Untitled').slice(0,70)+':\n'+useful.join('\n'));
+  }
+  let memory=entries.join('\n\n');
+  if(memory.length>10500) memory=memory.slice(-10500);
+  return memory;
+}
+
 async function ask() {
   const text = input.value.trim(); if ((!text && !pendingAttachment) || busy) return;
   chatStarted=true; document.body.classList.add('chat-active');
@@ -270,7 +287,7 @@ async function ask() {
   input.value = ''; const shownText=text || ('Please analyze this file: '+pendingAttachment.name); const attached=pendingAttachment; add(shownText, 'user', attached?.name, attached?.previewUrl ? {url:attached.previewUrl,mimeType:attached.mimeType} : null); const userParts=[{text:shownText}]; if(attached?.text) userParts[0].text+='\\n\\nAttached file ('+attached.name+') contents:\\n'+attached.text; else if(attached) userParts.push({fileAttachment:attached}); history.push({ role: 'user', parts: userParts }); pendingAttachment=null; renderPendingAttachment();
   const d = add('', 'bot typing-message'); d.innerHTML = '<div class="typing" role="status" aria-label="Nyxelle is typing"><span></span><span></span><span></span></div>'; setSt('think'); busy = true; let full = ''; $('send').disabled = true;
   try {
-    const r = await api('/api/chat', { method: 'POST', body: JSON.stringify({ history: getSafeRequestHistory(history.slice(-20)), preferences: prefs }) });
+    const r = await api('/api/chat', { method: 'POST', body: JSON.stringify({ history: getSafeRequestHistory(history.slice(-20)), preferences: prefs, memory: buildCrossChatMemory() }) });
     if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'HTTP ' + r.status);
     const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '';
     for (;;) {
@@ -300,6 +317,15 @@ if (SR) {
   $('mic').onclick = () => { $('mic').classList.add('on'); setSt('listen'); rec.start(); };
 } else $('mic').style.display = 'none';
 applyPrefs(); ['language','vibe','chatSize'].forEach(k=>$(k).onchange=savePrefs);
+document.querySelectorAll('.settings-section-toggle').forEach(toggle=>{
+  toggle.addEventListener('click',()=>{
+    const panel=$(toggle.getAttribute('aria-controls'));
+    const opening=toggle.getAttribute('aria-expanded')!=='true';
+    toggle.setAttribute('aria-expanded',String(opening));
+    panel.hidden=!opening;
+    toggle.closest('.settings-section').classList.toggle('expanded',opening);
+  });
+});
 $('settingsbtn').onclick = () => {
   $('set').hidden=false;
   $('historylist').parentElement.hidden=true;
