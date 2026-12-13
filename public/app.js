@@ -2,7 +2,7 @@ const $ = id => document.getElementById(id);
 const LS = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const SV = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 const BACKEND_URL = window.location.origin;
-let cfg = LS('ai_cfg', { base: BACKEND_URL, token: '', tts: false });
+let cfg = LS('ai_cfg', { base: BACKEND_URL, token: '' });
 cfg.base = BACKEND_URL; SV('ai_cfg', cfg);
 let sessions = LS('nyxelle_sessions', []);
 let history = LS('ai_history', []);
@@ -109,7 +109,7 @@ function archiveCurrent() {
   const existing = sessions.findIndex(s => s.id === id);
   const item = { id, title: titleFor(history), updatedAt: Date.now(), messages: history };
   if (existing >= 0) sessions[existing] = item; else sessions.unshift(item);
-  sessions = sessions.slice(0,80); SV('nyxelle_sessions', sessions);
+  sessions = sessions.slice(0,80); SV('nyxelle_sessions', sessions); scheduleBackup();
 }
 function renderHistory() {
   const list = $('historylist'); list.innerHTML = '';
@@ -118,9 +118,9 @@ function renderHistory() {
     const li = document.createElement('li');
     const open = document.createElement('button'); open.className = 'history-item'; open.textContent = session.title || 'New conversation';
     open.onclick = () => { archiveCurrent(); history = session.messages || []; chatStarted=history.length>0; activeSessionId = session.id; SV('ai_history', history); renderChat(); renderHistory(); if (innerWidth <= 800) $('side').classList.remove('open'); };
-    const rename = document.createElement('button'); rename.className='history-action'; rename.textContent='✎'; rename.title='Rename chat'; rename.onclick=()=>{const name=prompt('Rename conversation',session.title||'New conversation');if(name&&name.trim()){session.title=name.trim().slice(0,55);SV('nyxelle_sessions',sessions);renderHistory();}};
+    const rename = document.createElement('button'); rename.className='history-action'; rename.textContent='✎'; rename.title='Rename chat'; rename.onclick=()=>{const name=prompt('Rename conversation',session.title||'New conversation');if(name&&name.trim()){session.title=name.trim().slice(0,55);SV('nyxelle_sessions',sessions);scheduleBackup();renderHistory();}};
     const del = document.createElement('button'); del.className = 'history-delete'; del.textContent = '×'; del.title = 'Delete chat';
-    del.onclick = e => { e.stopPropagation(); sessions = sessions.filter(s => s.id !== session.id); SV('nyxelle_sessions', sessions); renderHistory(); };
+    del.onclick = e => { e.stopPropagation(); sessions = sessions.filter(s => s.id !== session.id); SV('nyxelle_sessions', sessions); scheduleBackup(); renderHistory(); };
     li.append(open, rename, del); list.appendChild(li);
   });
 }
@@ -136,6 +136,93 @@ function startNewChat() {
   $('set').hidden=true; $('historylist').parentElement.hidden=false; $('historysearch').parentElement.hidden=false; $('side').classList.remove('settings-open');
   if (innerWidth <= 800) $('side').classList.remove('open');
 }
+
+const RECOVERY_KEY='nyxelle_recovery_code';
+let backupTimer=null, backupBusy=false;
+function setBackupStatus(message,isError=false){
+  const el=$('backupStatus'); if(!el)return;
+  el.textContent=message; el.dataset.state=isError?'error':'ok';
+}
+function normalizeRecoveryCode(value){
+  return String(value||'').toUpperCase().replace(/[^A-F0-9]/g,'');
+}
+function displayRecoveryCode(value){
+  const clean=normalizeRecoveryCode(value);
+  return clean.length===32 ? 'NX-'+clean.match(/.{1,4}/g).join('-') : '';
+}
+async function backupRequest(payload){
+  const response=await fetch(BACKEND_URL+'/api/backup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok) throw new Error(result.error||'Backup request failed ('+response.status+').');
+  return result;
+}
+function makeBackupSnapshot(){
+  const copy=sessions.slice(0,80).map(s=>({...s,messages:(s.messages||[]).slice(-160)}));
+  const snapshot={version:1,sessions:copy,savedAt:Date.now()};
+  const maxBytes=3.25*1024*1024;
+  while(copy.length && new TextEncoder().encode(JSON.stringify(snapshot)).length>maxBytes) copy.pop();
+  return snapshot;
+}
+async function uploadBackup(){
+  const code=localStorage.getItem(RECOVERY_KEY);
+  if(!code)return;
+  if(backupBusy){backupTimer=setTimeout(uploadBackup,1800);return;}
+  backupBusy=true;
+  try{
+    const data=makeBackupSnapshot();
+    await backupRequest({action:'save',recoveryCode:code,data});
+    setBackupStatus('Backup is up to date.');
+  }catch(error){setBackupStatus(error.message||'Backup could not be updated.',true);}
+  finally{backupBusy=false;}
+}
+function scheduleBackup(){
+  if(!localStorage.getItem(RECOVERY_KEY))return;
+  clearTimeout(backupTimer);backupTimer=setTimeout(uploadBackup,1400);
+}
+async function initializeBackup(){
+  try{
+    let code=localStorage.getItem(RECOVERY_KEY);
+    const data=makeBackupSnapshot();
+    if(!code){
+      const result=await backupRequest({action:'create',data});
+      code=result.recoveryCode;
+      localStorage.setItem(RECOVERY_KEY,code);
+    }else{
+      await backupRequest({action:'save',recoveryCode:code,data});
+    }
+    $('recoveryCode').value=displayRecoveryCode(code);
+    setBackupStatus('Your private cloud backup is ready.');
+  }catch(error){
+    setBackupStatus(error.message||'Cloud backup is temporarily unavailable.',true);
+  }
+}
+$('copyRecoveryCode').onclick=async()=>{
+  const code=$('recoveryCode').value;
+  if(!code)return setBackupStatus('Your recovery code is not ready yet.',true);
+  try{await navigator.clipboard.writeText(code);setBackupStatus('Recovery code copied. Keep it somewhere safe.');}
+  catch{const field=$('recoveryCode');field.focus();field.select();setBackupStatus('Select and copy your recovery code manually.');}
+};
+$('backupNow').onclick=async()=>{
+  $('backupNow').disabled=true;setBackupStatus('Backing up your chats…');
+  await uploadBackup();$('backupNow').disabled=false;
+};
+$('restoreBackup').onclick=async()=>{
+  const code=normalizeRecoveryCode($('restoreCode').value);
+  if(code.length!==32){setBackupStatus('Enter a valid recovery code.',true);return;}
+  $('restoreBackup').disabled=true;setBackupStatus('Restoring your chat history…');
+  try{
+    const result=await backupRequest({action:'restore',recoveryCode:code});
+    const restored=result.data||{};
+    sessions=Array.isArray(restored.sessions)?restored.sessions:[];
+    history=[];activeSessionId=null;chatStarted=false;
+    localStorage.setItem(RECOVERY_KEY,code);
+    SV('nyxelle_sessions',sessions);SV('ai_history',[]);
+    renderHistory();renderChat();$('recoveryCode').value=displayRecoveryCode(code);
+    $('restoreCode').value='';
+    setBackupStatus('Chat history restored successfully.');
+  }catch(error){setBackupStatus(error.message||'Could not restore this backup.',true);}
+  finally{$('restoreBackup').disabled=false;}
+};
 async function init() {
   try {
     const r = await api('/api/config'); if (!r.ok) throw new Error('HTTP ' + r.status);
@@ -178,7 +265,7 @@ async function ask() {
     }
     if (!full) { full = 'Hmm, reply ta asheni. Arekbar try korbe? 🥺'; d.classList.remove('typing-message'); d.textContent = full; }
     history.push({ role: 'model', parts: [{ text: full }] }); history=history.map(item=>({...item,parts:(item.parts||[]).map(part=>part.fileAttachment?{fileReference:{name:part.fileAttachment.name,mimeType:part.fileAttachment.mimeType}}:part)})); SV('ai_history', history); archiveCurrent(); renderHistory();
-    cfg.tts ? speak(full) : setSt('idle');
+    setSt('idle');
   } catch (e) { d.remove(); history.pop(); add('Error: ' + e.message, 'err'); setSt('idle'); }
   busy = false; $('send').disabled = false;
 }
@@ -193,10 +280,7 @@ if (SR) {
   rec.onend = () => { $('mic').classList.remove('on'); if (!busy) setSt('idle'); };
   $('mic').onclick = () => { $('mic').classList.add('on'); setSt('listen'); rec.start(); };
 } else $('mic').style.display = 'none';
-$('tts').checked = cfg.tts;
 applyPrefs(); ['language','vibe','chatSize'].forEach(k=>$(k).onchange=savePrefs);
-const saveCfg = () => { cfg = { ...cfg, base: BACKEND_URL, tts: $('tts').checked }; SV('ai_cfg', cfg); };
-$('tts').onchange = saveCfg;
 $('settingsbtn').onclick = () => {
   $('set').hidden=false;
   $('historylist').parentElement.hidden=true;
@@ -255,5 +339,6 @@ if (history.length) {
 }
 history = []; activeSessionId = makeId(); SV('ai_history', []);
 renderHistory(); renderChat(); applyPrefs();
+initializeBackup();
 new ResizeObserver(()=>document.documentElement.style.setProperty('--dockh', $('bottom').offsetHeight+'px')).observe($('bottom'));
 init();
