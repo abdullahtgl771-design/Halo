@@ -158,7 +158,7 @@ async function backupRequest(payload){
 }
 function makeBackupSnapshot(){
   const copy=sessions.slice(0,80).map(s=>({...s,messages:(s.messages||[]).slice(-160)}));
-  const snapshot={version:1,sessions:copy,security:LS('nyxelle_security',null),savedAt:Date.now()};
+  const snapshot={version:1,sessions:copy,savedAt:Date.now()};
   const maxBytes=3.25*1024*1024;
   while(copy.length && new TextEncoder().encode(JSON.stringify(snapshot)).length>maxBytes) copy.pop();
   return snapshot;
@@ -183,7 +183,7 @@ async function uploadBackup(){
     let remoteSessions=[];
     try{
       const remote=await backupRequest({action:'restore',recoveryCode:code});
-      remoteSessions=Array.isArray(remote.data?.sessions)?remote.data.sessions:[];if(remote.data?.security&&!LS('nyxelle_security',null))SV('nyxelle_security',remote.data.security);
+      remoteSessions=Array.isArray(remote.data?.sessions)?remote.data.sessions:[];
     }catch(error){
       if(!String(error.message).includes('No backup was found')) throw error;
     }
@@ -235,7 +235,7 @@ $('restoreBackup').onclick=async()=>{
     sessions=mergeCloudSessions(Array.isArray(restored.sessions)?restored.sessions:[],sessions);
     history=[];activeSessionId=null;chatStarted=false;
     localStorage.setItem(RECOVERY_KEY,code);
-    SV('nyxelle_sessions',sessions);SV('ai_history',[]);if(restored.security)SV('nyxelle_security',restored.security);
+    SV('nyxelle_sessions',sessions);SV('ai_history',[]);
     renderHistory();renderChat();$('recoveryCode').value=displayRecoveryCode(code);
     $('restoreCode').value='';
     setBackupStatus('Chat history restored successfully.');
@@ -429,7 +429,7 @@ function saveNotifyPrefs(patch={}){const p={...notifyPrefs(),...patch};SV(NOTIFY
 function setNotifyStatus(s){$('notificationStatus').textContent=s;}
 async function enableNotifications(){
   if(!$('notificationsEnabled').checked){saveNotifyPrefs({enabled:false});setNotifyStatus('Off');return;}
-  if(!('Notification'in window)){ $('notificationsEnabled').checked=false;setNotifyStatus('This browser does not support notifications.');return;}
+  if(!('Notification'in window)){ $('notificationsEnabled').checked=false;saveNotifyPrefs({enabled:false});setNotifyStatus('This browser does not support notifications.');return;}
   const permission=await Notification.requestPermission();
   if(permission!=='granted'){$('notificationsEnabled').checked=false;saveNotifyPrefs({enabled:false});setNotifyStatus('Notification permission was not granted.');return;}
   saveNotifyPrefs({enabled:true,scheduleDate:'',times:[],sent:[]});checkGreetingNotifications();setNotifyStatus('On · 3 random greetings per day while Nyxelle is open.');
@@ -467,11 +467,7 @@ function loadNotificationPrefs(){
 }
 $('notificationsEnabled').onchange=enableNotifications;
 loadNotificationPrefs();
-const savedSecurity=lockConfig();
-$('lockEnabled').checked=!!savedSecurity.enabled;
-$('lockMethod').value=savedSecurity.method||'pin';updateLockMethod();
-$('lockStatus').textContent=savedSecurity.enabled?'App lock is enabled. Save a new PIN or pattern to change it.':'App lock is off.';
-
+localStorage.removeItem('nyxelle_security');
 initializeBackup();
 setInterval(checkGreetingNotifications,30000);
 checkGreetingNotifications();
