@@ -816,3 +816,7 @@ input:focus,select:focus{border-color:rgba(218,169,255,.58)!important;box-shadow
 .lock-card>div>button,.lock-card>button{width:100%;min-height:46px;border:1px solid rgba(225,195,255,.25);border-radius:13px;background:#7540a0;color:white}
 .lock-card .pattern-grid{margin:18px auto}
 @media(prefers-reduced-motion:reduce){.settings-section-content.section-opening,.settings-section-content.section-closing{animation:none}}
+
+.settings-section-icon.icon-general{background:rgba(139,92,246,.15);color:#c39aff}
+.settings-section-icon.icon-personalization{background:rgba(236,72,153,.13);color:#f3a1c8}
+.settings-section-icon.icon-backup{background:rgba(20,184,166,.14);color:#65d9cc}
