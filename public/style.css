@@ -9,6 +9,9 @@ aside{width:290px;background:rgba(26,16,40,.96);border-right:1px solid var(--lin
 section ul,#historylist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 section li,#historylist li{display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px;font-size:14px}
 .history-item{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0;background:transparent;padding:6px}
+#historylist li:has(.history-item.active){border-color:var(--pri);background:color-mix(in srgb,var(--pri) 18%,var(--card));box-shadow:0 0 0 1px color-mix(in srgb,var(--pri) 35%,transparent)}
+.history-item.active{color:var(--txt);font-weight:700}
+.history-item.active::before{content:'●';display:inline-block;color:var(--pri);font-size:9px;margin-right:8px;vertical-align:2px}
 .history-delete{padding:4px 8px;border:0;background:transparent;opacity:.65}
 nav{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 nav .on{background:var(--pri);border-color:var(--pri);color:#fff}
