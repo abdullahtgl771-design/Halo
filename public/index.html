@@ -54,11 +54,11 @@
       <div class="settings-section">
         <button type="button" class="settings-section-toggle" aria-expanded="false" aria-controls="backupSettings">
           <span class="settings-section-icon icon-backup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M4 17v3h16v-3"/></svg></span>
-          <span class="settings-section-copy"><strong>Backup &amp; Restore</strong><small>Sync chats and personal data across browsers</small></span><span class="settings-chevron">›</span>
+          <span class="settings-section-copy"><strong>Backup &amp; Restore</strong><small>Sync chat history across browsers</small></span><span class="settings-chevron">›</span>
         </button>
         <div class="settings-section-content" id="backupSettings" hidden>
           <div class="settings-group backup-group">
-            <small>Your chats and Personal Features sync to your private cloud backup across browsers.</small>
+            <small>Your chat history syncs to your private cloud backup across browsers.</small>
             <label for="recoveryCode">Your Recovery Code</label>
             <div class="recovery-code-row"><input id="recoveryCode" type="text" readonly placeholder="Generating your code…" autocomplete="off"><button type="button" id="copyRecoveryCode" aria-label="Copy recovery code">Copy</button></div>
             <button type="button" id="backupNow">Back up chats now</button>
@@ -82,35 +82,7 @@
             <small id="notificationStatus" role="status">Notifications are off. Your browser must allow notifications.</small>
           </div>
         </div>
-      </div>
-      <div class="settings-section">
-        <button type="button" class="settings-section-toggle" aria-expanded="false" aria-controls="personalFeatures">
-          <span class="settings-section-icon icon-personal">♡</span>
-          <span class="settings-section-copy"><strong>Personal Features</strong><small>Mood, memories, affection and journal</small></span><span class="settings-chevron">›</span>
-        </button>
-        <div class="settings-section-content" id="personalFeatures" hidden>
-          <div class="settings-group personal-feature-group">
-            <h3>Mood Check-in</h3>
-            <label for="moodToday">How are you feeling today?</label>
-            <select id="moodToday"><option value="">Choose your mood…</option><option>Happy 😊</option><option>Okay 🙂</option><option>Sad 😔</option><option>Stressed 😣</option><option>Lonely 🥺</option><option>Angry 😤</option><option>Excited ✨</option><option>Tired 😴</option></select>
-            <label for="moodNote">Anything you want Nyxelle to know?</label><textarea id="moodNote" rows="2" placeholder="Tell her what's on your mind…"></textarea>
-            <button type="button" id="saveMood">Save mood check-in</button><small id="moodStatus" role="status">Your check-ins sync with your Nyxelle cloud backup.</small>
-            <div class="personal-divider"></div>
-            <h3>Relationship Memory</h3><small>Save birthdays, favourite things and special dates. These sync across your browsers.</small>
-            <label for="memoryLabel">What should she remember?</label><input id="memoryLabel" placeholder="e.g. Birthday, favourite food, anniversary">
-            <label for="memoryValue">The detail</label><input id="memoryValue" placeholder="e.g. 14 February, biryani">
-            <button type="button" id="saveRelationshipMemory">Save memory</button><ul id="relationshipMemoryList" class="personal-memory-list"></ul>
-            <div class="personal-divider"></div>
-            <h3>Affection Settings</h3><label for="affectionLevel">Affection level: <strong id="affectionValue">Caring</strong></label>
-            <input id="affectionLevel" type="range" min="0" max="100" step="25" value="50"><div class="affection-labels"><span>Friendly</span><span>Romantic</span></div><small>Choose how sweet, caring or playful Nyxelle sounds.</small>
-            <div class="personal-divider"></div>
-            <h3>Private Journal</h3><label for="privateJournal">Write what you're feeling</label><textarea id="privateJournal" rows="5" placeholder="This space is just for your thoughts…"></textarea>
-            <div class="journal-actions"><button type="button" id="saveJournal">Save entry</button><button type="button" id="clearJournal" class="secondary-action">Clear</button></div>
-            <small id="journalStatus" role="status">Journal entries sync securely with your Nyxelle cloud backup across browsers. They are not sent as chat context.</small>
-          </div>
-        </div>
-      </div>
-      <div class="settings-section">
+      </div><div class="settings-section">
         <button type="button" class="settings-section-toggle" aria-expanded="false" aria-controls="aboutSettings">
           <span class="settings-section-icon icon-about"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7h.01"/></svg></span>
           <span class="settings-section-copy"><strong>About Nyxelle</strong><small>App information and support</small></span><span class="settings-chevron">›</span>
@@ -159,7 +131,7 @@
     </div>
   </div>
 </div>
-<script src="app.js?v=personal-features-v1"></script>
+<script src="app.js?v=chat-memory-cleanup-v1"></script>
 >
 </body>
 </html>
