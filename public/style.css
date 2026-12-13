@@ -777,32 +777,26 @@ input:focus,select:focus{border-color:rgba(218,169,255,.58)!important;box-shadow
 }
 
 
-/* Finger-following light / glass depth across Nyxelle surfaces */
-.touch-tracking{
-  --touch-x:50%;--touch-y:50%;
-  --track-rx:0deg;--track-ry:0deg;--track-dx:0px;--track-dy:0px;
-  transform:perspective(900px) translate3d(var(--track-dx),var(--track-dy),0) rotateX(var(--track-ry)) rotateY(var(--track-rx))!important;
-  border-color:rgba(239,213,255,.58)!important;
-  box-shadow:0 12px 34px rgba(18,5,32,.22),0 0 0 1px rgba(255,255,255,.10),0 0 26px rgba(215,160,255,.20)!important;
-  transition:transform 90ms linear,border-color 150ms ease,box-shadow 180ms ease!important;
-  will-change:transform,box-shadow;
+
+
+/* Subtle, clipped touch glow — no 3D tilt, no movement, no click interference */
+.settings-section,.history-item,.msg,.new-chat-entry,.settings-entry,.attachment-menu{
+  position:relative;
+  isolation:isolate;
 }
-.touch-tracking::after{
-  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  background:radial-gradient(ellipse 58% 72% at var(--touch-x) var(--touch-y),rgba(255,255,255,.25) 0%,rgba(224,181,255,.13) 32%,rgba(255,255,255,0) 76%);
-  opacity:1;mix-blend-mode:screen;z-index:2;
+.nyx-light-active{
+  border-color:rgba(230,197,255,.42)!important;
+  box-shadow:0 0 0 1px rgba(255,255,255,.07),0 0 18px rgba(197,145,255,.13)!important;
 }
-.settings-section,.settings-section-toggle,.settings-section-content,.history-item,.history-action,.history-delete,.new-chat-entry,.settings-entry,.msg,.dock,.attachment-menu button,.pending-file-tag,.message-attachment,.bot-message-avatar,.drawer-head,.history-heading,.settings-title,.pill{
-  transform-style:preserve-3d;
-  transition:transform 260ms cubic-bezier(.2,.75,.25,1),border-color 200ms ease,box-shadow 220ms ease;
+.nyx-light-active::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;
+  pointer-events:none;z-index:0;
+  background:radial-gradient(170px circle at var(--nyx-light-x,50%) var(--nyx-light-y,50%),rgba(255,255,255,.18),rgba(208,163,255,.10) 34%,transparent 74%);
+  opacity:1;
 }
-.settings-section.touch-tracking,.msg.touch-tracking,.dock.touch-tracking,.history-item.touch-tracking,.new-chat-entry.touch-tracking,.settings-entry.touch-tracking{
-  z-index:3;position:relative;
-}
-@media(hover:none){
-  .touch-tracking{transition:transform 80ms linear,border-color 150ms ease,box-shadow 180ms ease!important}
+.settings-section>* ,.history-item>* ,.msg>* ,.new-chat-entry>* ,.settings-entry>* ,.attachment-menu>*{
+  position:relative;z-index:1;
 }
 @media(prefers-reduced-motion:reduce){
-  .touch-tracking{transform:none!important;transition:none!important}
-  .touch-tracking::after{opacity:.35}
+  .nyx-light-active{box-shadow:none!important}
 }
