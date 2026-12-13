@@ -776,27 +776,8 @@ input:focus,select:focus{border-color:rgba(218,169,255,.58)!important;box-shadow
  #attachmentMenu.attachment-menu,#attachmentMenu.attachment-menu button,#attach svg{transition-duration:.01ms!important}
 }
 
-
-
-
-/* Subtle, clipped touch glow — no 3D tilt, no movement, no click interference */
-.settings-section,.history-item,.msg,.new-chat-entry,.settings-entry,.attachment-menu{
-  position:relative;
-  isolation:isolate;
-}
-.nyx-light-active{
-  border-color:rgba(230,197,255,.42)!important;
-  box-shadow:0 0 0 1px rgba(255,255,255,.07),0 0 18px rgba(197,145,255,.13)!important;
-}
-.nyx-light-active::after{
-  content:"";position:absolute;inset:0;border-radius:inherit;
-  pointer-events:none;z-index:0;
-  background:radial-gradient(170px circle at var(--nyx-light-x,50%) var(--nyx-light-y,50%),rgba(255,255,255,.18),rgba(208,163,255,.10) 34%,transparent 74%);
-  opacity:1;
-}
-.settings-section>* ,.history-item>* ,.msg>* ,.new-chat-entry>* ,.settings-entry>* ,.attachment-menu>*{
-  position:relative;z-index:1;
-}
-@media(prefers-reduced-motion:reduce){
-  .nyx-light-active{box-shadow:none!important}
-}
+/* Clean, reliable settings accordion interaction */
+.settings-section-toggle{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.settings-section-toggle:active{filter:brightness(1.08)}
+.settings-section-content.section-opening{animation:sectionReveal 190ms cubic-bezier(.2,.75,.25,1) both}
+.settings-section-content.section-closing{animation:sectionHide 150ms ease both;pointer-events:none}
