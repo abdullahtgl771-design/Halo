@@ -637,3 +637,49 @@ html[data-chat-size="large"] #input{font-size:17px!important}
 button,input,select{-webkit-tap-highlight-color:transparent}
 button:focus:not(:focus-visible){outline:none;box-shadow:none}
 button:active{filter:brightness(1.08)}
+
+
+/* Soft, consistent motion across Nyxelle's interface */
+:root{--motion-fast:160ms;--motion-mid:240ms;--motion-slow:340ms;--motion-ease:cubic-bezier(.2,.75,.25,1)}
+button,.settings-entry,.new-chat-entry,.history-item,.history-action,.history-delete,
+#attach,#mic,#send,.settings-section-toggle,.settings-section-icon,.settings-chevron,
+input,select,.msg,.bot-message-avatar,.close-btn{
+  transition:transform var(--motion-mid) var(--motion-ease),
+             opacity var(--motion-mid) ease,
+             background-color var(--motion-mid) ease,
+             border-color var(--motion-mid) ease,
+             box-shadow var(--motion-mid) ease,
+             filter var(--motion-fast) ease;
+}
+button{transform:translateZ(0);transform-origin:center}
+button:active{transform:scale(.965);filter:brightness(1.13)}
+@media(hover:hover){
+  button:hover{filter:brightness(1.09)}
+  .settings-section-toggle:hover .settings-section-icon{transform:scale(1.06) rotate(-4deg);background:rgba(174,105,242,.25)}
+  .history-item:hover{transform:translateX(3px)}
+  .settings-entry:hover,.new-chat-entry:hover{transform:translateY(-1px)}
+}
+#side{will-change:transform}
+#side.open{animation:drawerArrive 360ms var(--motion-ease) both}
+@keyframes drawerArrive{0%{filter:blur(3px)}100%{filter:blur(0)}}
+.settings-section{transition:background-color 240ms ease,border-color 240ms ease,box-shadow 240ms ease,transform 240ms var(--motion-ease)}
+.settings-section.expanded{background:rgba(255,255,255,.075);border-color:rgba(225,195,255,.30);box-shadow:0 9px 28px rgba(0,0,0,.16)}
+.settings-section-toggle:active .settings-section-icon{transform:scale(.91)}
+.settings-section-content[hidden]{display:none!important}
+.settings-section-content.section-opening{transform-origin:top;animation:sectionReveal 250ms var(--motion-ease) both}
+.settings-section-content.section-closing{transform-origin:top;animation:sectionHide 210ms ease both;pointer-events:none}
+@keyframes sectionReveal{from{opacity:0;transform:translateY(-8px) scaleY(.96);filter:blur(3px)}to{opacity:1;transform:translateY(0) scaleY(1);filter:blur(0)}}
+@keyframes sectionHide{from{opacity:1;transform:translateY(0);filter:blur(0)}to{opacity:0;transform:translateY(-5px);filter:blur(2px)}}
+.msg{animation:messageArrive 300ms var(--motion-ease) both;will-change:transform,opacity}
+.msg.user{transform-origin:bottom right}
+.msg.bot{transform-origin:bottom left}
+@keyframes messageArrive{from{opacity:0;transform:translateY(11px) scale(.985);filter:blur(2px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+.bot-message-avatar{animation:avatarPop 320ms var(--motion-ease) both}
+@keyframes avatarPop{from{opacity:0;transform:scale(.78)}to{opacity:1;transform:scale(1)}}
+#composer,.dock{transition:box-shadow 260ms ease,border-color 260ms ease,background 260ms ease,transform 260ms var(--motion-ease)}
+#input:focus{outline:none}
+input:focus,select:focus{border-color:rgba(218,169,255,.58)!important;box-shadow:0 0 0 3px rgba(170,103,231,.12)}
+#send:active{transform:scale(.92)}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+}
