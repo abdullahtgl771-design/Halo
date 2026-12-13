@@ -63,6 +63,12 @@ if($('pfpfile'))$('pfpfile').onchange=e=>readImage(e.target.files[0],data=>{pref
 if($('resetbg'))$('resetbg').onclick=()=>{prefs.background='';prefs.accent='';SV('nyxelle_prefs',prefs);['--pri','--wallpaper-accent','--bg','--card','--line'].forEach(v=>document.documentElement.style.removeProperty(v));applyPrefs();};
 if($('resetpfp'))$('resetpfp').onclick=()=>{prefs.profile='';SV('nyxelle_prefs',prefs);applyPrefs();};
 const api = (p, o = {}) => fetch((cfg.base || '') + p, { ...o, headers: { 'Content-Type': 'application/json', 'x-token': cfg.token || '' } });
+const analyticsIdKey='nyxelle_analytics_id';
+let analyticsClientId=localStorage.getItem(analyticsIdKey);
+if(!analyticsClientId){analyticsClientId=(crypto.randomUUID?crypto.randomUUID():makeId());localStorage.setItem(analyticsIdKey,analyticsClientId);}
+function trackNyxelle(event){
+  fetch('/api/analytics',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'track',event,clientId:analyticsClientId})}).catch(()=>{});
+}
 const chat = $('chat'), input = $('input');
 chat.addEventListener('scroll',()=>{
   const progress=Math.min(1,chat.scrollTop/520);
@@ -283,7 +289,8 @@ $('copyRecoveryCode').onclick=async()=>{
 };
 $('backupNow').onclick=async()=>{
   $('backupNow').disabled=true;setBackupStatus('Backing up your chats…');
-  if(!localStorage.getItem(RECOVERY_KEY)) await initializeBackup(); else await uploadBackup();$('backupNow').disabled=false;
+  if(!localStorage.getItem(RECOVERY_KEY)) await initializeBackup();
+trackNyxelle('visit'); else await uploadBackup();$('backupNow').disabled=false;
 };
 $('restoreBackup').onclick=async()=>{
   const code=normalizeRecoveryCode($('restoreCode').value);
@@ -344,6 +351,7 @@ function buildCrossChatMemory(){
 async function ask() {
   const text = input.value.trim(); if ((!text && !pendingAttachment) || busy) return;
   chatStarted=true; document.body.classList.add('chat-active');
+  trackNyxelle('message');
   if(!history.length) chat.innerHTML='';
   input.value = ''; const shownText=text || ('Please analyze this file: '+pendingAttachment.name); const attached=pendingAttachment; add(shownText, 'user', attached?.name, attached?.previewUrl ? {url:attached.previewUrl,mimeType:attached.mimeType} : null); const userParts=[{text:shownText}]; if(attached?.text) userParts[0].text+='\\n\\nAttached file ('+attached.name+') contents:\\n'+attached.text; else if(attached) userParts.push({fileAttachment:attached}); history.push({ role: 'user', parts: userParts }); pendingAttachment=null; renderPendingAttachment();
   const d = add('', 'bot typing-message'); d.innerHTML = '<div class="typing" role="status" aria-label="Nyxelle is typing"><span></span><span></span><span></span></div>'; setSt('think'); busy = true; let full = ''; $('send').disabled = true;
@@ -546,3 +554,32 @@ setInterval(()=>{if(!document.hidden)uploadBackup();},8000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)uploadBackup();});
 new ResizeObserver(()=>document.documentElement.style.setProperty('--dockh', $('bottom').offsetHeight+'px')).observe($('bottom'));
 init();
+
+
+async function loadAdminAnalytics(){
+  const key=$('adminCode').value.trim();
+  if(!key){$('adminStatus').textContent='Enter the admin key.';return;}
+  $('adminLogin').disabled=true;$('adminStatus').textContent='Checking access…';
+  try{
+    const response=await fetch('/api/analytics',{method:'POST',headers:{'Content-Type':'application/json','x-admin-code':key},body:JSON.stringify({action:'dashboard'})});
+    const result=await response.json();
+    if(!response.ok)throw new Error(result.error||'Access denied.');
+    $('adminMetrics').hidden=false;$('adminStatus').textContent='Admin access verified.';
+    $('metricTotal').textContent=String(result.totalVisitors??0);
+    $('metricToday').textContent=String(result.todayVisitors??0);
+    $('metricActive').textContent=String(result.activeVisitors7d??0);
+    $('metricMessages').textContent=String(result.totalMessages??0);
+    const chart=$('adminChart');chart.innerHTML='';
+    (result.daily||[]).forEach(day=>{
+      const item=document.createElement('div');item.className='admin-chart-bar';
+      const value=document.createElement('span');value.textContent=String(day.visitors);
+      const bar=document.createElement('i');bar.style.height=Math.max(4,Math.round((day.visitors/Math.max(1,...result.daily.map(x=>x.visitors)))*100))+'%';
+      const label=document.createElement('small');label.textContent=day.label;
+      item.append(value,bar,label);chart.appendChild(item);
+    });
+  }catch(error){$('adminMetrics').hidden=true;$('adminStatus').textContent=error.message||'Could not load analytics.';}
+  finally{$('adminLogin').disabled=false;}
+}
+$('adminLogin').onclick=loadAdminAnalytics;
+$('adminRefresh').onclick=loadAdminAnalytics;
+$('adminCode').addEventListener('keydown',e=>{if(e.key==='Enter')loadAdminAnalytics();});
