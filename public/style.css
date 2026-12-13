@@ -609,3 +609,31 @@ html[data-chat-size="large"] #input{font-size:17px!important}
 .backup-group .recovery-warning{margin:4px 0 0;padding:10px 11px;border-radius:11px;background:rgba(220,38,58,.12);border:1px solid rgba(255,91,111,.28);color:#ff6678;font-size:11px;font-weight:750;line-height:1.55}
 .backup-group #backupStatus{font-size:11px;line-height:1.45;color:rgba(255,255,255,.68)}
 .backup-group #backupStatus[data-state=error]{color:#ff8290}
+
+
+/* Three clear settings categories with icon-led accordion rows */
+#side #set{gap:12px!important}
+.settings-section{overflow:hidden;border:1px solid rgba(225,195,255,.17);border-radius:19px;background:rgba(255,255,255,.055);box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.settings-section-toggle{width:100%;min-height:76px;display:flex;align-items:center;gap:13px;padding:13px 14px;border:0;border-radius:0;background:transparent;color:var(--txt);text-align:left}
+.settings-section-icon{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:14px;background:rgba(174,105,242,.16);border:1px solid rgba(218,183,255,.16);color:#e6c7ff}
+.settings-section-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.settings-section-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.settings-section-copy strong{font-size:14px;font-weight:650}
+.settings-section-copy small{font-size:11px;line-height:1.35;color:var(--muted);opacity:1}
+.settings-chevron{font-size:27px;line-height:1;color:#c9b6da;transition:transform .2s ease}
+.settings-section.expanded .settings-chevron{transform:rotate(90deg)}
+.settings-section-content{padding:0 10px 10px}
+.settings-section-content .settings-group{margin:0;border:1px solid rgba(225,195,255,.13);background:rgba(8,4,17,.22);border-radius:15px;padding:12px!important}
+.settings-section-content .settings-group h3{display:none}
+.settings-section-content select{min-height:42px;background:rgba(24,13,37,.78);border:1px solid rgba(225,195,255,.18);color:var(--txt);border-radius:12px;padding:9px 11px;width:100%}
+.settings-section-content .personalize-actions{grid-template-columns:1fr 1fr;gap:7px}
+.settings-section-content .personalize-actions button{border-radius:12px;min-height:43px}
+.settings-section-content .backup-group{gap:9px!important}
+.settings-section-content .backup-group label{margin-top:3px}
+.settings-section-content .backup-group #backupStatus{display:block}
+#side button,#side a{-webkit-tap-highlight-color:transparent}
+#side button:focus{outline:none}
+#side button:focus-visible{outline:2px solid rgba(220,174,255,.7);outline-offset:2px}
+button,input,select{-webkit-tap-highlight-color:transparent}
+button:focus:not(:focus-visible){outline:none;box-shadow:none}
+button:active{filter:brightness(1.08)}
