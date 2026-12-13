@@ -598,3 +598,14 @@ html[data-chat-size="large"] #input{font-size:17px!important}
 }
 #attachmentMenu.attachment-menu button svg{width:22px!important;height:22px!important;flex:0 0 22px!important}
 #attachmentMenu.attachment-menu button span{font-size:14px!important}
+
+
+/* Recovery code backup controls */
+.backup-group .recovery-code-row{display:flex;align-items:center;gap:7px}
+.backup-group .recovery-code-row input{min-width:0;flex:1;font-size:12px;letter-spacing:.5px;background:rgba(10,5,18,.48);border:1px solid rgba(235,207,255,.18)}
+.backup-group .recovery-code-row button{flex:0 0 auto;padding:10px 13px;font-size:12px}
+.backup-group #backupNow,.backup-group #restoreBackup{min-height:42px;text-align:center;background:rgba(170,85,247,.18);border-color:rgba(190,125,255,.28)}
+.backup-group #restoreCode{font-size:14px;text-transform:uppercase}
+.backup-group .recovery-warning{margin:4px 0 0;padding:10px 11px;border-radius:11px;background:rgba(220,38,58,.12);border:1px solid rgba(255,91,111,.28);color:#ff6678;font-size:11px;font-weight:750;line-height:1.55}
+.backup-group #backupStatus{font-size:11px;line-height:1.45;color:rgba(255,255,255,.68)}
+.backup-group #backupStatus[data-state=error]{color:#ff8290}
