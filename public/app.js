@@ -289,8 +289,7 @@ $('copyRecoveryCode').onclick=async()=>{
 };
 $('backupNow').onclick=async()=>{
   $('backupNow').disabled=true;setBackupStatus('Backing up your chats…');
-  if(!localStorage.getItem(RECOVERY_KEY)) await initializeBackup();
-trackNyxelle('visit'); else await uploadBackup();$('backupNow').disabled=false;
+  if(!localStorage.getItem(RECOVERY_KEY)) await initializeBackup(); else await uploadBackup();$('backupNow').disabled=false;
 };
 $('restoreBackup').onclick=async()=>{
   const code=normalizeRecoveryCode($('restoreCode').value);
@@ -548,6 +547,7 @@ $('notificationsEnabled').onchange=enableNotifications;
 loadNotificationPrefs();
 localStorage.removeItem('nyxelle_security');
 initializeBackup();
+trackNyxelle('visit');
 setInterval(checkGreetingNotifications,30000);
 checkGreetingNotifications();
 setInterval(()=>{if(!document.hidden)uploadBackup();},8000);
