@@ -158,7 +158,7 @@ async function backupRequest(payload){
 }
 function makeBackupSnapshot(){
   const copy=sessions.slice(0,80).map(s=>({...s,messages:(s.messages||[]).slice(-160)}));
-  const snapshot={version:1,sessions:copy,savedAt:Date.now()};
+  const snapshot={version:1,sessions:copy,security:LS('nyxelle_security',null),savedAt:Date.now()};
   const maxBytes=3.25*1024*1024;
   while(copy.length && new TextEncoder().encode(JSON.stringify(snapshot)).length>maxBytes) copy.pop();
   return snapshot;
@@ -183,7 +183,7 @@ async function uploadBackup(){
     let remoteSessions=[];
     try{
       const remote=await backupRequest({action:'restore',recoveryCode:code});
-      remoteSessions=Array.isArray(remote.data?.sessions)?remote.data.sessions:[];
+      remoteSessions=Array.isArray(remote.data?.sessions)?remote.data.sessions:[];if(remote.data?.security&&!LS('nyxelle_security',null))SV('nyxelle_security',remote.data.security);
     }catch(error){
       if(!String(error.message).includes('No backup was found')) throw error;
     }
@@ -235,7 +235,7 @@ $('restoreBackup').onclick=async()=>{
     sessions=mergeCloudSessions(Array.isArray(restored.sessions)?restored.sessions:[],sessions);
     history=[];activeSessionId=null;chatStarted=false;
     localStorage.setItem(RECOVERY_KEY,code);
-    SV('nyxelle_sessions',sessions);SV('ai_history',[]);
+    SV('nyxelle_sessions',sessions);SV('ai_history',[]);if(restored.security)SV('nyxelle_security',restored.security);
     renderHistory();renderChat();$('recoveryCode').value=displayRecoveryCode(code);
     $('restoreCode').value='';
     setBackupStatus('Chat history restored successfully.');
@@ -421,7 +421,112 @@ if (history.length) {
 }
 history = []; activeSessionId = makeId(); SV('ai_history', []);
 renderHistory(); renderChat(); applyPrefs();
-initializeBackup();
+
+/* Synced app lock: only a salted PBKDF2 verifier is stored in the backup. */
+const SECURITY_KEY='nyxelle_security';
+let setupPattern=[],unlockPattern=[];
+function lockConfig(){return LS(SECURITY_KEY,{enabled:false,method:'pin',salt:'',hash:''});}
+async function hashLockSecret(secret,salt){
+  const enc=new TextEncoder();
+  const key=await crypto.subtle.importKey('raw',enc.encode(secret),'PBKDF2',false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:150000,hash:'SHA-256'},key,256);
+  return [...new Uint8Array(bits)].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+function drawPattern(gridId,arr,statusId){
+  const grid=$(gridId); if(!grid)return;
+  grid.querySelectorAll('[data-dot]').forEach(btn=>{
+    btn.classList.toggle('selected',arr.includes(btn.dataset.dot));
+    btn.onclick=()=>{const v=btn.dataset.dot;if(!arr.includes(v)){arr.push(v);btn.classList.add('selected');}if(statusId)$(statusId).textContent=arr.length+' dots selected.';};
+  });
+}
+function updateLockMethod(){
+  const pattern=$('lockMethod').value==='pattern';
+  $('pinSetupWrap').hidden=pattern;$('patternSetupWrap').hidden=!pattern;
+}
+$('lockMethod').onchange=updateLockMethod;
+drawPattern('setupPatternGrid',setupPattern,'setupPatternStatus');
+$('clearSetupPattern').onclick=()=>{setupPattern=[];drawPattern('setupPatternGrid',setupPattern,'setupPatternStatus');$('setupPatternStatus').textContent='Tap dots in your chosen order.';};
+$('saveLock').onclick=async()=>{
+  const enabled=$('lockEnabled').checked,method=$('lockMethod').value;
+  if(!enabled){SV(SECURITY_KEY,{...lockConfig(),enabled:false});$('lockStatus').textContent='App lock is off.';scheduleBackup();return;}
+  const secret=method==='pin'?$('lockSecret').value:setupPattern.join('-');
+  if(method==='pin'&&!/^\d{4,8}$/.test(secret)){ $('lockStatus').textContent='Choose a PIN with 4–8 digits.';return; }
+  if(method==='pattern'&&setupPattern.length<4){$('lockStatus').textContent='Your pattern must use at least 4 different dots.';return;}
+  const salt=crypto.randomUUID();
+  const hash=await hashLockSecret(secret,salt);
+  SV(SECURITY_KEY,{enabled:true,method,salt,hash,updatedAt:Date.now()});
+  $('lockSecret').value='';setupPattern=[];drawPattern('setupPatternGrid',setupPattern,'setupPatternStatus');
+  $('lockStatus').textContent='App lock saved and included in your recovery-code backup.';
+  scheduleBackup();
+};
+function showLockScreen(){
+  const cfg=lockConfig();if(!cfg.enabled||!cfg.hash)return;
+  $('lockScreen').hidden=false;
+  $('unlockPinWrap').hidden=cfg.method!=='pin';$('unlockPatternWrap').hidden=cfg.method!=='pattern';
+  if(cfg.method==='pattern')drawPattern('unlockPatternGrid',unlockPattern);
+  $('unlockPin').value='';
+}
+async function tryUnlock(secret){
+  const cfg=lockConfig();
+  const hash=await hashLockSecret(secret,cfg.salt||'');
+  if(hash!==cfg.hash){$('unlockStatus').textContent='That did not match. Try again.';return;}
+  $('lockScreen').hidden=true;$('unlockStatus').textContent='';unlockPattern=[];
+  if($('unlockPatternGrid'))drawPattern('unlockPatternGrid',unlockPattern);
+}
+$('unlockPinButton').onclick=()=>tryUnlock($('unlockPin').value);
+$('unlockPin').onkeydown=e=>{if(e.key==='Enter')tryUnlock($('unlockPin').value);};
+drawPattern('unlockPatternGrid',unlockPattern);
+$('unlockPatternButton').onclick=()=>{if(unlockPattern.length<4){$('unlockStatus').textContent='Use at least 4 dots.';return;}tryUnlock(unlockPattern.join('-'));};
+
+/* Browser notifications: reminder delivery works while this site is open. */
+const NOTIFY_KEY='nyxelle_notifications';
+function notifyPrefs(){return LS(NOTIFY_KEY,{enabled:false,count:2,times:['09:00','15:00','21:00']});}
+function saveNotifyPrefs(){
+  const p={enabled:$('notificationsEnabled').checked,count:Number($('dailyGreetingCount').value),times:[$('greetingTime1').value,$('greetingTime2').value,$('greetingTime3').value]};
+  SV(NOTIFY_KEY,p);scheduleBackup();
+}
+function setNotifyStatus(s){$('notificationStatus').textContent=s;}
+async function enableNotifications(){
+  if(!$('notificationsEnabled').checked){saveNotifyPrefs();setNotifyStatus('Notifications are off.');return;}
+  if(!('Notification'in window)){ $('notificationsEnabled').checked=false;setNotifyStatus('This browser does not support notifications.');return;}
+  const permission=await Notification.requestPermission();
+  if(permission!=='granted'){$('notificationsEnabled').checked=false;saveNotifyPrefs();setNotifyStatus('Notification permission was not granted.');return;}
+  saveNotifyPrefs();setNotifyStatus('Enabled. Reminders are delivered while Nyxelle is open in this browser.');
+}
+function greetingText(){
+  const messages=['Hey, ektu tomar khobor nite elam. Kemon acho? 💜','Chotto ekta reminder—nijer kheyal rekho, thik ache? 🥺','Tomar din-ta kemon jacche? Ektu golpo korbe? ✨','Just checking in. Pani kheye nio ar nijer care nio. 💗','Ami ekhanei achi—mon chaile esho, ektu kotha boli. 🌷'];
+  return messages[Math.floor(Math.random()*messages.length)];
+}
+function checkGreetingNotifications(){
+  const p=notifyPrefs();if(!p.enabled||!('Notification'in window)||Notification.permission!=='granted')return;
+  const now=new Date(),day=now.toLocaleDateString('en-CA'),sent=LS('nyxelle_greetings_sent',{});
+  const today=sent[day]||[];
+  const times=(p.times||[]).slice(0,p.count).filter(Boolean);
+  times.forEach((time,index)=>{
+    const [hh,mm]=time.split(':').map(Number);
+    if(now.getHours()*60+now.getMinutes()>=hh*60+mm&&!today.includes(index)){
+      new Notification('Nyxelle 💜',{body:greetingText(),icon:'/icon.svg',tag:'nyxelle-'+day+'-'+index});
+      today.push(index);sent[day]=today;SV('nyxelle_greetings_sent',sent);
+    }
+  });
+}
+function loadNotificationPrefs(){
+  const p=notifyPrefs();
+  $('notificationsEnabled').checked=!!p.enabled;$('dailyGreetingCount').value=String(p.count||2);
+  $('greetingTime1').value=p.times?.[0]||'09:00';$('greetingTime2').value=p.times?.[1]||'15:00';$('greetingTime3').value=p.times?.[2]||'21:00';
+  setNotifyStatus(p.enabled?'Enabled. Reminders work while Nyxelle is open in this browser.':'Notifications are off.');
+}
+$('notificationsEnabled').onchange=enableNotifications;
+['dailyGreetingCount','greetingTime1','greetingTime2','greetingTime3'].forEach(id=>$(id).onchange=()=>{saveNotifyPrefs();checkGreetingNotifications();});
+loadNotificationPrefs();
+const savedSecurity=lockConfig();
+$('lockEnabled').checked=!!savedSecurity.enabled;
+$('lockMethod').value=savedSecurity.method||'pin';updateLockMethod();
+$('lockStatus').textContent=savedSecurity.enabled?'App lock is enabled. Save a new PIN or pattern to change it.':'App lock is off.';
+
+initializeBackup().then(()=>showLockScreen());
+setInterval(checkGreetingNotifications,30000);
+checkGreetingNotifications();
 setInterval(()=>{if(!document.hidden)uploadBackup();},20000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)uploadBackup();});
 new ResizeObserver(()=>document.documentElement.style.setProperty('--dockh', $('bottom').offsetHeight+'px')).observe($('bottom'));
