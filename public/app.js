@@ -231,7 +231,7 @@ async function uploadBackup(){
     let remoteSessions=[];
     try{
       const remote=await backupRequest({action:'restore',recoveryCode:code});
-      remoteSessions=Array.isArray(remote.data?.sessions)?remote.data.sessions:[];
+      remoteSessions=remote.data||{};
     }catch(error){
       if(!String(error.message).includes('No backup was found')) throw error;
     }
