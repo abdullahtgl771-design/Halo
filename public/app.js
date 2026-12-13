@@ -344,10 +344,8 @@ async function ask() {
   const d = add('', 'bot typing-message'); d.innerHTML = '<div class="typing" role="status" aria-label="Nyxelle is typing"><span></span><span></span><span></span></div>'; setSt('think'); busy = true; let full = ''; $('send').disabled = true;
   try {
     const clock = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Dhaka',dateStyle:'full',timeStyle:'medium'}).format(new Date());
-    const latestMood=LS('nyxelle_mood_checkin',null);
-    const relationshipFacts=LS('nyxelle_relationship_memory',[]);
-    const dayGreeting=history.length===1?getDayGreeting():'';
-    const r = await api('/api/chat', { method: 'POST', body: JSON.stringify({ history: getSafeRequestHistory(history.slice(-20)), preferences: prefs, memory: buildCrossChatMemory(), personalContext:{clock,timezone:'Asia/Dhaka',mood:latestMood,relationshipFacts,dayGreeting} }) });
+        const dayGreeting=history.length===1?getDayGreeting():'';
+    const r = await api('/api/chat', { method: 'POST', body: JSON.stringify({ history: getSafeRequestHistory(history.slice(-20)), preferences: prefs, memory: buildCrossChatMemory(), personalContext:{clock,timezone:'Asia/Dhaka',dayGreeting} }) });
     if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'HTTP ' + r.status);
     const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '';
     for (;;) {
@@ -386,46 +384,6 @@ function getDayGreeting(){
   SV('nyxelle_day_greeting',key);
   return hour>=5&&hour<12?'Greet the user good morning once, naturally.':(hour>=20||hour<5?'Gently wish the user good night once, if appropriate.':'');
 }
-const personalLS=(key,fallback)=>LS('nyxelle_'+key,fallback);
-function renderRelationshipMemories(){
-  const list=$('relationshipMemoryList');if(!list)return;list.innerHTML='';
-  personalLS('relationship_memory',[]).forEach((item,index)=>{
-    const li=document.createElement('li'),label=document.createElement('span'),del=document.createElement('button');
-    label.textContent=item.label+': '+item.value;del.type='button';del.textContent='×';del.setAttribute('aria-label','Delete memory');
-    del.onclick=()=>{const items=personalLS('relationship_memory',[]);items.splice(index,1);SV('nyxelle_relationship_memory',items);SV('nyxelle_relationship_memory_updated',Date.now());renderRelationshipMemories();scheduleBackup();};
-    li.append(label,del);list.appendChild(li);
-  });
-}
-function setAffectionLabel(){
-  const labels=['Friendly','Warm','Caring','Affectionate','Romantic & playful'];
-  if($('affectionValue'))$('affectionValue').textContent=labels[Math.round(Number($('affectionLevel')?.value||50)/25)];
-}
-const savedMood=personalLS('mood_checkin',{});
-if($('moodToday'))$('moodToday').value=savedMood.mood||'';
-if($('moodNote'))$('moodNote').value=savedMood.note||'';
-if($('saveMood'))$('saveMood').onclick=()=>{
-  const mood=$('moodToday').value;if(!mood){$('moodStatus').textContent='Choose a mood first.';return;}
-  SV('nyxelle_mood_checkin',{mood,note:$('moodNote').value.trim(),savedAt:Date.now()});
-  $('moodStatus').textContent='Mood saved and syncing to your other browsers. 💜';scheduleBackup();
-};
-if($('saveRelationshipMemory'))$('saveRelationshipMemory').onclick=()=>{
-  const label=$('memoryLabel').value.trim(),value=$('memoryValue').value.trim();if(!label||!value)return;
-  const items=personalLS('relationship_memory',[]);items.unshift({label:label.slice(0,60),value:value.slice(0,180)});
-  SV('nyxelle_relationship_memory',items.slice(0,60));SV('nyxelle_relationship_memory_updated',Date.now());$('memoryLabel').value='';$('memoryValue').value='';renderRelationshipMemories();scheduleBackup();
-};
-if($('affectionLevel')){
-  $('affectionLevel').value=prefs.affection??50;setAffectionLabel();
-  $('affectionLevel').oninput=()=>{prefs.affection=Number($('affectionLevel').value);SV('nyxelle_prefs',prefs);SV('nyxelle_affection_updated',Date.now());setAffectionLabel();scheduleBackup();};
-}
-if($('saveJournal'))$('saveJournal').onclick=()=>{
-  SV('nyxelle_private_journal',$('privateJournal').value);SV('nyxelle_private_journal_updated',Date.now());$('journalStatus').textContent='Journal saved and syncing across your browsers.';scheduleBackup();
-};
-if($('clearJournal'))$('clearJournal').onclick=()=>{
-  if(!confirm('Clear your private journal from this device?'))return;
-  $('privateJournal').value='';localStorage.removeItem('nyxelle_private_journal');SV('nyxelle_private_journal_updated',Date.now());$('journalStatus').textContent='Journal cleared and syncing across your browsers.';scheduleBackup();
-};
-if($('privateJournal'))$('privateJournal').value=personalLS('private_journal','');
-renderRelationshipMemories();
 document.addEventListener('click',e=>{
   const toggle=e.target.closest('.settings-section-toggle');
   if(!toggle)return;
