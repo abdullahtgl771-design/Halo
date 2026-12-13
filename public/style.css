@@ -839,3 +839,15 @@ input:focus,select:focus{border-color:rgba(218,169,255,.58)!important;box-shadow
 .affection-labels,.journal-actions{display:flex;justify-content:space-between;gap:8px}
 .affection-labels{font-size:11px;color:var(--muted)}
 #affectionLevel{accent-color:var(--pri);padding:0}
+
+/* Admin analytics */
+.admin-analytics-group input{width:100%;min-height:44px;border:1px solid rgba(225,195,255,.18);border-radius:11px;background:rgba(16,7,27,.55);color:#fff;padding:10px 12px}
+.admin-metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.admin-metric-grid>div{display:flex;flex-direction:column;gap:5px;padding:12px;border:1px solid rgba(225,195,255,.13);border-radius:12px;background:rgba(255,255,255,.045)}
+.admin-metric-grid small,.admin-chart-wrap>strong{font-size:11px;color:rgba(255,255,255,.68)}
+.admin-metric-grid strong{font-size:23px;color:#f3dcff;font-variant-numeric:tabular-nums}
+.admin-chart-wrap{padding:12px;border:1px solid rgba(225,195,255,.13);border-radius:12px}
+.admin-chart{height:128px;display:flex;align-items:stretch;gap:7px;margin-top:10px}
+.admin-chart-bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;min-width:0}
+.admin-chart-bar span,.admin-chart-bar small{font-size:9px;color:rgba(255,255,255,.7)}
+.admin-chart-bar i{display:block;width:100%;max-width:24px;min-height:4px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#d8a8ff,#7843a8)}
