@@ -556,13 +556,18 @@ new ResizeObserver(()=>document.documentElement.style.setProperty('--dockh', $('
 init();
 
 
+// Keep the owner dashboard out of ordinary users' Settings. Open the site with ?admin=1 to reveal it.
+if(new URLSearchParams(window.location.search).get('admin')==='1') $('adminSettingsSection').hidden=false;
+
 async function loadAdminAnalytics(){
   const key=$('adminCode').value.trim();
   if(!key){$('adminStatus').textContent='Enter the admin key.';return;}
   $('adminLogin').disabled=true;$('adminStatus').textContent='Checking access…';
   try{
     const response=await fetch('/api/analytics',{method:'POST',headers:{'Content-Type':'application/json','x-admin-code':key},body:JSON.stringify({action:'dashboard'})});
-    const result=await response.json();
+    const raw=await response.text();
+    let result;
+    try{result=JSON.parse(raw);}catch{throw new Error(response.status===404?'Admin API route was not found. Please refresh after deployment.':'Admin API returned an invalid response. Please try again.');}
     if(!response.ok)throw new Error(result.error||'Access denied.');
     $('adminMetrics').hidden=false;$('adminStatus').textContent='Admin access verified.';
     $('metricTotal').textContent=String(result.totalVisitors??0);
