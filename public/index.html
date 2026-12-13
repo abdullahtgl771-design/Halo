@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Dancing+Script:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=clean-accordion-v1">
+<link rel="stylesheet" href="style.css?v=settings-notify-lock-v1">
 </head>
 <body>
 <div class="app" id="app">
@@ -48,7 +48,16 @@
             <select id="vibe"><option value="all">All · Follow the moment</option><option value="playful">Playful &amp; friendly</option><option value="sweet">Sweet &amp; caring</option><option value="calm">Calm &amp; thoughtful</option></select>
             <small>With All, Nyxelle chooses her own natural tone based on the conversation and your mood.</small>
           </div>
-        </div>
+
+            <div class="settings-subdivider"></div>
+            <h3>App lock</h3>
+            <label class="setting-switch"><span><strong>Enable app lock</strong><small>Ask for your PIN or pattern when Nyxelle opens.</small></span><input id="lockEnabled" type="checkbox"></label>
+            <label for="lockMethod">Lock method</label>
+            <select id="lockMethod"><option value="pin">PIN</option><option value="pattern">Pattern</option></select>
+            <div id="pinSetupWrap"><label for="lockSecret">Create PIN (4–8 digits)</label><input id="lockSecret" type="password" inputmode="numeric" maxlength="8" placeholder="Enter a new PIN" autocomplete="new-password"></div>
+            <div id="patternSetupWrap" hidden><label>Draw a pattern (tap at least 4 dots)</label><div class="pattern-grid" id="setupPatternGrid"><button type="button" data-dot="1" aria-label="Pattern dot 1"></button><button type="button" data-dot="2" aria-label="Pattern dot 2"></button><button type="button" data-dot="3" aria-label="Pattern dot 3"></button><button type="button" data-dot="4" aria-label="Pattern dot 4"></button><button type="button" data-dot="5" aria-label="Pattern dot 5"></button><button type="button" data-dot="6" aria-label="Pattern dot 6"></button><button type="button" data-dot="7" aria-label="Pattern dot 7"></button><button type="button" data-dot="8" aria-label="Pattern dot 8"></button><button type="button" data-dot="9" aria-label="Pattern dot 9"></button></div><small id="setupPatternStatus">Tap dots in your chosen order.</small><button type="button" class="secondary-action" id="clearSetupPattern">Clear pattern</button></div>
+            <button type="button" id="saveLock">Save lock settings</button>
+            <small id="lockStatus" role="status">Your lock settings will sync with your recovery-code backup.</small>        </div>
       </div>
       <div class="settings-section">
         <button type="button" class="settings-section-toggle" aria-expanded="false" aria-controls="personalSettings">
@@ -81,6 +90,36 @@
             <button type="button" id="restoreBackup">Restore chat history</button>
             <p class="recovery-warning">⚠ NEVER SHARE YOUR RECOVERY CODE WITH ANYONE. Anyone with this code may access your chat history.</p>
             <small id="backupStatus" role="status">Preparing secure backup…</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <button type="button" class="settings-section-toggle" aria-expanded="false" aria-controls="notificationSettings">
+          <span class="settings-section-icon icon-notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span>
+          <span class="settings-section-copy"><strong>Notifications</strong><small>Gentle check-ins from Nyxelle</small></span><span class="settings-chevron">›</span>
+        </button>
+        <div class="settings-section-content" id="notificationSettings" hidden>
+          <div class="settings-group">
+            <label class="setting-switch"><span><strong>Enable notifications</strong><small>Allow Nyxelle to send gentle greetings.</small></span><input id="notificationsEnabled" type="checkbox"></label>
+            <label for="dailyGreetingCount">Daily greeting reminders</label>
+            <select id="dailyGreetingCount"><option value="2">2 times a day</option><option value="3">3 times a day</option></select>
+            <div class="notification-times"><label for="greetingTime1">First reminder</label><input id="greetingTime1" type="time" value="09:00"><label for="greetingTime2">Second reminder</label><input id="greetingTime2" type="time" value="15:00"><label for="greetingTime3">Third reminder</label><input id="greetingTime3" type="time" value="21:00"></div>
+            <small id="notificationStatus" role="status">Notifications are off. Your browser must allow notifications.</small>
+          </div>
+        </div>
+      </div>
+      <div class="settings-section">
+        <button type="button" class="settings-section-toggle" aria-expanded="false" aria-controls="aboutSettings">
+          <span class="settings-section-icon icon-about"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7h.01"/></svg></span>
+          <span class="settings-section-copy"><strong>About Nyxelle</strong><small>App information and support</small></span><span class="settings-chevron">›</span>
+        </button>
+        <div class="settings-section-content" id="aboutSettings" hidden>
+          <div class="settings-group">
+            <div class="about-row"><span>App version</span><strong>2.0.0</strong></div>
+            <div class="about-row"><span>Developer</span><strong>Abdullah Hossain</strong></div>
+            <a class="about-link" href="https://www.facebook.com/share/1C6hJ1PFf5/" target="_blank" rel="noopener">Contact us ↗</a>
+            <a class="about-link" href="https://www.facebook.com/share/1C6hJ1PFf5/" target="_blank" rel="noopener">Report a bug ↗</a>
           </div>
         </div>
       </div>
@@ -119,6 +158,15 @@
     </div>
   </div>
 </div>
-<script src="app.js?v=clean-accordion-v1"></script>
+<script src="app.js?v=settings-notify-lock-v1"></script>
+
+<div id="lockScreen" class="lock-screen" hidden>
+  <div class="lock-card">
+    <div class="lock-mark">✦</div><h2>Nyxelle is locked</h2><p>Enter your PIN or draw your pattern to continue.</p>
+    <div id="unlockPinWrap"><input id="unlockPin" type="password" inputmode="numeric" maxlength="8" placeholder="Enter PIN" autocomplete="current-password"><button type="button" id="unlockPinButton">Unlock</button></div>
+    <div id="unlockPatternWrap" hidden><div class="pattern-grid unlock-pattern-grid" id="unlockPatternGrid"><button type="button" data-dot="1" aria-label="Pattern dot 1"></button><button type="button" data-dot="2" aria-label="Pattern dot 2"></button><button type="button" data-dot="3" aria-label="Pattern dot 3"></button><button type="button" data-dot="4" aria-label="Pattern dot 4"></button><button type="button" data-dot="5" aria-label="Pattern dot 5"></button><button type="button" data-dot="6" aria-label="Pattern dot 6"></button><button type="button" data-dot="7" aria-label="Pattern dot 7"></button><button type="button" data-dot="8" aria-label="Pattern dot 8"></button><button type="button" data-dot="9" aria-label="Pattern dot 9"></button></div><button type="button" id="unlockPatternButton">Unlock</button></div>
+    <small id="unlockStatus" role="status"></small>
+  </div>
+</div>
 </body>
 </html>
