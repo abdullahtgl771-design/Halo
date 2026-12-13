@@ -72,6 +72,31 @@
       </div>
 
       <div class="settings-section">
+        <button type="button" class="settings-section-toggle" aria-expanded="false" aria-controls="adminSettings">
+          <span class="settings-section-icon icon-about">⌘</span>
+          <span class="settings-section-copy"><strong>Admin Dashboard</strong><small>Private Nyxelle usage analytics</small></span><span class="settings-chevron">›</span>
+        </button>
+        <div class="settings-section-content" id="adminSettings" hidden>
+          <div class="settings-group admin-analytics-group">
+            <small>Owner access only. Analytics contain aggregate usage counts, not chat contents.</small>
+            <label for="adminCode">Admin recovery key</label>
+            <input id="adminCode" type="password" autocomplete="off" placeholder="Enter admin key">
+            <button type="button" id="adminLogin">Unlock dashboard</button>
+            <small id="adminStatus" role="status">Dashboard is locked.</small>
+            <div id="adminMetrics" hidden>
+              <div class="admin-metric-grid">
+                <div><small>Total visitors</small><strong id="metricTotal">—</strong></div>
+                <div><small>Today</small><strong id="metricToday">—</strong></div>
+                <div><small>Active · 7 days</small><strong id="metricActive">—</strong></div>
+                <div><small>Messages sent</small><strong id="metricMessages">—</strong></div>
+              </div>
+              <div class="admin-chart-wrap"><strong>Visitors · last 7 days</strong><div id="adminChart" class="admin-chart" aria-label="Visitors in the last seven days"></div></div>
+              <button type="button" id="adminRefresh">Refresh analytics</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="settings-section">
         <button type="button" class="settings-section-toggle" aria-expanded="false" aria-controls="notificationSettings">
           <span class="settings-section-icon icon-notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span>
           <span class="settings-section-copy"><strong>Notifications</strong><small>Gentle check-ins from Nyxelle</small></span><span class="settings-chevron">›</span>
@@ -89,7 +114,7 @@
         </button>
         <div class="settings-section-content" id="aboutSettings" hidden>
           <div class="settings-group">
-            <div class="about-row"><span>App version</span><strong>2.1.0</strong></div>
+            <div class="about-row"><span>App version</span><strong>2.1.1</strong></div>
             <div class="about-row"><span>Developer</span><strong>Abdullah Hossain</strong></div>
             <small class="about-note">For more information, contact the developer directly.</small>
             <a class="about-link" href="https://www.facebook.com/share/1C6hJ1PFf5/" target="_blank" rel="noopener">Contact us ↗</a>
