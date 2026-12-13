@@ -820,3 +820,18 @@ input:focus,select:focus{border-color:rgba(218,169,255,.58)!important;box-shadow
 .settings-section-icon.icon-general{background:rgba(139,92,246,.15);color:#c39aff}
 .settings-section-icon.icon-personalization{background:rgba(236,72,153,.13);color:#f3a1c8}
 .settings-section-icon.icon-backup{background:rgba(20,184,166,.14);color:#65d9cc}
+
+/* Personal features */
+.personal-feature-group h3{font-size:14px;margin:8px 0 2px;color:#f1d7ff}
+.personal-feature-group input:not([type=range]),.personal-feature-group select,.personal-feature-group textarea{width:100%;background:rgba(255,255,255,.055);border:1px solid var(--line);color:var(--txt);border-radius:11px;padding:11px;font:inherit}
+.personal-feature-group button{min-height:44px;border-radius:11px;background:var(--pri);border:1px solid var(--pri);color:#fff;padding:9px 13px}
+.personal-feature-group .secondary-action{background:transparent;border-color:var(--line);color:var(--txt)}
+.personal-feature-group small{display:block;line-height:1.5;color:var(--muted)}
+.personal-divider{height:1px;background:var(--line);margin:12px 0}
+.personal-memory-list{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px}
+.personal-memory-list li{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:10px;padding:7px 9px;font-size:12px}
+.personal-memory-list li span{flex:1;overflow-wrap:anywhere}
+.personal-memory-list li button{padding:3px 9px;min-height:32px;background:transparent;border:0;color:var(--muted)}
+.affection-labels,.journal-actions{display:flex;justify-content:space-between;gap:8px}
+.affection-labels{font-size:11px;color:var(--muted)}
+#affectionLevel{accent-color:var(--pri);padding:0}
