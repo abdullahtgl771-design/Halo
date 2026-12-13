@@ -320,10 +320,21 @@ applyPrefs(); ['language','vibe','chatSize'].forEach(k=>$(k).onchange=savePrefs)
 document.querySelectorAll('.settings-section-toggle').forEach(toggle=>{
   toggle.addEventListener('click',()=>{
     const panel=$(toggle.getAttribute('aria-controls'));
+    const section=toggle.closest('.settings-section');
     const opening=toggle.getAttribute('aria-expanded')!=='true';
     toggle.setAttribute('aria-expanded',String(opening));
-    panel.hidden=!opening;
-    toggle.closest('.settings-section').classList.toggle('expanded',opening);
+    section.classList.toggle('expanded',opening);
+    if(opening){
+      panel.hidden=false;
+      panel.classList.remove('section-closing');
+      panel.classList.remove('section-opening');
+      void panel.offsetWidth;
+      panel.classList.add('section-opening');
+    }else{
+      panel.classList.remove('section-opening');
+      panel.classList.add('section-closing');
+      window.setTimeout(()=>{if(toggle.getAttribute('aria-expanded')==='false')panel.hidden=true;panel.classList.remove('section-closing');},230);
+    }
   });
 });
 $('settingsbtn').onclick = () => {
