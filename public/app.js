@@ -646,39 +646,30 @@ init();
 
 // Admin portal mode is applied before chat initialization so the owner route always wins.
 async function checkAppControls(){
-  try{
-    const r=await fetch('/api/analytics',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'status'})});
-    if(!r.ok)return;
-    appControls=await r.json();
-    const notice=$('appNotice');
-    if(notice){
-      notice.replaceChildren();
-      const maintenance=!!appControls.maintenance;
-      notice.hidden=isAdminPortal||(!maintenance&&!appControls.announcement);
-      notice.classList.toggle('maintenance',maintenance);
-      notice.classList.toggle('maintenance-screen',maintenance&&!isAdminPortal);
-      if(maintenance){
-        const title=document.createElement('strong');
-        title.className='maintenance-title';
-        title.textContent='Nyxelle is under maintenance';
-        notice.appendChild(title);
-        const subtitle=document.createElement('span');
-        subtitle.className='maintenance-subtitle';
-        subtitle.textContent=appControls.announcement||'We’ll be back shortly. Thank you for your patience.';
-        notice.appendChild(subtitle);
-      }else if(appControls.announcement){
-        notice.textContent=appControls.announcement;
-      }
-    }
-    if(appControls.maintenance){
-      $('send').disabled=true;input.disabled=true;input.placeholder='Temporarily unavailable';
-    }else{
-      input.disabled=false;input.placeholder='Message Nyxelle...';if(!busy)$('send').disabled=false;
-    }
-  }catch{}
+  // Temporary emergency maintenance override while the Vercel Blob store is suspended.
+  // Remove this override after the storage service is restored.
+  appControls={maintenance:true,announcement:'We’re making a few improvements. Nyxelle will be back shortly. Thank you for your patience.'};
+  const notice=$('appNotice');
+  if(notice){
+    notice.replaceChildren();
+    notice.hidden=isAdminPortal;
+    notice.classList.add('maintenance','maintenance-screen');
+    const title=document.createElement('strong');
+    title.className='maintenance-title';
+    title.textContent='Nyxelle is under maintenance';
+    notice.appendChild(title);
+    const subtitle=document.createElement('span');
+    subtitle.className='maintenance-subtitle';
+    subtitle.textContent=appControls.announcement;
+    notice.appendChild(subtitle);
+  }
+  if(!isAdminPortal){
+    $('send').disabled=true;
+    input.disabled=true;
+    input.placeholder='Temporarily unavailable';
+  }
 }
 checkAppControls();
-setInterval(checkAppControls,60000);
 function renderAdminVisitors(){
   const list=$('visitorList'),detail=$('visitorDetail');
   if(!list||!detail)return;
