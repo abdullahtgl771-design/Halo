@@ -964,3 +964,42 @@ body.admin-portal-mode #app{display:none!important}
 }
 #appNotice .maintenance-title{display:block;font-size:clamp(23px,5vw,32px);font-weight:700;letter-spacing:-.5px}
 #appNotice .maintenance-subtitle{display:block;max-width:340px;font-size:12px;line-height:1.65;color:rgba(255,255,255,.66);font-weight:400}
+
+
+/* Nyxelle OLED Black theme — applies to the default dark appearance only. */
+:root[data-theme="dark"]{
+  --bg:#050505!important;
+  --card:rgba(20,20,20,.90)!important;
+  --line:rgba(255,255,255,.12)!important;
+  --pri:#d4d4d8!important;
+  --txt:#f5f5f5!important;
+  --muted:#a1a1aa!important;
+  --glass-tint:rgba(12,12,12,.68)!important;
+  --wallpaper-accent:#a1a1aa!important;
+  color-scheme:dark;
+}
+:root[data-theme="dark"] body,
+:root[data-theme="dark"] .app{background:#050505!important;color:#f5f5f5}
+:root[data-theme="dark"] .bg{
+  background-image:var(--wallpaper-image),radial-gradient(ellipse at 50% 38%,rgba(255,255,255,.055),transparent 42%),linear-gradient(180deg,#090909 0%,#030303 58%,#000 100%)!important;
+}
+:root[data-theme="dark"] .bg:before{background-image:radial-gradient(circle at 15% 18%,#ffffff38 0 1px,transparent 2px),radial-gradient(circle at 78% 32%,#ffffff30 0 1px,transparent 2px),radial-gradient(circle at 22% 72%,#ffffff28 0 1px,transparent 2px)!important;opacity:.35}
+:root[data-theme="dark"] .veil{background:linear-gradient(180deg,rgba(0,0,0,.52),transparent 28%,rgba(0,0,0,.18) 60%,rgba(0,0,0,.88))!important}
+:root[data-theme="dark"] .hero h1{color:#f5f5f5!important;text-shadow:0 0 10px #ffffff55,0 0 30px #a1a1aa44,0 0 52px #000!important}
+:root[data-theme="dark"] .hero p{color:#d4d4d8!important;text-shadow:0 0 12px #ffffff33!important}
+:root[data-theme="dark"] .bot{background:rgba(24,24,27,.76)!important;border-color:rgba(255,255,255,.12)!important}
+:root[data-theme="dark"] .user{background:linear-gradient(135deg,#404044,#242428)!important;border-color:rgba(255,255,255,.16)!important}
+:root[data-theme="dark"] .dock,
+:root[data-theme="dark"] #composer{background:rgba(12,12,12,.76)!important;border-color:rgba(255,255,255,.16)!important}
+:root[data-theme="dark"] .dock:focus-within,
+:root[data-theme="dark"] #composer:focus-within{border-color:rgba(255,255,255,.32)!important;box-shadow:0 12px 40px #0009,0 0 0 1px #ffffff12,inset 0 1px #ffffff18!important}
+:root[data-theme="dark"] #send{background:linear-gradient(135deg,#e4e4e7,#71717a)!important;color:#090909!important;box-shadow:0 0 18px #ffffff22!important}
+:root[data-theme="dark"] #attach,
+:root[data-theme="dark"] #mic{color:#d4d4d8!important}
+:root[data-theme="dark"] header #menu{background:rgba(255,255,255,.08)!important;border-color:rgba(255,255,255,.14)!important}
+:root[data-theme="dark"] header .ttl span{color:#c4c4c8!important}
+:root[data-theme="dark"] .welcome-chat{background:rgba(255,255,255,.08)!important;border-color:rgba(255,255,255,.18)!important}
+:root[data-theme="dark"] nav .on,
+:root[data-theme="dark"] .newchat{background:#29292d!important;border-color:#52525b!important;color:#fff!important}
+:root[data-theme="dark"] .history-item.active::before{color:#d4d4d8!important}
+:root[data-theme="dark"] .setting-switch input{accent-color:#d4d4d8}
