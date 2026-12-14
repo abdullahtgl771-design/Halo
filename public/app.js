@@ -634,30 +634,40 @@ function renderAdminVisitors(){
   });
   list.innerHTML='';
   $('visitorCount').textContent=rows.length+' visitors';
-  if(!rows.length){list.textContent='No visitors match this filter.';detail.textContent='Select a visitor to see details.';return;}
+  detail.hidden=true;
+  detail.innerHTML='Select a device to inspect its visitor information.';
+  if(!rows.length){list.textContent='No visitors match this filter.';return;}
   rows.forEach(v=>{
-    const button=document.createElement('button');button.type='button';button.className='visitor-row';
+    const button=document.createElement('button');button.type='button';button.className='visitor-row';button.setAttribute('aria-expanded','false');
     const main=document.createElement('span');main.className='visitor-row-main';
     const name=document.createElement('strong');name.textContent=v.deviceName||v.device||'Unknown device';
-    const sub=document.createElement('small');sub.textContent=(v.location||'Unknown location')+' · '+(v.browser||'Unknown browser');
+    const sub=document.createElement('small');sub.textContent=(v.location||'Unknown location')+' · '+(v.browser||'Unknown browser')+' · '+(v.os||'Unknown OS');
     main.append(name,sub);
     const status=document.createElement('span');status.className='visitor-status'+(v.isOnline?' is-online':'');status.textContent=v.isOnline?'Online':'Offline';
-    button.append(main,status);button.onclick=()=>showVisitorDetail(v);list.appendChild(button);
+    button.append(main,status);
+    button.onclick=()=>{
+      const wasOpen=button.getAttribute('aria-expanded')==='true';
+      list.querySelectorAll('.visitor-row').forEach(row=>{row.classList.remove('is-selected');row.setAttribute('aria-expanded','false');});
+      if(wasOpen){detail.hidden=true;detail.innerHTML='Select a device to inspect its visitor information.';adminSelectedVisitorId='';if($('moderationVisitorId'))$('moderationVisitorId').value='';return;}
+      button.classList.add('is-selected');button.setAttribute('aria-expanded','true');showVisitorDetail(v);
+    };
+    list.appendChild(button);
   });
-  showVisitorDetail(rows[0]);
 }
 function showVisitorDetail(v){
   const detail=$('visitorDetail');if(!detail)return;
   adminSelectedVisitorId=v.visitorId||'';if($('moderationVisitorId'))$('moderationVisitorId').value=adminSelectedVisitorId;
-  detail.innerHTML='';
-  const heading=document.createElement('h3');heading.textContent=v.deviceName||v.device||'Visitor';detail.appendChild(heading);
+  detail.hidden=false;detail.innerHTML='';
+  const heading=document.createElement('h3');heading.textContent=(v.deviceName||v.device||'Visitor')+' · Visitor information';detail.appendChild(heading);
   const fields=[
-    ['Visitor ID',v.visitorId],['IP address',v.ip],['Location',v.location],['Country',v.country],['City',v.city],
-    ['Device type',v.device],['Operating system',v.os],['Browser',v.browser],['User agent',v.userAgent],
+    ['Visitor ID',v.visitorId],['IP address',v.ip],['Approx. location',v.location],['Country',v.country],['Region',v.region],['City',v.city],
+    ['Device name',v.deviceName],['Device type',v.device],['Operating system',v.os],['Browser',v.browser],['Full user agent',v.userAgent],
     ['Screen resolution',v.screen],['Language',v.language],['Timezone',v.timezone],['Referrer',v.referrer],
-    ['First visit',v.firstSeen?new Date(v.firstSeen).toLocaleString():'Unknown'],['Last seen',v.lastSeen?new Date(v.lastSeen).toLocaleString():'Unknown'],
-    ['Total visits',v.visitCount],['Page views',v.pageViews],['Sessions',Array.isArray(v.sessions)?v.sessions.length:0],
-    ['Session duration (recorded)',Math.floor((Number(v.totalDurationSeconds)||0)/60)+' min '+((Number(v.totalDurationSeconds)||0)%60)+' sec']
+    ['First login / first seen',v.firstSeen?new Date(v.firstSeen).toLocaleString():'Unknown'],['Last seen',v.lastSeen?new Date(v.lastSeen).toLocaleString():'Unknown'],
+    ['Current status',v.isOnline?'Online':'Offline'],['Last activity',v.lastEvent||'Unknown'],
+    ['Total visits',v.visitCount],['Page views',v.pageViews],['Sessions recorded',Array.isArray(v.sessions)?v.sessions.length:0],
+    ['Session IDs',Array.isArray(v.sessions)&&v.sessions.length?v.sessions.join(', '):'None recorded'],
+    ['Recorded session duration',Math.floor((Number(v.totalDurationSeconds)||0)/60)+' min '+((Number(v.totalDurationSeconds)||0)%60)+' sec']
   ];
   fields.forEach(([label,value])=>{
     const row=document.createElement('div');row.className='visitor-detail-row';
