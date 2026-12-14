@@ -189,6 +189,17 @@ function renderConversationStreak(){
   if($('streakCount'))$('streakCount').textContent=current+' day'+(current===1?'':'s')+' streak';
   if($('streakBest'))$('streakBest').textContent='Best: '+(Number(data.best)||0)+' day'+((Number(data.best)||0)===1?'':'s');
 }
+const streakTrigger=$('streakHomeTrigger'),streakPopover=$('streakHomePopover');
+if(streakTrigger&&streakPopover){
+  streakTrigger.addEventListener('click',()=>{
+    const open=streakPopover.hidden;
+    streakPopover.hidden=!open;streakTrigger.setAttribute('aria-expanded',String(open));
+    renderConversationStreak();
+  });
+  const closeStreak=()=>{streakPopover.hidden=true;streakTrigger.setAttribute('aria-expanded','false');};
+  $('streakHomeClose')?.addEventListener('click',closeStreak);
+  document.addEventListener('keydown',event=>{if(event.key==='Escape')closeStreak();});
+}
 function renderChat() {
   chat.innerHTML = '';
   document.body.classList.toggle('chat-active', chatStarted);
