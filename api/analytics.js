@@ -95,14 +95,25 @@ module.exports=async(req,res)=>{
           const fresh=requestDetails(req,body,now);
           // Merge repeat browser profiles only when IP, full user-agent, screen and timezone all match.
           // This is an approximate device grouping, not proof of a unique physical device.
+          const matches=[];
           for(const [id,record] of Object.entries(data.visitorDetails)){
             if(!record.deviceKey&&record.ip&&record.userAgent){
               record.deviceKey=crypto.createHash('sha256').update([record.ip,record.userAgent,record.screen||'Unknown',record.timezone||'Unknown'].join('|')).digest('hex').slice(0,24);
             }
-            if(record.deviceKey===fresh.deviceKey){canonicalId=id;break;}
+            if(record.deviceKey===fresh.deviceKey)matches.push([id,record]);
+          }
+          if(matches.length)canonicalId=matches[0][0];
+          const previous=data.visitorDetails[canonicalId]||fresh;
+          for(const [duplicateId,duplicate] of matches.slice(1)){
+            previous.visitCount=(Number(previous.visitCount)||0)+(Number(duplicate.visitCount)||0);
+            previous.pageViews=(Number(previous.pageViews)||0)+(Number(duplicate.pageViews)||0);
+            previous.totalDurationSeconds=(Number(previous.totalDurationSeconds)||0)+(Number(duplicate.totalDurationSeconds)||0);
+            previous.firstSeen=Math.min(Number(previous.firstSeen)||now,Number(duplicate.firstSeen)||now);
+            previous.sessions=[...new Set([...(previous.sessions||[]),...(duplicate.sessions||[])])].slice(-50);
+            data.clientAliases[duplicateId]=canonicalId;
+            delete data.visitorDetails[duplicateId];
           }
           data.clientAliases[clientId]=canonicalId;
-          const previous=data.visitorDetails[canonicalId]||fresh;
           previous.visitCount=(Number(previous.visitCount)||0)+1;
           previous.pageViews=(Number(previous.pageViews)||0)+1;
           const sid=String(body.sessionId||'').slice(0,80);
@@ -187,8 +198,9 @@ module.exports=async(req,res)=>{
       const keys=Object.keys(data.days||{}).sort();
       const allVisitors=new Set();const active=new Set();
       const cutoff=Date.now()-7*86400000;
+      const canonical=id=>data.clientAliases?.[id]||id;
       for(const key of keys){
-        const ids=data.days[key]?.visitors||[];
+        const ids=[...new Set((data.days[key]?.visitors||[]).map(canonical))];
         ids.forEach(id=>{allVisitors.add(id);if(new Date(key+'T00:00:00Z').getTime()>=cutoff)active.add(id);});
       }
       const recent=Array.from({length:7},(_,i)=>{
@@ -204,7 +216,7 @@ module.exports=async(req,res)=>{
       const devices=countBy(v=>v.deviceName||v.device);
       const recentSecurity=(data.securityEvents||[]).slice(0,20);
       const usage=data.modelUsage||{gemini:0,openai:0,errors:0,latencyTotal:0,requests:0};
-      return send(res,200,{totalVisitors:allVisitors.size,todayVisitors:(data.days[today]?.visitors||[]).length,activeVisitors7d:active.size,totalMessages:Number(data.messages)||0,daily:recent,visitors,countries,sources,devices,securityEvents:recentSecurity,modelUsage:{...usage,averageLatencyMs:usage.requests?Math.round(usage.latencyTotal/usage.requests):0},config:data.config||{maintenance:false,announcement:''},apiHealth:'Operational'});
+      return send(res,200,{totalVisitors:allVisitors.size,todayVisitors:new Set((data.days[today]?.visitors||[]).map(canonical)).size,activeVisitors7d:active.size,totalMessages:Number(data.messages)||0,daily:recent,visitors,countries,sources,devices,securityEvents:recentSecurity,modelUsage:{...usage,averageLatencyMs:usage.requests?Math.round(usage.latencyTotal/usage.requests):0},config:data.config||{maintenance:false,announcement:''},apiHealth:'Operational'});
     }
     return send(res,400,{error:'Unknown analytics action.'});
   }catch(error){console.error('Nyxelle analytics error:',error.message);return send(res,500,{error:'Analytics service unavailable.'});}
