@@ -1,6 +1,8 @@
 const $ = id => document.getElementById(id);
 const LS = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const SV = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+// Personal feature values use the same JSON storage format with the Nyxelle key prefix.
+const personalLS = (k, d) => LS('nyxelle_' + k, d);
 const BACKEND_URL = window.location.origin;
 const isAdminPortal=new URLSearchParams(window.location.search).get('admin')==='1';
 // Admin dashboard state must exist before any startup callbacks can reference it.
