@@ -1562,3 +1562,39 @@ body.chat-active .dock{grid-template-columns:auto minmax(0,1fr) auto!important;g
 #side .settings-section-content .settings-group{border-radius:17px!important}
 :root[data-theme=dark] #side .settings-section-toggle{background:rgba(31,32,42,.88)!important;border-color:rgba(255,255,255,.11)!important}
 :root[data-theme=purple] #side .settings-section-toggle{background:rgba(43,31,55,.76)!important;border-color:rgba(225,195,255,.18)!important}
+
+
+/* Refined glass surfaces for dark and purple themes */
+:root[data-theme=dark] #side .history-search,
+:root[data-theme=purple] #side .history-search{
+  background:rgba(55,39,70,.54)!important;border:1px solid rgba(218,190,244,.20)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 5px 18px rgba(0,0,0,.10)!important;
+}
+:root[data-theme=dark] #side .history-search input[type=search],
+:root[data-theme=purple] #side .history-search input[type=search]{
+  display:block!important;flex:1 1 auto!important;width:0!important;min-width:0!important;height:42px!important;
+  padding:0 2px!important;margin:0!important;appearance:none!important;-webkit-appearance:none!important;
+  background:transparent!important;background-color:transparent!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;outline:0!important;color:#fff!important;-webkit-text-fill-color:#fff!important;color-scheme:dark;
+}
+:root[data-theme=dark] #side #historylist li,:root[data-theme=purple] #side #historylist li{
+  background:rgba(95,68,117,.18)!important;border:1px solid rgba(222,197,245,.13)!important;box-shadow:none!important;
+}
+:root[data-theme=dark] #side #historylist li .history-item,:root[data-theme=purple] #side #historylist li .history-item{
+  background:transparent!important;border:0!important;box-shadow:none!important;
+}
+:root[data-theme=dark] #side #historylist li .history-action,:root[data-theme=dark] #side #historylist li .history-delete,
+:root[data-theme=purple] #side #historylist li .history-action,:root[data-theme=purple] #side #historylist li .history-delete{
+  background:rgba(255,255,255,.055)!important;border:0!important;box-shadow:none!important;
+}
+#side #set .settings-section{
+  display:block!important;overflow:hidden!important;clip-path:inset(0 round 22px);
+  border:1px solid rgba(225,195,255,.16)!important;border-radius:22px!important;
+  background:rgba(34,31,43,.18)!important;box-shadow:none!important;
+}
+#side #set .settings-section-toggle{
+  display:flex!important;width:100%!important;min-height:76px!important;border:0!important;border-radius:22px!important;
+  outline:0!important;clip-path:inset(0 round 22px);box-shadow:inset 0 1px 0 rgba(255,255,255,.035)!important;
+}
+#side #set .settings-section-toggle:focus,#side #set .settings-section-toggle:focus-visible{outline:none!important}
+:root[data-theme=dark] #side #set .settings-section,:root[data-theme=purple] #side #set .settings-section{border-color:rgba(225,195,255,.15)!important}
