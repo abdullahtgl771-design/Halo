@@ -1466,3 +1466,14 @@ body.chat-active .dock{grid-template-columns:auto minmax(0,1fr) auto!important;g
 #adminPortal .visitor-detail h3{padding-bottom:10px;border-bottom:1px solid rgba(225,195,255,.12)}
 @keyframes visitorReveal{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:600px){#adminPortal .visitor-layout-stacked .visitor-list{max-height:360px}}
+
+/* Expand full visitor/device record directly from Login History rows. */
+#adminPortal .admin-login-history-item{cursor:pointer;transition:border-color .18s ease,background .18s ease}
+#adminPortal .admin-login-history-item:hover,#adminPortal .admin-login-history-item[aria-expanded="true"]{border-color:rgba(190,135,235,.42);background:rgba(145,88,185,.13)}
+#adminPortal .admin-login-history-item:focus-visible{outline:2px solid #bd8be5;outline-offset:2px}
+#adminPortal .login-history-hint{color:#c89bea!important;font-size:9px!important}
+#adminPortal .login-history-details{display:grid;gap:0;margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,.2);border:1px solid rgba(205,165,240,.12)}
+#adminPortal .login-history-detail-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:7px 0;border-bottom:1px solid rgba(225,195,255,.07)}
+#adminPortal .login-history-detail-row:last-child{border-bottom:0}
+#adminPortal .login-history-detail-row span{font-size:9px;color:rgba(245,230,255,.48)}
+#adminPortal .login-history-detail-row strong{max-width:62%;font-size:9px;color:#f3eaff;text-align:right;overflow-wrap:anywhere}
