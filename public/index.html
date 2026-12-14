@@ -89,7 +89,7 @@
         </button>
         <div class="settings-section-content" id="aboutSettings" hidden>
           <div class="settings-group">
-            <div class="about-row"><span>App version</span><strong>2.1.4</strong></div>
+            <div class="about-row"><span>App version</span><strong>2.1.5</strong></div>
             <div class="about-row"><span>Developer</span><strong>Abdullah Hossain</strong></div>
             <small class="about-note">Nyxelle collects basic device, visit and connection analytics (including IP address) to understand app usage. Approximate location is based on network data.</small>\n             <small class="about-note">For more information, contact the developer directly.</small>
             <a class="about-link" href="https://www.facebook.com/share/1C6hJ1PFf5/" target="_blank" rel="noopener">Contact us ↗</a>
@@ -127,6 +127,7 @@
     </div>
   </div>
 </div>
+<div id="appNotice" class="app-notice" hidden role="status"></div>
 <main id="adminPortal" hidden>
   <div class="admin-portal-shell">
     <header class="admin-portal-header">
@@ -151,6 +152,14 @@
         <div><small>Messages sent</small><strong id="metricMessages">—</strong></div>
       </div>
       <div class="admin-chart-wrap"><strong>Visitors · last 7 days</strong><div id="adminChart" class="admin-chart" aria-label="Visitors in the last seven days"></div></div>
+      <section class="admin-insights">
+        <div class="admin-insight-card"><h3>Countries</h3><div id="countryStats"></div></div>
+        <div class="admin-insight-card"><h3>Traffic sources</h3><div id="sourceStats"></div></div>
+        <div class="admin-insight-card"><h3>Devices</h3><div id="deviceStats"></div></div>
+        <div class="admin-insight-card"><h3>AI usage & API health</h3><div class="admin-insight-row"><span>Gemini requests</span><strong id="geminiUsage">0</strong></div><div class="admin-insight-row"><span>OpenAI fallback</span><strong id="openaiUsage">0</strong></div><div class="admin-insight-row"><span>API errors</span><strong id="apiErrors">0</strong></div><div class="admin-insight-row"><span>Avg. response time</span><strong id="apiLatency">0 ms</strong></div><div class="admin-insight-row"><span>API health</span><strong id="apiHealth">—</strong></div></div>
+        <div class="admin-insight-card"><h3>Security center</h3><div id="securityEvents"></div></div>
+        <div class="admin-insight-card admin-control-card"><h3>App controls</h3><label class="admin-control-toggle"><span>Maintenance mode</span><input id="maintenanceToggle" type="checkbox"></label><label class="admin-control-label" for="announcementInput">Announcement</label><input id="announcementInput" maxlength="240" placeholder="Write an announcement for users"><button id="saveAdminControls" type="button">Save controls</button><small id="adminControlStatus" role="status"></small></div>
+      </section>
     </section>
     <section id="visitorSection" class="admin-visitor-section" hidden>
       <div class="admin-visitor-heading"><div><h2>Visitor details</h2><p>Device, connection and visit activity</p></div><button type="button" id="visitorExport">Export CSV</button></div>
@@ -161,7 +170,7 @@
     <footer class="admin-portal-footer">Nyxelle AI · Secure admin area</footer>
   </div>
 </main>
-<script src="app.js?v=chat-memory-cleanup-v1"></script>
+<script src="app.js?v=admin-insights-2.1.5"></script>
 >
 </body>
 </html>
