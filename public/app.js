@@ -385,7 +385,6 @@ function buildCrossChatMemory(){
 
 async function ask() {
   const text = input.value.trim(); if ((!text && !pendingAttachment) || busy) return;
-  let voiceReply = null;
   chatStarted=true; document.body.classList.add('chat-active');
   if(!history.length) chat.innerHTML='';
   input.value = ''; const shownText=text || ('Please analyze this file: '+pendingAttachment.name); const attached=pendingAttachment; add(shownText, 'user', attached?.name, attached?.previewUrl ? {url:attached.previewUrl,mimeType:attached.mimeType} : null); const userParts=[{text:shownText}]; if(attached?.text) userParts[0].text+='\\n\\nAttached file ('+attached.name+') contents:\\n'+attached.text; else if(attached) userParts.push({fileAttachment:attached}); history.push({ role: 'user', parts: userParts }); pendingAttachment=null; renderPendingAttachment();
@@ -412,125 +411,9 @@ async function ask() {
     if (!full) { full = 'Hmm, reply ta asheni. Arekbar try korbe? 🥺'; d.classList.remove('typing-message'); d.textContent = full; }
     history.push({ role: 'model', parts: [{ text: full }] }); history=history.map(item=>({...item,parts:(item.parts||[]).map(part=>part.fileAttachment?{fileReference:{name:part.fileAttachment.name,mimeType:part.fileAttachment.mimeType}}:part)})); SV('ai_history', history); archiveCurrent(); renderHistory();
     setSt('idle');
-    voiceReply = full;
-  } catch (e) { d.remove(); history.pop(); add('Error: ' + e.message, 'err'); setSt('idle'); if(voiceCallActive)$('voiceStatus').textContent='Something went wrong. Try speaking again.'; }
+  } catch (e) { d.remove(); history.pop(); add('Error: ' + e.message, 'err'); setSt('idle'); }
   busy = false; $('send').disabled = false;
-  if(voiceCallActive && voiceReply) speak(voiceReply,()=>{if(voiceCallActive&&!voiceMuted)startCallListening();});
 }
-let voiceCallActive=false,voiceMuted=false,callRecognition=null,callRestartTimer=null,callMicBlocked=false;
-function chooseNyxelleVoice(){
-  const voices=window.speechSynthesis?.getVoices?.()||[];
-  const bn=voices.filter(v=>/^bn(-|_)/i.test(v.lang));
-  const female=voices.filter(v=>/female|woman|zira|samantha|aria|jenny|sara|priya/i.test(v.name));
-  return bn.find(v=>female.includes(v))||bn[0]||female[0]||null;
-}
-let nyxelleVoiceAudio=null;
-let nyxelleVoiceRequest=0;
-function cleanSpeechText(value){
-  return String(value||'')
-    .replace(/\[[^\]]*\]\([^)]*\)/g,'$1')
-    .replace(/https?:\/\/\S+/g,'')
-    .replace(/[*_~`#>|]/g,' ')
-    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,' ')
-    .replace(/\s+/g,' ').trim().slice(0,1900);
-}
-async function nabanitaSpeak(text,requestId,done){
-  const create=await fetch('/api/voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'create',text,voiceId:'bn-BD-NabanitaNeural',speed:0.96,outputFormat:'mp3'})});
-  const job=await create.json().catch(()=>({}));
-  if(!create.ok)throw new Error(job.error||'Nabanita voice is unavailable.');
-  if(!job.jobId||!job.accessToken)throw new Error('Nabanita service returned an incomplete voice job.');
-  let status=null;
-  for(let attempt=0;attempt<30;attempt++){
-    if(requestId!==nyxelleVoiceRequest)return;
-    await new Promise(resolve=>setTimeout(resolve,1500));
-    const response=await fetch('/api/voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'status',jobId:job.jobId,accessToken:job.accessToken})});
-    status=await response.json().catch(()=>({}));
-    if(!response.ok)throw new Error(status.error||'Could not check voice status.');
-    if(status.status==='completed')break;
-    if(status.status==='failed'||status.status==='expired')throw new Error(status.errorMessage||'Nabanita could not generate this reply.');
-  }
-  if(status?.status!=='completed')throw new Error('Nabanita is taking too long. Please try again.');
-  if(requestId!==nyxelleVoiceRequest)return;
-  const audioResponse=await fetch('/api/voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'audio',jobId:job.jobId,accessToken:job.accessToken})});
-  if(!audioResponse.ok){const error=await audioResponse.json().catch(()=>({}));throw new Error(error.error||'Could not load Nabanita audio.');}
-  const blob=await audioResponse.blob();
-  if(!blob.size)throw new Error('Nabanita returned an empty audio file.');
-  if(requestId!==nyxelleVoiceRequest)return;
-  const audioUrl=URL.createObjectURL(blob);
-  nyxelleVoiceAudio=new Audio(audioUrl);
-  nyxelleVoiceAudio.onended=()=>{URL.revokeObjectURL(audioUrl);nyxelleVoiceAudio=null;setSt('idle');$('voiceWave')?.classList.remove('speaking');if(done)done();};
-  nyxelleVoiceAudio.onerror=()=>{URL.revokeObjectURL(audioUrl);nyxelleVoiceAudio=null;setSt('idle');$('voiceWave')?.classList.remove('speaking');if(voiceCallActive)$('voiceStatus').textContent='Nabanita audio playback failed. Tap mic to try again.';};
-  setSt('speak');if(voiceCallActive){$('voiceStatus').textContent='Nyxelle is speaking…';$('voiceWave').classList.add('speaking');}
-  await nyxelleVoiceAudio.play();
-}
-function speak(t,done){
-  const spoken=cleanSpeechText(t);
-  if(!spoken){if(done)done();return;}
-  const requestId=++nyxelleVoiceRequest;
-  if('speechSynthesis'in window)speechSynthesis.cancel();
-  if(nyxelleVoiceAudio){nyxelleVoiceAudio.pause();nyxelleVoiceAudio=null;}
-  nabanitaSpeak(spoken,requestId,done).catch(error=>{
-    if(requestId!==nyxelleVoiceRequest)return;
-    console.error('Nabanita TTS failed:',error);
-    setSt('idle');$('voiceWave')?.classList.remove('speaking');
-    if(voiceCallActive)$('voiceStatus').textContent='Voice reply failed: '+error.message;
-    // Do not restart listening on a failed TTS request; keep the error visible.
-  });
-}
-function updateVoiceAvatar(){
-  const source=$('orb'),avatar=$('voiceAvatar');if(!source||!avatar)return;
-  const bg=getComputedStyle(source).backgroundImage;avatar.style.backgroundImage=bg&&bg!=='none'?bg:'';
-  avatar.classList.toggle('has-photo',source.classList.contains('has-profile'));
-}
-function startCallListening(){
-  if(!voiceCallActive||voiceMuted||busy||!callRecognition||callMicBlocked)return;
-  try{
-    $('voiceStatus').textContent='Listening…';$('voiceWave').classList.add('listening');$('mic').classList.add('on');
-    if('speechSynthesis'in window)speechSynthesis.resume();
-    callRecognition.start();
-  }catch(e){$('voiceStatus').textContent='Microphone is starting…';}
-}
-function endVoiceCall(){
-  voiceCallActive=false;clearTimeout(callRestartTimer);try{callRecognition?.stop();}catch(e){}
-  if('speechSynthesis'in window)speechSynthesis.cancel();
-  nyxelleVoiceRequest++;if(nyxelleVoiceAudio){nyxelleVoiceAudio.pause();nyxelleVoiceAudio=null;}
-  $('voiceCall').hidden=true;$('mic').classList.remove('on');$('voiceWave').classList.remove('listening','speaking');setSt('idle');
-}
-async function startVoiceCall(){
-  if(!callRecognition){$('voiceCall').hidden=false;$('voiceStatus').textContent='Voice recognition is not supported in this browser. Try Chrome.';return;}
-  voiceCallActive=true;voiceMuted=false;callMicBlocked=false;$('voiceMute').classList.remove('muted');$('voiceCall').hidden=false;updateVoiceAvatar();
-  try{
-    if(!navigator.mediaDevices?.getUserMedia)throw new Error('Microphone permission is unavailable in this browser.');
-    const permissionStream=await navigator.mediaDevices.getUserMedia({audio:true});
-    permissionStream.getTracks().forEach(track=>track.stop());
-    if(voiceCallActive)startCallListening();
-  }catch(error){
-    if(!voiceCallActive)return;
-    callMicBlocked=true;
-    $('voiceStatus').textContent=error.name==='NotAllowedError'?'Microphone blocked. Allow it in browser site settings, then tap the mic again.':'Could not access microphone. Check browser permissions.';
-  }
-}
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(SR){
-  callRecognition=new SR();callRecognition.lang='bn-BD';callRecognition.continuous=false;callRecognition.interimResults=false;callRecognition.maxAlternatives=1;
-  callRecognition.onstart=()=>{if(voiceCallActive)$('voiceStatus').textContent='Listening…';};
-  callRecognition.onresult=e=>{const heard=e.results?.[0]?.[0]?.transcript||'';if(!heard.trim())return;$('voiceStatus').textContent='Nyxelle is thinking…';$('voiceWave').classList.remove('listening');input.value=heard;ask();};
-  callRecognition.onerror=e=>{
-    if(!voiceCallActive)return;
-    if(e.error==='not-allowed'||e.error==='service-not-allowed'){callMicBlocked=true;$('voiceStatus').textContent='Microphone blocked. Check browser site permissions.';}
-    else if(e.error==='audio-capture')$('voiceStatus').textContent='No working microphone found.';
-    else if(e.error==='network')$('voiceStatus').textContent='Speech recognition network error. Check internet.';
-    else $('voiceStatus').textContent='Could not hear you. Try speaking again…';
-  };
-  callRecognition.onend=()=>{
-    $('mic').classList.remove('on');$('voiceWave')?.classList.remove('listening');
-    if(voiceCallActive&&!voiceMuted&&!callMicBlocked&&!busy&&(!('speechSynthesis'in window)||!speechSynthesis.speaking))callRestartTimer=setTimeout(startCallListening,700);
-  };
-  $('mic').onclick=()=>voiceCallActive?endVoiceCall():startVoiceCall();
-}else $('mic').onclick=()=>{ $('voiceCall').hidden=false;$('voiceStatus').textContent='Voice calling is not supported in this browser.'; };
-$('voiceClose').onclick=endVoiceCall;$('voiceEnd').onclick=endVoiceCall;
-$('voiceMute').onclick=()=>{voiceMuted=!voiceMuted;$('voiceMute').classList.toggle('muted',voiceMuted);if(voiceMuted){try{callRecognition?.stop();}catch(e){}$('voiceStatus').textContent='Microphone muted';}else startCallListening();};
-
 applyPrefs(); ['theme','language','vibe','chatSize'].forEach(k=>$(k).onchange=savePrefs);
 function getDayGreeting(){
   const now=new Date();
