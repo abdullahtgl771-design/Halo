@@ -1250,3 +1250,107 @@ body.admin-portal-mode #app{display:none!important}
  -webkit-backdrop-filter:blur(28px) saturate(150%)!important;
  backdrop-filter:blur(28px) saturate(150%)!important;
 }
+
+
+/* Light theme polish: warm lavender-grey surfaces with gentle color, never pure white. */
+:root[data-theme="light"]{
+  --bg:#e8e1ed;
+  --card:rgba(236,228,243,.82);
+  --line:rgba(91,66,112,.20);
+  --pri:#79539a;
+  --txt:#34283d;
+  --muted:#756781;
+  --glass-tint:rgba(226,215,237,.70);
+  color-scheme:light;
+}
+:root[data-theme="light"] body,
+:root[data-theme="light"] .app,
+:root[data-theme="light"] .main{
+  background:linear-gradient(145deg,#e9e2ee 0%,#e4e2ed 48%,#e8e0e9 100%)!important;
+}
+:root[data-theme="light"] .bg{
+  background-image:
+    radial-gradient(ellipse at 16% 18%,rgba(206,181,226,.72),transparent 38%),
+    radial-gradient(ellipse at 88% 28%,rgba(190,204,226,.66),transparent 36%),
+    radial-gradient(ellipse at 52% 88%,rgba(222,194,215,.68),transparent 42%),
+    linear-gradient(145deg,#e9e2ee,#e1e1eb 55%,#e9e0e9)!important;
+}
+:root[data-theme="light"] .bg:before{
+  background-image:
+    radial-gradient(circle at 15% 18%,#9878ad55 0 1px,transparent 2px),
+    radial-gradient(circle at 78% 32%,#7892b466 0 1px,transparent 2px),
+    radial-gradient(circle at 22% 72%,#b27caa55 0 1px,transparent 2px)!important;
+  opacity:.48!important;
+}
+:root[data-theme="light"] .veil{
+  background:linear-gradient(180deg,rgba(238,231,244,.20),transparent 36%,rgba(225,217,234,.18) 72%,rgba(224,216,231,.48))!important;
+}
+:root[data-theme="light"] header{
+  background:linear-gradient(180deg,rgba(234,226,241,.88),rgba(234,226,241,.18))!important;
+}
+:root[data-theme="light"] .hero h1{
+  color:#73528a!important;
+  text-shadow:0 2px 18px rgba(255,255,255,.48),0 0 24px rgba(155,119,183,.24)!important;
+}
+:root[data-theme="light"] .hero p{color:#79618e!important}
+:root[data-theme="light"] #side{
+  background:rgba(232,224,239,.88)!important;
+  border-right-color:rgba(91,66,112,.18)!important;
+}
+:root[data-theme="light"] #side .settings-section,
+:root[data-theme="light"] #side .settings-group,
+:root[data-theme="light"] #side .settings-section-content .settings-group,
+:root[data-theme="light"] #side .history-search{
+  background:rgba(218,207,229,.58)!important;
+  border-color:rgba(91,66,112,.17)!important;
+}
+:root[data-theme="light"] #side #historylist li{
+  background:rgba(230,221,238,.76)!important;
+  border-color:rgba(91,66,112,.14)!important;
+}
+:root[data-theme="light"] #side button,
+:root[data-theme="light"] #side .settings-section-toggle,
+:root[data-theme="light"] #side .settings-group>button{
+  background:rgba(226,216,236,.68)!important;
+  border-color:rgba(91,66,112,.17)!important;
+}
+:root[data-theme="light"] #side select,
+:root[data-theme="light"] #side input,
+:root[data-theme="light"] #side textarea,
+:root[data-theme="light"] .settings-section-content select{
+  background:rgba(237,230,243,.88)!important;
+  border-color:rgba(91,66,112,.22)!important;
+}
+:root[data-theme="light"] .bot{
+  background:rgba(231,222,239,.82)!important;
+  border-color:rgba(91,66,112,.18)!important;
+  box-shadow:0 8px 24px rgba(58,40,73,.09)!important;
+}
+:root[data-theme="light"] .user{
+  background:linear-gradient(135deg,#806292,#9a7cac)!important;
+}
+:root[data-theme="light"] #composer,
+:root[data-theme="light"] .dock{
+  background:rgba(222,212,233,.72)!important;
+  border-color:rgba(91,66,112,.23)!important;
+  box-shadow:0 12px 32px rgba(58,40,73,.13),inset 0 1px rgba(255,255,255,.48)!important;
+}
+:root[data-theme="light"] #send{
+  background:linear-gradient(135deg,#806292,#604978)!important;
+}
+:root[data-theme="light"] .attachment-menu,
+:root[data-theme="light"] .attachment-menu.glass{
+  background:rgba(229,220,237,.94)!important;
+  border-color:rgba(91,66,112,.20)!important;
+}
+:root[data-theme="light"] .attachment-menu button,
+:root[data-theme="light"] .pill,
+:root[data-theme="light"] .welcome-chat{
+  background:rgba(220,210,231,.82)!important;
+  color:#493653!important;
+  border-color:rgba(91,66,112,.18)!important;
+}
+:root[data-theme="light"] .settings-section-icon{
+  background:rgba(150,116,173,.15)!important;
+  color:#694b81!important;
+}
