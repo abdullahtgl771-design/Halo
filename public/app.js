@@ -715,8 +715,22 @@ function renderAdminInsights(result){
   $('apiHealth').textContent=result.apiHealth||'Unknown';
 }
 async function saveAdminControls(){
-  const key=$('adminCode').value.trim();$('adminControlStatus').textContent='Saving…';
-  try{const r=await fetch('/api/analytics',{method:'POST',headers:{'Content-Type':'application/json','x-admin-code':key},body:JSON.stringify({action:'control',maintenance:$('maintenanceToggle').checked,announcement:$('announcementInput').value})});const data=await r.json();if(!r.ok)throw new Error(data.error||'Could not save.');$('adminControlStatus').textContent='Settings saved.';appControls=data.config||appControls;}catch(e){$('adminControlStatus').textContent=e.message;}
+  const key=$('adminCode').value.trim();
+  const button=$('saveAdminControls');
+  const maintenance=$('maintenanceToggle').checked;
+  button.disabled=true;
+  $('adminControlStatus').textContent='Saving…';
+  try{
+    const r=await fetch('/api/analytics',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','x-admin-code':key},body:JSON.stringify({action:'control',maintenance,announcement:$('announcementInput').value})});
+    const data=await r.json();
+    if(!r.ok)throw new Error(data.error||'Could not save.');
+    if(!data.config||data.config.maintenance!==maintenance)throw new Error('Server did not confirm the selected maintenance state. Please refresh and try again.');
+    appControls=data.config;
+    $('maintenanceToggle').checked=!!data.config.maintenance;
+    $('adminControlStatus').textContent=data.config.maintenance?'Maintenance mode is ON and saved.':'Maintenance mode is OFF and saved.';
+    await checkAppControls();
+  }catch(e){$('adminControlStatus').textContent='Save failed: '+(e.message||'Please try again.');}
+  finally{button.disabled=false;}
 }
 $('saveAdminControls').onclick=saveAdminControls;
 $('metricTotal').closest('.admin-metric-card').onclick=()=>{
