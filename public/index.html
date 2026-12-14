@@ -27,7 +27,6 @@
     <div class="history-heading">All history</div>
     <button type="button" id="newchat" class="new-chat-entry">＋ <span>New chat</span></button>
     <section class="history-section"><ul id="historylist"></ul></section>
-    <section class="conversation-streak" aria-label="Conversation streak"><div class="streak-icon" aria-hidden="true">✦</div><div class="streak-copy"><strong>Conversation Streak</strong><span id="streakCount">0 day streak</span><small id="streakBest">Start chatting to build your streak</small></div><div class="streak-flame" aria-hidden="true">🔥</div></section>
     <div class="drawer-bottom">
       <button type="button" id="settingsbtn" class="settings-entry"><span>⚙</span> Settings</button>
     </div>
@@ -125,6 +124,14 @@
     <main id="chat"></main>
     <div class="bottom" id="bottom">
       <div class="pill glass" id="pill">Chat</div>
+      <div class="streak-home-wrap" id="streakHomeWrap">
+        <button type="button" class="streak-home-trigger glass" id="streakHomeTrigger" aria-label="Conversation streak" aria-expanded="false" aria-controls="streakHomePopover">🔥</button>
+        <section class="streak-home-popover glass" id="streakHomePopover" hidden aria-label="Conversation streak details">
+          <div class="streak-home-heading"><span>🔥</span><strong>Conversation Streak</strong><button type="button" id="streakHomeClose" aria-label="Close streak details">×</button></div>
+          <div class="streak-home-stats"><div><strong id="streakCount">0 day streak</strong><small>Current streak</small></div><div><strong id="streakBest">Best: 0 days</strong><small>Personal best</small></div></div>
+          <p>Chat at least once a day to keep your streak alive.</p>
+        </section>
+      </div>
       <input id="cameraFile" type="file" accept="image/*" capture="environment" hidden>
       <input id="photosFile" type="file" accept="image/*,video/*" hidden>
       <input id="docsFile" type="file" accept="application/pdf,text/plain,text/markdown,text/csv,.txt,.md,.csv" hidden>
