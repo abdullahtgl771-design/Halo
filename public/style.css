@@ -1369,3 +1369,20 @@ body.custom-wallpaper .bg{
 :root[data-theme="light"] .personalize-actions button{background:rgba(135,99,160,.12);color:#34283d}
 :root[data-theme="dark"] .personalize-actions button{background:rgba(255,255,255,.07);color:#f4f4f5}
 :root[data-theme="purple"] .personalize-actions button{background:rgba(150,95,205,.16);color:var(--txt,#f4efff)}
+
+/* Nyxelle Voice Call Mode */
+.voice-call{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 26px) 24px calc(env(safe-area-inset-bottom) + 28px);background:radial-gradient(ellipse at 50% 28%,rgba(125,72,174,.42),transparent 42%),linear-gradient(160deg,rgba(18,9,30,.97),rgba(5,5,12,.99));color:#fff;backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px)}
+.voice-call[hidden]{display:none!important}.voice-close{align-self:flex-start;width:44px;height:44px;border:1px solid #ffffff25;border-radius:50%;background:#ffffff12;color:#fff;font-size:28px}
+.voice-call-center{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;margin:auto 0;text-align:center}
+.voice-avatar{width:154px;height:154px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#f1dcff,#a45de0 54%,#4d1c76);background-size:cover;background-position:center;border:3px solid #e8caffaa;box-shadow:0 0 0 12px #ffffff0b,0 0 55px #a855f788;animation:voiceFloat 3s ease-in-out infinite}
+.voice-call-center h2{font-size:28px;margin:10px 0 0;font-weight:650}.voice-call-center p{margin:0;color:#d9cbe8;font-size:15px;min-height:22px}
+.voice-wave{height:44px;display:flex;align-items:center;gap:5px;margin-top:18px}.voice-wave i{display:block;width:4px;height:9px;border-radius:5px;background:#e5c8ff;opacity:.8}
+.voice-wave.listening i{animation:voiceWave .7s ease-in-out infinite alternate}.voice-wave.speaking i{animation:voiceWave .38s ease-in-out infinite alternate}
+.voice-wave i:nth-child(2),.voice-wave i:nth-child(4){animation-delay:.13s}.voice-wave i:nth-child(3){animation-delay:.26s}.voice-wave i:nth-child(5){animation-delay:.39s}
+.voice-call-controls{display:flex;align-items:center;justify-content:center;gap:28px;position:relative;padding-bottom:10px}
+.voice-call-controls button{width:58px;height:58px;border:1px solid #ffffff26;border-radius:50%;background:#ffffff16;color:#fff;font-size:25px}
+.voice-call-controls #voiceEnd{background:#e54860;border-color:#e54860;transform:rotate(135deg)}.voice-call-controls button.muted{background:#ffffff30;color:#ffb7c1}
+.voice-call-controls small{position:absolute;top:66px;left:0;right:0;text-align:center;color:#c7b7d8;font-size:12px}
+@keyframes voiceFloat{0%,100%{transform:translateY(0);box-shadow:0 0 0 12px #ffffff0b,0 0 45px #a855f766}50%{transform:translateY(-7px);box-shadow:0 0 0 17px #ffffff08,0 0 62px #a855f799}}
+@keyframes voiceWave{from{height:7px;opacity:.55}to{height:34px;opacity:1}}
+@media(prefers-reduced-motion:reduce){.voice-avatar,.voice-wave i{animation:none!important}}
