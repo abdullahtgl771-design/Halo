@@ -66,9 +66,27 @@ const api = (p, o = {}) => fetch((cfg.base || '') + p, { ...o, headers: { 'Conte
 const analyticsIdKey='nyxelle_analytics_id';
 let analyticsClientId=localStorage.getItem(analyticsIdKey);
 if(!analyticsClientId){analyticsClientId=(crypto.randomUUID?crypto.randomUUID():makeId());localStorage.setItem(analyticsIdKey,analyticsClientId);}
-function trackNyxelle(event){
-  fetch('/api/analytics',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'track',event,clientId:analyticsClientId})}).catch(()=>{});
+let analyticsSessionId=sessionStorage.getItem('nyxelle_analytics_session');
+if(!analyticsSessionId){analyticsSessionId=(crypto.randomUUID?crypto.randomUUID():makeId());sessionStorage.setItem('nyxelle_analytics_session',analyticsSessionId);}
+const analyticsStartedAt=Date.now();
+function analyticsMetadata(){
+  let referrer='Direct';
+  try{if(document.referrer){const u=new URL(document.referrer);referrer=u.origin+u.pathname;}}catch{}
+  return {
+    sessionId:analyticsSessionId,
+    screen:window.screen?window.screen.width+' × '+window.screen.height:'Unknown',
+    language:navigator.language||'Unknown',
+    timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||'Unknown',
+    platform:navigator.userAgentData?.platform||navigator.platform||'Unknown',
+    referrer
+  };
 }
+function trackNyxelle(event,extra={}){
+  const payload={action:'track',event,clientId:analyticsClientId,...(event==='visit'||event==='heartbeat'?analyticsMetadata():{}),...extra};
+  fetch('/api/analytics',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),keepalive:event==='leave'}).catch(()=>{});
+}
+window.addEventListener('pagehide',()=>trackNyxelle('leave',{durationSeconds:Math.round((Date.now()-analyticsStartedAt)/1000)}));
+setInterval(()=>{if(!document.hidden)trackNyxelle('heartbeat');},60000);
 const chat = $('chat'), input = $('input');
 chat.addEventListener('scroll',()=>{
   const progress=Math.min(1,chat.scrollTop/520);
@@ -560,6 +578,56 @@ init();
 const isAdminPortal=new URLSearchParams(window.location.search).get('admin')==='1';
 if(isAdminPortal){document.body.classList.add('admin-portal-mode');$('adminPortal').hidden=false;}
 
+let adminVisitorRecords=[];
+function renderAdminVisitors(){
+  const list=$('visitorList'),detail=$('visitorDetail');
+  if(!list||!detail)return;
+  const query=($('visitorSearch').value||'').trim().toLowerCase();
+  const filter=$('visitorFilter').value;
+  const rows=adminVisitorRecords.filter(v=>{
+    const hay=[v.visitorId,v.ip,v.location,v.city,v.country,v.browser,v.os,v.deviceName,v.referrer].join(' ').toLowerCase();
+    return (!query||hay.includes(query))&&(filter!=='online'||v.isOnline);
+  });
+  list.innerHTML='';
+  $('visitorCount').textContent=rows.length+' visitors';
+  if(!rows.length){list.textContent='No visitors match this filter.';detail.textContent='Select a visitor to see details.';return;}
+  rows.forEach(v=>{
+    const button=document.createElement('button');button.type='button';button.className='visitor-row';
+    const main=document.createElement('span');main.className='visitor-row-main';
+    const name=document.createElement('strong');name.textContent=v.deviceName||v.device||'Unknown device';
+    const sub=document.createElement('small');sub.textContent=(v.location||'Unknown location')+' · '+(v.browser||'Unknown browser');
+    main.append(name,sub);
+    const status=document.createElement('span');status.className='visitor-status'+(v.isOnline?' is-online':'');status.textContent=v.isOnline?'Online':'Offline';
+    button.append(main,status);button.onclick=()=>showVisitorDetail(v);list.appendChild(button);
+  });
+  showVisitorDetail(rows[0]);
+}
+function showVisitorDetail(v){
+  const detail=$('visitorDetail');if(!detail)return;
+  detail.innerHTML='';
+  const heading=document.createElement('h3');heading.textContent=v.deviceName||v.device||'Visitor';detail.appendChild(heading);
+  const fields=[
+    ['Visitor ID',v.visitorId],['IP address',v.ip],['Location',v.location],['Country',v.country],['City',v.city],
+    ['Device type',v.device],['Operating system',v.os],['Browser',v.browser],['User agent',v.userAgent],
+    ['Screen resolution',v.screen],['Language',v.language],['Timezone',v.timezone],['Referrer',v.referrer],
+    ['First visit',v.firstSeen?new Date(v.firstSeen).toLocaleString():'Unknown'],['Last seen',v.lastSeen?new Date(v.lastSeen).toLocaleString():'Unknown'],
+    ['Total visits',v.visitCount],['Page views',v.pageViews],['Sessions',Array.isArray(v.sessions)?v.sessions.length:0],
+    ['Session duration (recorded)',Math.floor((Number(v.totalDurationSeconds)||0)/60)+' min '+((Number(v.totalDurationSeconds)||0)%60)+' sec']
+  ];
+  fields.forEach(([label,value])=>{
+    const row=document.createElement('div');row.className='visitor-detail-row';
+    const key=document.createElement('span');key.textContent=label;
+    const val=document.createElement('strong');val.textContent=String(value??'Unknown');
+    row.append(key,val);detail.appendChild(row);
+  });
+}
+function exportAdminVisitors(){
+  const headers=['Visitor ID','IP address','Location','Device','OS','Browser','Screen','Language','Timezone','Referrer','First visit','Last seen','Visits','Page views','Duration seconds'];
+  const quote=value=>'"'+String(value??'').replace(/"/g,'""')+'"';
+  const lines=[headers,...adminVisitorRecords.map(v=>[v.visitorId,v.ip,v.location,v.device,v.os,v.browser,v.screen,v.language,v.timezone,v.referrer,v.firstSeen?new Date(v.firstSeen).toISOString():'',v.lastSeen?new Date(v.lastSeen).toISOString():'',v.visitCount,v.pageViews,v.totalDurationSeconds])].map(row=>row.map(quote).join(','));
+  const url=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download='nyxelle-visitors.csv';a.click();URL.revokeObjectURL(url);
+}
 async function loadAdminAnalytics(){
   const key=$('adminCode').value.trim();
   if(!key){$('adminStatus').textContent='Enter the admin key.';return;}
@@ -583,9 +651,19 @@ async function loadAdminAnalytics(){
       const label=document.createElement('small');label.textContent=day.label;
       item.append(value,bar,label);chart.appendChild(item);
     });
+    adminVisitorRecords=Array.isArray(result.visitors)?result.visitors:[];
+    $('visitorSection').hidden=false;
+    renderAdminVisitors();
   }catch(error){$('adminMetrics').hidden=true;$('adminStatus').textContent=error.message||'Could not load analytics.';}
   finally{$('adminLogin').disabled=false;}
 }
 $('adminLogin').onclick=loadAdminAnalytics;
 $('adminRefresh').onclick=loadAdminAnalytics;
 $('adminCode').addEventListener('keydown',e=>{if(e.key==='Enter')loadAdminAnalytics();});
+$('visitorSearch').addEventListener('input',renderAdminVisitors);
+$('visitorFilter').addEventListener('change',renderAdminVisitors);
+$('visitorExport').onclick=exportAdminVisitors;
+$('metricTotal').closest('.admin-metric-card').onclick=()=>{
+  $('visitorSection').hidden=false;
+  $('visitorSection').scrollIntoView({behavior:'smooth',block:'start'});
+};
