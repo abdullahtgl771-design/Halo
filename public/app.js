@@ -368,15 +368,18 @@ function buildCrossChatMemory(){
 async function ask() {
   const text = input.value.trim(); if ((!text && !pendingAttachment) || busy) return;
   chatStarted=true; document.body.classList.add('chat-active');
-  trackNyxelle('message');
   if(!history.length) chat.innerHTML='';
   input.value = ''; const shownText=text || ('Please analyze this file: '+pendingAttachment.name); const attached=pendingAttachment; add(shownText, 'user', attached?.name, attached?.previewUrl ? {url:attached.previewUrl,mimeType:attached.mimeType} : null); const userParts=[{text:shownText}]; if(attached?.text) userParts[0].text+='\\n\\nAttached file ('+attached.name+') contents:\\n'+attached.text; else if(attached) userParts.push({fileAttachment:attached}); history.push({ role: 'user', parts: userParts }); pendingAttachment=null; renderPendingAttachment();
   const d = add('', 'bot typing-message'); d.innerHTML = '<div class="typing" role="status" aria-label="Nyxelle is typing"><span></span><span></span><span></span></div>'; setSt('think'); busy = true; let full = ''; $('send').disabled = true;
   try {
     const clock = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Dhaka',dateStyle:'full',timeStyle:'medium'}).format(new Date());
         const dayGreeting=history.length===1?getDayGreeting():'';
+    if(appControls.maintenance)throw new Error('Nyxelle is temporarily under maintenance. Please try again later.');
+    const requestStarted=Date.now();
     const r = await api('/api/chat', { method: 'POST', body: JSON.stringify({ history: getSafeRequestHistory(history.slice(-20)), preferences: prefs, memory: buildCrossChatMemory(), personalContext:{clock,timezone:'Asia/Dhaka',dayGreeting} }) });
-    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'HTTP ' + r.status);
+    if (!r.ok) {trackNyxelle('api_error');throw new Error((await r.json().catch(() => ({}))).error || 'HTTP ' + r.status);}
+    trackNyxelle('message');
+    trackNyxelle('usage',{provider:r.headers.get('x-nyxelle-provider')||'gemini',latencyMs:Date.now()-requestStarted});
     const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '';
     for (;;) {
       const { done, value } = await rd.read(); if (done) break;
@@ -579,6 +582,11 @@ const isAdminPortal=new URLSearchParams(window.location.search).get('admin')==='
 if(isAdminPortal){document.body.classList.add('admin-portal-mode');$('adminPortal').hidden=false;}
 
 let adminVisitorRecords=[];
+let appControls={maintenance:false,announcement:''};
+async function checkAppControls(){
+  try{const r=await fetch('/api/analytics',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'status'})});if(!r.ok)return;appControls=await r.json();const notice=$('appNotice');if(notice){notice.hidden=!appControls.maintenance&&!appControls.announcement;notice.textContent=appControls.maintenance?'Nyxelle is temporarily under maintenance.':appControls.announcement;notice.classList.toggle('maintenance',!!appControls.maintenance);}if(appControls.maintenance){$('send').disabled=true;input.disabled=true;input.placeholder='Temporarily unavailable';}}catch{}
+}
+checkAppControls();
 function renderAdminVisitors(){
   const list=$('visitorList'),detail=$('visitorDetail');
   if(!list||!detail)return;
@@ -654,6 +662,9 @@ async function loadAdminAnalytics(){
     adminVisitorRecords=Array.isArray(result.visitors)?result.visitors:[];
     $('visitorSection').hidden=false;
     renderAdminVisitors();
+    renderAdminInsights(result);
+    $('maintenanceToggle').checked=!!result.config?.maintenance;
+    $('announcementInput').value=result.config?.announcement||'';
   }catch(error){$('adminMetrics').hidden=true;$('adminStatus').textContent=error.message||'Could not load analytics.';}
   finally{$('adminLogin').disabled=false;}
 }
@@ -663,6 +674,18 @@ $('adminCode').addEventListener('keydown',e=>{if(e.key==='Enter')loadAdminAnalyt
 $('visitorSearch').addEventListener('input',renderAdminVisitors);
 $('visitorFilter').addEventListener('change',renderAdminVisitors);
 $('visitorExport').onclick=exportAdminVisitors;
+function renderAdminInsights(result){
+  const render=(id,items)=>{const el=$(id);if(!el)return;el.innerHTML='';(items||[]).forEach(item=>{const row=document.createElement('div');row.className='admin-insight-row';const label=document.createElement('span');label.textContent=item.label;const count=document.createElement('strong');count.textContent=String(item.count);row.append(label,count);el.appendChild(row);});if(!items?.length)el.textContent='No data yet.';};
+  render('countryStats',result.countries);render('sourceStats',result.sources);render('deviceStats',result.devices);
+  const usage=result.modelUsage||{};$('geminiUsage').textContent=String(usage.gemini||0);$('openaiUsage').textContent=String(usage.openai||0);$('apiErrors').textContent=String(usage.errors||0);$('apiLatency').textContent=String(usage.averageLatencyMs||0)+' ms';
+  const security=$('securityEvents');security.innerHTML='';(result.securityEvents||[]).forEach(event=>{const row=document.createElement('div');row.className='admin-insight-row';const label=document.createElement('span');label.textContent=event.event+' · '+(event.ip||'Unknown');const time=document.createElement('small');time.textContent=new Date(event.time).toLocaleString();row.append(label,time);security.appendChild(row);});if(!security.children.length)security.textContent='No security events yet.';
+  $('apiHealth').textContent=result.apiHealth||'Unknown';
+}
+async function saveAdminControls(){
+  const key=$('adminCode').value.trim();$('adminControlStatus').textContent='Saving…';
+  try{const r=await fetch('/api/analytics',{method:'POST',headers:{'Content-Type':'application/json','x-admin-code':key},body:JSON.stringify({action:'control',maintenance:$('maintenanceToggle').checked,announcement:$('announcementInput').value})});const data=await r.json();if(!r.ok)throw new Error(data.error||'Could not save.');$('adminControlStatus').textContent='Settings saved.';appControls=data.config||appControls;}catch(e){$('adminControlStatus').textContent=e.message;}
+}
+$('saveAdminControls').onclick=saveAdminControls;
 $('metricTotal').closest('.admin-metric-card').onclick=()=>{
   $('visitorSection').hidden=false;
   $('visitorSection').scrollIntoView({behavior:'smooth',block:'start'});
