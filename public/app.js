@@ -692,7 +692,7 @@ async function loadAdminAnalytics(){
     const raw=await response.text();let result;
     try{result=JSON.parse(raw);}catch{throw new Error('Admin API returned an invalid response.');}
     if(!response.ok)throw new Error(result.error||'Access denied.');
-    $('adminMetrics').hidden=false;$('adminLoginPanel').hidden=true;$('adminVisitorDetails').hidden=false;
+    $('adminMetrics').hidden=false;$('adminLoginPanel').hidden=true;const visitorDetails=$('adminVisitorDetails');if(visitorDetails)visitorDetails.hidden=false;
     $('metricTotal').textContent=String(result.totalVisitors??0);$('metricToday').textContent=String(result.todayVisitors??0);
     $('metricActive').textContent=String(result.activeVisitors7d??0);$('metricMessages').textContent=String(result.totalMessages??0);
     const chart=$('adminChart');chart.innerHTML='';
