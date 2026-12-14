@@ -198,10 +198,13 @@ if(streakTrigger&&streakPopover){
     streakPopover.style.position='fixed';
     streakPopover.style.width=width+'px';
     streakPopover.style.maxWidth='calc(100vw - 36px)';
-    streakPopover.style.left='50%';
-    streakPopover.style.right='auto';
-    streakPopover.style.bottom=Math.max(12,window.innerHeight-(composerRect?.top||triggerRect.top)+10)+'px';
+    streakPopover.style.left='0';
+    streakPopover.style.right='0';
+    streakPopover.style.marginLeft='auto';
+    streakPopover.style.marginRight='auto';
+    streakPopover.style.bottom=Math.max(96,window.innerHeight-(composerRect?.top||triggerRect.top)+8)+'px';
     streakPopover.style.top='auto';
+    streakPopover.style.transform='translateY(10px) scale(.96)';
     streakPopover.style.transformOrigin='50% 100%';
   };
   document.body.appendChild(streakPopover);
