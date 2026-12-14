@@ -217,5 +217,9 @@
 </main>
 <script src="app.js?v=nyxelle-2.3.4"></script>
 >
+
+<script>
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(error=>console.warn('Nyxelle service worker registration failed:',error)));}
+</script>
 </body>
 </html>
