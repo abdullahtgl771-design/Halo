@@ -198,7 +198,7 @@ if(streakTrigger&&streakPopover){
     streakPopover.style.position='fixed';
     streakPopover.style.width=width+'px';
     streakPopover.style.maxWidth='calc(100vw - 36px)';
-    streakPopover.style.left=Math.max(18,Math.min(window.innerWidth-width-18,triggerRect.left+triggerRect.width/2-width/2))+'px';
+    streakPopover.style.left='50%';
     streakPopover.style.right='auto';
     streakPopover.style.bottom=Math.max(12,window.innerHeight-(composerRect?.top||triggerRect.top)+10)+'px';
     streakPopover.style.top='auto';
