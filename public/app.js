@@ -434,10 +434,11 @@ function cleanSpeechText(value){
     .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,' ')
     .replace(/\s+/g,' ').trim().slice(0,1900);
 }
-async function nabanitaSpeak(text,requestId){
+async function nabanitaSpeak(text,requestId,done){
   const create=await fetch('/api/voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'create',text,voiceId:'bn-BD-NabanitaNeural',speed:0.96,outputFormat:'mp3'})});
   const job=await create.json().catch(()=>({}));
   if(!create.ok)throw new Error(job.error||'Nabanita voice is unavailable.');
+  if(!job.jobId||!job.accessToken)throw new Error('Nabanita service returned an incomplete voice job.');
   let status=null;
   for(let attempt=0;attempt<30;attempt++){
     if(requestId!==nyxelleVoiceRequest)return;
@@ -453,10 +454,12 @@ async function nabanitaSpeak(text,requestId){
   const audioResponse=await fetch('/api/voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'audio',jobId:job.jobId,accessToken:job.accessToken})});
   if(!audioResponse.ok){const error=await audioResponse.json().catch(()=>({}));throw new Error(error.error||'Could not load Nabanita audio.');}
   const blob=await audioResponse.blob();
+  if(!blob.size)throw new Error('Nabanita returned an empty audio file.');
   if(requestId!==nyxelleVoiceRequest)return;
-  nyxelleVoiceAudio=new Audio(URL.createObjectURL(blob));
-  nyxelleVoiceAudio.onended=()=>{setSt('idle');$('voiceWave')?.classList.remove('speaking');if(done)done();};
-  nyxelleVoiceAudio.onerror=()=>{setSt('idle');$('voiceWave')?.classList.remove('speaking');$('voiceStatus').textContent='Nabanita audio playback failed.';if(done)done();};
+  const audioUrl=URL.createObjectURL(blob);
+  nyxelleVoiceAudio=new Audio(audioUrl);
+  nyxelleVoiceAudio.onended=()=>{URL.revokeObjectURL(audioUrl);nyxelleVoiceAudio=null;setSt('idle');$('voiceWave')?.classList.remove('speaking');if(done)done();};
+  nyxelleVoiceAudio.onerror=()=>{URL.revokeObjectURL(audioUrl);nyxelleVoiceAudio=null;setSt('idle');$('voiceWave')?.classList.remove('speaking');if(voiceCallActive)$('voiceStatus').textContent='Nabanita audio playback failed. Tap mic to try again.';};
   setSt('speak');if(voiceCallActive){$('voiceStatus').textContent='Nyxelle is speaking…';$('voiceWave').classList.add('speaking');}
   await nyxelleVoiceAudio.play();
 }
@@ -466,12 +469,12 @@ function speak(t,done){
   const requestId=++nyxelleVoiceRequest;
   if('speechSynthesis'in window)speechSynthesis.cancel();
   if(nyxelleVoiceAudio){nyxelleVoiceAudio.pause();nyxelleVoiceAudio=null;}
-  nabanitaSpeak(spoken,requestId).catch(error=>{
+  nabanitaSpeak(spoken,requestId,done).catch(error=>{
     if(requestId!==nyxelleVoiceRequest)return;
-    console.warn('Nabanita TTS:',error);
+    console.error('Nabanita TTS failed:',error);
     setSt('idle');$('voiceWave')?.classList.remove('speaking');
-    if(voiceCallActive)$('voiceStatus').textContent='Nabanita voice unavailable: '+error.message;
-    if(done)done();
+    if(voiceCallActive)$('voiceStatus').textContent='Voice reply failed: '+error.message;
+    // Do not restart listening on a failed TTS request; keep the error visible.
   });
 }
 function updateVoiceAvatar(){
