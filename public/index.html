@@ -199,7 +199,7 @@
           <section id="visitorSection" class="admin-visitor-section" hidden>
       <div class="admin-visitor-heading"><div><h2>Visitor details</h2><p>Device, connection and visit activity</p></div><button type="button" id="visitorExport">Export CSV</button></div>
       <div class="visitor-tools"><input id="visitorSearch" type="search" placeholder="Search ID, IP, city, device..." aria-label="Search visitors"><select id="visitorFilter" aria-label="Filter visitors"><option value="all">All visitors</option><option value="online">Online only</option></select><small id="visitorCount">0 visitors</small></div>
-      <div class="visitor-layout"><div id="visitorList" class="visitor-list" aria-label="Visitor list"></div><article id="visitorDetail" class="visitor-detail">Select a visitor to see details.</article></div>
+      <div class="visitor-layout visitor-layout-stacked"><div id="visitorList" class="visitor-list" aria-label="Visitor list"></div><article id="visitorDetail" class="visitor-detail" hidden>Select a device to inspect its visitor information.</article></div>
       <p class="visitor-privacy-note">IP and location can be inaccurate due to VPNs, proxies or network routing. Online status and session duration are estimates. Visitor records are retained for up to 90 days.</p>
     </section>
     </details>
