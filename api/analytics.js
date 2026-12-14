@@ -1,6 +1,7 @@
 const crypto = require('crypto');
 const { put, get } = require('@vercel/blob');
 const STORE = 'nyxelle-analytics/usage.json';
+const CONFIG_STORE = 'nyxelle-analytics/config.json';
 const MAX_BYTES = 3 * 1024 * 1024;
 function send(res,status,body){res.statusCode=status;res.setHeader('Content-Type','application/json; charset=utf-8');res.setHeader('Cache-Control','no-store');res.end(JSON.stringify(body));}
 function safeEqual(a,b){
@@ -25,6 +26,22 @@ async function readStore(){
 }
 async function writeStore(data){
   await put(STORE,JSON.stringify(data),{access:'private',addRandomSuffix:false,allowOverwrite:true,contentType:'application/json'});
+}
+async function readConfig(fallback={}) {
+  try {
+    const result=await get(CONFIG_STORE,{access:'private'});
+    if(!result||result.statusCode!==200||!result.stream)throw Object.assign(new Error('Config not found'),{statusCode:404});
+    const chunks=[];
+    for await(const chunk of result.stream)chunks.push(Buffer.from(chunk));
+    const parsed=JSON.parse(Buffer.concat(chunks).toString('utf8'));
+    return {maintenance:!!parsed.maintenance,announcement:String(parsed.announcement||'').slice(0,240)};
+  } catch(error) {
+    if(error.status===404||error.statusCode===404)return {maintenance:!!fallback.maintenance,announcement:String(fallback.announcement||'').slice(0,240)};
+    throw error;
+  }
+}
+async function writeConfig(config) {
+  await put(CONFIG_STORE,JSON.stringify({maintenance:!!config.maintenance,announcement:String(config.announcement||'').slice(0,240)}),{access:'private',addRandomSuffix:false,allowOverwrite:true,contentType:'application/json'});
 }
 function dayKey(date){return date.toISOString().slice(0,10);}
 function header(req,name){const value=req.headers[name];return Array.isArray(value)?value[0]:String(value||'');}
@@ -170,17 +187,21 @@ module.exports=async(req,res)=>{
     }
     if(body.action==='status'){
       const data=await readStore();
-      return send(res,200,{maintenance:!!data.config?.maintenance,announcement:String(data.config?.announcement||'').slice(0,240)});
+      const config=await readConfig(data.config||{});
+      return send(res,200,config);
     }
     if(body.action==='control'){
       const expected=process.env.NYXELLE_ADMIN_CODE||'';
       if(!expected||!safeEqual(req.headers['x-admin-code'],expected))return send(res,401,{error:'Invalid admin key.'});
       const data=await readStore();
-      if(typeof body.maintenance==='boolean')data.config.maintenance=body.maintenance;
-      if(typeof body.announcement==='string')data.config.announcement=body.announcement.slice(0,240);
+      const config=await readConfig(data.config||{});
+      if(typeof body.maintenance==='boolean')config.maintenance=body.maintenance;
+      if(typeof body.announcement==='string')config.announcement=body.announcement.slice(0,240);
+      await writeConfig(config);
+      data.config=config;
       data.securityEvents.unshift({time:Date.now(),event:'Admin settings updated',ip:header(req,'x-forwarded-for').split(',')[0].trim()||'Unknown'});
       data.securityEvents=data.securityEvents.slice(0,200);
-      await writeStore(data);return send(res,200,{ok:true,config:data.config});
+      await writeStore(data);return send(res,200,{ok:true,config});
     }
     if(body.action==='dashboard'){
       const expected=process.env.NYXELLE_ADMIN_CODE||'';
@@ -192,6 +213,7 @@ module.exports=async(req,res)=>{
         return send(res,401,{error:'Invalid admin key.'});
       }
       const data=await readStore();
+      const config=await readConfig(data.config||{});
       data.securityEvents.unshift({time:Date.now(),event:'Admin dashboard login',ip:header(req,'x-forwarded-for').split(',')[0].trim()||'Unknown'});
       data.securityEvents=data.securityEvents.slice(0,200);
       await writeStore(data);
@@ -218,7 +240,7 @@ module.exports=async(req,res)=>{
       const devices=countBy(v=>v.deviceName||v.device);
       const recentSecurity=(data.securityEvents||[]).slice(0,20);
       const usage=data.modelUsage||{gemini:0,openai:0,errors:0,latencyTotal:0,requests:0};
-      return send(res,200,{totalVisitors:allVisitors.size,todayVisitors:new Set((data.days[today]?.visitors||[]).map(canonical)).size,activeVisitors7d:active.size,rangeDays:range,totalMessages:Number(data.messages)||0,daily:recent,visitors,countries,sources,devices,securityEvents:recentSecurity,modelUsage:{...usage,averageLatencyMs:usage.requests?Math.round(usage.latencyTotal/usage.requests):0},config:data.config||{maintenance:false,announcement:''},apiHealth:'Operational'});
+      return send(res,200,{totalVisitors:allVisitors.size,todayVisitors:new Set((data.days[today]?.visitors||[]).map(canonical)).size,activeVisitors7d:active.size,rangeDays:range,totalMessages:Number(data.messages)||0,daily:recent,visitors,countries,sources,devices,securityEvents:recentSecurity,modelUsage:{...usage,averageLatencyMs:usage.requests?Math.round(usage.latencyTotal/usage.requests):0},config,apiHealth:'Operational'});
     }
     return send(res,400,{error:'Unknown analytics action.'});
   }catch(error){console.error('Nyxelle analytics error:',error.message);return send(res,500,{error:'Analytics service unavailable.'});}
