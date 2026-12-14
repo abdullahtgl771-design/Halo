@@ -195,7 +195,9 @@ module.exports=async(req,res)=>{
       data.securityEvents.unshift({time:Date.now(),event:'Admin dashboard login',ip:header(req,'x-forwarded-for').split(',')[0].trim()||'Unknown'});
       data.securityEvents=data.securityEvents.slice(0,200);
       await writeStore(data);
-      const keys=Object.keys(data.days||{}).sort();
+      const range=[7,30,90].includes(Number(body.range))?Number(body.range):7;
+      const rangeStart=Date.now()-range*86400000;
+      const keys=Object.keys(data.days||{}).sort().filter(key=>new Date(key+'T00:00:00Z').getTime()>=rangeStart);
       const allVisitors=new Set();const active=new Set();
       const cutoff=Date.now()-7*86400000;
       const canonical=id=>data.clientAliases?.[id]||id;
@@ -203,8 +205,8 @@ module.exports=async(req,res)=>{
         const ids=[...new Set((data.days[key]?.visitors||[]).map(canonical))];
         ids.forEach(id=>{allVisitors.add(id);if(new Date(key+'T00:00:00Z').getTime()>=cutoff)active.add(id);});
       }
-      const recent=Array.from({length:7},(_,i)=>{
-        const d=new Date();d.setUTCDate(d.getUTCDate()-(6-i));const key=dayKey(d);
+      const recent=Array.from({length:range},(_,i)=>{
+        const d=new Date();d.setUTCDate(d.getUTCDate()-(range-1-i));const key=dayKey(d);
         return {label:key.slice(5),visitors:new Set((data.days[key]?.visitors||[]).map(canonical)).size};
       });
       const visitors=Object.entries(data.visitorDetails||{}).map(([id,v])=>({
@@ -216,7 +218,7 @@ module.exports=async(req,res)=>{
       const devices=countBy(v=>v.deviceName||v.device);
       const recentSecurity=(data.securityEvents||[]).slice(0,20);
       const usage=data.modelUsage||{gemini:0,openai:0,errors:0,latencyTotal:0,requests:0};
-      return send(res,200,{totalVisitors:allVisitors.size,todayVisitors:new Set((data.days[today]?.visitors||[]).map(canonical)).size,activeVisitors7d:active.size,totalMessages:Number(data.messages)||0,daily:recent,visitors,countries,sources,devices,securityEvents:recentSecurity,modelUsage:{...usage,averageLatencyMs:usage.requests?Math.round(usage.latencyTotal/usage.requests):0},config:data.config||{maintenance:false,announcement:''},apiHealth:'Operational'});
+      return send(res,200,{totalVisitors:allVisitors.size,todayVisitors:new Set((data.days[today]?.visitors||[]).map(canonical)).size,activeVisitors7d:active.size,rangeDays:range,totalMessages:Number(data.messages)||0,daily:recent,visitors,countries,sources,devices,securityEvents:recentSecurity,modelUsage:{...usage,averageLatencyMs:usage.requests?Math.round(usage.latencyTotal/usage.requests):0},config:data.config||{maintenance:false,announcement:''},apiHealth:'Operational'});
     }
     return send(res,400,{error:'Unknown analytics action.'});
   }catch(error){console.error('Nyxelle analytics error:',error.message);return send(res,500,{error:'Analytics service unavailable.'});}
