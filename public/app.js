@@ -424,15 +424,55 @@ function chooseNyxelleVoice(){
   const female=voices.filter(v=>/female|woman|zira|samantha|aria|jenny|sara|priya/i.test(v.name));
   return bn.find(v=>female.includes(v))||bn[0]||female[0]||null;
 }
+let nyxelleVoiceAudio=null;
+let nyxelleVoiceRequest=0;
+function cleanSpeechText(value){
+  return String(value||'')
+    .replace(/\[[^\]]*\]\([^)]*\)/g,'$1')
+    .replace(/https?:\/\/\S+/g,'')
+    .replace(/[*_~`#>|]/g,' ')
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,' ')
+    .replace(/\s+/g,' ').trim().slice(0,1900);
+}
+async function nabanitaSpeak(text,requestId){
+  const create=await fetch('/api/voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'create',text,voiceId:'bn-BD-NabanitaNeural',speed:0.96,outputFormat:'mp3'})});
+  const job=await create.json().catch(()=>({}));
+  if(!create.ok)throw new Error(job.error||'Nabanita voice is unavailable.');
+  let status=null;
+  for(let attempt=0;attempt<30;attempt++){
+    if(requestId!==nyxelleVoiceRequest)return;
+    await new Promise(resolve=>setTimeout(resolve,1500));
+    const response=await fetch('/api/voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'status',jobId:job.jobId,accessToken:job.accessToken})});
+    status=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(status.error||'Could not check voice status.');
+    if(status.status==='completed')break;
+    if(status.status==='failed'||status.status==='expired')throw new Error(status.errorMessage||'Nabanita could not generate this reply.');
+  }
+  if(status?.status!=='completed')throw new Error('Nabanita is taking too long. Please try again.');
+  if(requestId!==nyxelleVoiceRequest)return;
+  const audioResponse=await fetch('/api/voice',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'audio',jobId:job.jobId,accessToken:job.accessToken})});
+  if(!audioResponse.ok){const error=await audioResponse.json().catch(()=>({}));throw new Error(error.error||'Could not load Nabanita audio.');}
+  const blob=await audioResponse.blob();
+  if(requestId!==nyxelleVoiceRequest)return;
+  nyxelleVoiceAudio=new Audio(URL.createObjectURL(blob));
+  nyxelleVoiceAudio.onended=()=>{setSt('idle');$('voiceWave')?.classList.remove('speaking');if(done)done();};
+  nyxelleVoiceAudio.onerror=()=>{setSt('idle');$('voiceWave')?.classList.remove('speaking');$('voiceStatus').textContent='Nabanita audio playback failed.';if(done)done();};
+  setSt('speak');if(voiceCallActive){$('voiceStatus').textContent='Nyxelle is speaking…';$('voiceWave').classList.add('speaking');}
+  await nyxelleVoiceAudio.play();
+}
 function speak(t,done){
-  if(!('speechSynthesis'in window)){if(done)done();return;}
-  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='bn-BD';u.rate=.94;u.pitch=1.22;u.volume=1;
-  const selected=chooseNyxelleVoice();if(selected)u.voice=selected;
-  if(/🥺|🙈|হিহি|হাহা|সোনা|প্রিয়/i.test(t)){u.pitch=1.3;u.rate=.98;}
-  else if(/মন খারাপ|কষ্ট|দুঃখ|কাঁদ/i.test(t)){u.pitch=1.12;u.rate=.88;}
-  u.onstart=()=>{setSt('speak');if(voiceCallActive){$('voiceStatus').textContent='Nyxelle is speaking…';$('voiceWave').classList.add('speaking');}};
-  u.onend=u.onerror=()=>{setSt('idle');$('voiceWave')?.classList.remove('speaking');if(done)done();};
-  speechSynthesis.speak(u);
+  const spoken=cleanSpeechText(t);
+  if(!spoken){if(done)done();return;}
+  const requestId=++nyxelleVoiceRequest;
+  if('speechSynthesis'in window)speechSynthesis.cancel();
+  if(nyxelleVoiceAudio){nyxelleVoiceAudio.pause();nyxelleVoiceAudio=null;}
+  nabanitaSpeak(spoken,requestId).catch(error=>{
+    if(requestId!==nyxelleVoiceRequest)return;
+    console.warn('Nabanita TTS:',error);
+    setSt('idle');$('voiceWave')?.classList.remove('speaking');
+    if(voiceCallActive)$('voiceStatus').textContent='Nabanita voice unavailable: '+error.message;
+    if(done)done();
+  });
 }
 function updateVoiceAvatar(){
   const source=$('orb'),avatar=$('voiceAvatar');if(!source||!avatar)return;
@@ -450,6 +490,7 @@ function startCallListening(){
 function endVoiceCall(){
   voiceCallActive=false;clearTimeout(callRestartTimer);try{callRecognition?.stop();}catch(e){}
   if('speechSynthesis'in window)speechSynthesis.cancel();
+  nyxelleVoiceRequest++;if(nyxelleVoiceAudio){nyxelleVoiceAudio.pause();nyxelleVoiceAudio=null;}
   $('voiceCall').hidden=true;$('mic').classList.remove('on');$('voiceWave').classList.remove('listening','speaking');setSt('idle');
 }
 async function startVoiceCall(){
