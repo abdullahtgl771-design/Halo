@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Dancing+Script:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=nyxelle-2.2.0">
+<link rel="stylesheet" href="style.css?v=nyxelle-2.2.1">
 </head>
 <body>
 <div class="app" id="app">
@@ -39,6 +39,9 @@
         </button>
         <div class="settings-section-content" id="generalSettings" hidden>
           <div class="settings-group">
+            <label for="theme">App theme</label>
+            <select id="theme"><option value="light">Light</option><option value="dark">Dark</option><option value="purple">Purple</option></select>
+            <small>Choose the appearance used across Nyxelle.</small>
             <label for="chatSize">Chat text &amp; bubble size</label>
             <select id="chatSize"><option value="small">Small</option><option value="medium">Medium</option><option value="large">Large</option></select>
             <small>Choose the message text and bubble size that feels comfortable.</small>
@@ -89,7 +92,7 @@
         </button>
         <div class="settings-section-content" id="aboutSettings" hidden>
           <div class="settings-group">
-            <div class="about-row"><span>App version</span><strong>2.2.0</strong></div>
+            <div class="about-row"><span>App version</span><strong>2.2.1</strong></div>
             <div class="about-row"><span>Developer</span><strong>Abdullah Hossain</strong></div>
             <small class="about-note">For more information, contact the developer directly.</small>
             <a class="about-link" href="https://www.facebook.com/share/1C6hJ1PFf5/" target="_blank" rel="noopener">Contact us ↗</a>
@@ -171,7 +174,7 @@
     <footer class="admin-portal-footer">Nyxelle AI · Secure admin area</footer>
   </div>
 </main>
-<script src="app.js?v=admin-insights-2.2.0"></script>
+<script src="app.js?v=admin-insights-2.2.1"></script>
 >
 </body>
 </html>
