@@ -411,20 +411,56 @@ async function ask() {
     if (!full) { full = 'Hmm, reply ta asheni. Arekbar try korbe? 🥺'; d.classList.remove('typing-message'); d.textContent = full; }
     history.push({ role: 'model', parts: [{ text: full }] }); history=history.map(item=>({...item,parts:(item.parts||[]).map(part=>part.fileAttachment?{fileReference:{name:part.fileAttachment.name,mimeType:part.fileAttachment.mimeType}}:part)})); SV('ai_history', history); archiveCurrent(); renderHistory();
     setSt('idle');
-  } catch (e) { d.remove(); history.pop(); add('Error: ' + e.message, 'err'); setSt('idle'); }
+    if(voiceCallActive)speak(full,()=>{if(voiceCallActive&&!voiceMuted)startCallListening();});
+  } catch (e) { d.remove(); history.pop(); add('Error: ' + e.message, 'err'); setSt('idle'); if(voiceCallActive)$('voiceStatus').textContent='Something went wrong. Try speaking again.'; }
   busy = false; $('send').disabled = false;
 }
-function speak(t) {
-  speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'bn-BD';
-  u.onstart = () => setSt('speak'); u.onend = u.onerror = () => setSt('idle'); speechSynthesis.speak(u);
+let voiceCallActive=false,voiceMuted=false,callRecognition=null,callRestartTimer=null;
+function chooseNyxelleVoice(){
+  const voices=window.speechSynthesis?.getVoices?.()||[];
+  const bn=voices.filter(v=>/^bn(-|_)/i.test(v.lang));
+  const female=voices.filter(v=>/female|woman|zira|samantha|aria|jenny|sara|priya/i.test(v.name));
+  return bn.find(v=>female.includes(v))||bn[0]||female[0]||null;
 }
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-if (SR) {
-  const rec = new SR(); rec.lang = 'bn-BD';
-  rec.onresult = e => { input.value = e.results[0][0].transcript; ask(); };
-  rec.onend = () => { $('mic').classList.remove('on'); if (!busy) setSt('idle'); };
-  $('mic').onclick = () => { $('mic').classList.add('on'); setSt('listen'); rec.start(); };
-} else $('mic').style.display = 'none';
+function speak(t,done){
+  if(!('speechSynthesis'in window)){if(done)done();return;}
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='bn-BD';u.rate=.94;u.pitch=1.22;u.volume=1;
+  const selected=chooseNyxelleVoice();if(selected)u.voice=selected;
+  if(/🥺|🙈|হিহি|হাহা|সোনা|প্রিয়/i.test(t)){u.pitch=1.3;u.rate=.98;}
+  else if(/মন খারাপ|কষ্ট|দুঃখ|কাঁদ/i.test(t)){u.pitch=1.12;u.rate=.88;}
+  u.onstart=()=>{setSt('speak');if(voiceCallActive){$('voiceStatus').textContent='Nyxelle is speaking…';$('voiceWave').classList.add('speaking');}};
+  u.onend=u.onerror=()=>{setSt('idle');$('voiceWave')?.classList.remove('speaking');if(done)done();};
+  speechSynthesis.speak(u);
+}
+function updateVoiceAvatar(){
+  const source=$('orb'),avatar=$('voiceAvatar');if(!source||!avatar)return;
+  const bg=getComputedStyle(source).backgroundImage;avatar.style.backgroundImage=bg&&bg!=='none'?bg:'';
+  avatar.classList.toggle('has-photo',source.classList.contains('has-profile'));
+}
+function startCallListening(){
+  if(!voiceCallActive||voiceMuted||busy||!callRecognition)return;
+  try{$('voiceStatus').textContent='Listening…';$('voiceWave').classList.add('listening');$('mic').classList.add('on');callRecognition.start();}
+  catch(e){}
+}
+function endVoiceCall(){
+  voiceCallActive=false;clearTimeout(callRestartTimer);try{callRecognition?.stop();}catch(e){}
+  if('speechSynthesis'in window)speechSynthesis.cancel();
+  $('voiceCall').hidden=true;$('mic').classList.remove('on');$('voiceWave').classList.remove('listening','speaking');setSt('idle');
+}
+function startVoiceCall(){
+  if(!callRecognition){$('voiceCall').hidden=false;$('voiceStatus').textContent='Voice calling is not supported in this browser.';return;}
+  voiceCallActive=true;voiceMuted=false;$('voiceMute').classList.remove('muted');$('voiceCall').hidden=false;updateVoiceAvatar();startCallListening();
+}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){
+  callRecognition=new SR();callRecognition.lang='bn-BD';callRecognition.continuous=false;callRecognition.interimResults=false;callRecognition.maxAlternatives=1;
+  callRecognition.onresult=e=>{const heard=e.results?.[0]?.[0]?.transcript||'';if(!heard.trim())return;$('voiceStatus').textContent='Nyxelle is thinking…';$('voiceWave').classList.remove('listening');input.value=heard;ask();};
+  callRecognition.onerror=e=>{if(voiceCallActive)$('voiceStatus').textContent=e.error==='not-allowed'?'Allow microphone access to talk.':'Could not hear you. Try again…';};
+  callRecognition.onend=()=>{$('mic').classList.remove('on');$('voiceWave')?.classList.remove('listening');if(voiceCallActive&&!voiceMuted&&!busy&&(!('speechSynthesis'in window)||!speechSynthesis.speaking))callRestartTimer=setTimeout(startCallListening,650);};
+  $('mic').onclick=()=>voiceCallActive?endVoiceCall():startVoiceCall();
+}else $('mic').onclick=()=>{ $('voiceCall').hidden=false;$('voiceStatus').textContent='Voice calling is not supported in this browser.'; };
+$('voiceClose').onclick=endVoiceCall;$('voiceEnd').onclick=endVoiceCall;
+$('voiceMute').onclick=()=>{voiceMuted=!voiceMuted;$('voiceMute').classList.toggle('muted',voiceMuted);if(voiceMuted){try{callRecognition?.stop();}catch(e){}$('voiceStatus').textContent='Microphone muted';}else startCallListening();};
 
 applyPrefs(); ['theme','language','vibe','chatSize'].forEach(k=>$(k).onchange=savePrefs);
 function getDayGreeting(){
