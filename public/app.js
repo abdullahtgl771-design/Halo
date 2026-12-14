@@ -192,13 +192,19 @@ function renderConversationStreak(){
 const streakTrigger=$('streakHomeTrigger'),streakPopover=$('streakHomePopover');
 if(streakTrigger&&streakPopover){
   streakTrigger.addEventListener('click',()=>{
-    const open=streakPopover.hidden;
-    streakPopover.hidden=!open;streakTrigger.setAttribute('aria-expanded',String(open));
+    const open=!streakPopover.classList.contains('is-open');
+    streakPopover.classList.toggle('is-open',open);
+    streakPopover.setAttribute('aria-hidden',String(!open));
+    streakTrigger.setAttribute('aria-expanded',String(open));
     renderConversationStreak();
   });
-  const closeStreak=()=>{streakPopover.hidden=true;streakTrigger.setAttribute('aria-expanded','false');};
-  $('streakHomeClose')?.addEventListener('click',closeStreak);
-  document.addEventListener('keydown',event=>{if(event.key==='Escape')closeStreak();});
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&streakPopover.classList.contains('is-open')){
+      streakPopover.classList.remove('is-open');
+      streakPopover.setAttribute('aria-hidden','true');
+      streakTrigger.setAttribute('aria-expanded','false');
+    }
+  });
 }
 function renderChat() {
   chat.innerHTML = '';
