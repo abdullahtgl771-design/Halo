@@ -1600,25 +1600,28 @@ body.chat-active .dock{grid-template-columns:auto minmax(0,1fr) auto!important;g
 :root[data-theme=dark] #side #set .settings-section,:root[data-theme=purple] #side #set .settings-section{border-color:rgba(225,195,255,.15)!important}
 
 
-/* Compact home-screen conversation streak launcher and popover */
-.streak-home-wrap{position:relative;display:flex;justify-content:center;align-items:center;min-height:34px;z-index:8}
-.streak-home-trigger{width:36px;height:36px;padding:0;border-radius:50%;display:grid;place-items:center;
-  font-size:19px;line-height:1;color:#ffe0a3;border:1px solid rgba(255,220,160,.25);
-  background:rgba(42,28,55,.38);backdrop-filter:blur(26px) saturate(1.5);
-  -webkit-backdrop-filter:blur(26px) saturate(1.5);box-shadow:0 4px 14px rgba(0,0,0,.18)}
-.streak-home-trigger[aria-expanded=true]{background:rgba(125,75,160,.42);border-color:rgba(235,205,255,.38)}
-.streak-home-popover{position:absolute;bottom:44px;left:50%;transform:translateX(-50%);width:min(290px,calc(100vw - 54px));
-  padding:13px 14px 12px;border-radius:19px;background:rgba(35,24,48,.78);
-  border:1px solid rgba(225,195,255,.22);backdrop-filter:blur(28px) saturate(1.55);
-  -webkit-backdrop-filter:blur(28px) saturate(1.55);box-shadow:0 12px 32px rgba(0,0,0,.28);color:#fff}
-.streak-home-popover[hidden]{display:none!important}
+
+/* Compact streak toggle integrated into the composer controls */
+.streak-home-wrap{position:relative;grid-column:2;grid-row:2;justify-self:center;align-self:center;z-index:12;width:42px;height:42px;display:grid;place-items:center}
+.streak-home-trigger{width:40px;height:40px;padding:0;border-radius:50%;display:grid;place-items:center;
+  color:var(--txt);border:1px solid rgba(225,195,255,.18);background:rgba(255,255,255,.055);
+  backdrop-filter:blur(22px) saturate(1.35);-webkit-backdrop-filter:blur(22px) saturate(1.35);
+  transition:background .24s ease,border-color .24s ease,transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .24s ease}
+.streak-home-trigger svg,.streak-home-heading svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.streak-home-trigger[aria-expanded=true]{background:rgba(145,85,190,.2);border-color:rgba(225,195,255,.38);transform:rotate(-8deg) scale(1.04);box-shadow:0 0 16px rgba(160,100,210,.16)}
+.streak-home-popover{position:absolute;bottom:52px;left:50%;width:min(286px,calc(100vw - 54px));padding:13px 14px 12px;border-radius:19px;
+  background:rgba(35,27,45,.78);border:1px solid rgba(225,195,255,.2);
+  backdrop-filter:blur(26px) saturate(1.5);-webkit-backdrop-filter:blur(26px) saturate(1.5);
+  box-shadow:0 12px 32px rgba(0,0,0,.25);color:var(--txt);
+  opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,10px) scale(.94);transform-origin:50% 100%;
+  transition:opacity .24s ease,transform .28s cubic-bezier(.2,.8,.2,1),visibility .24s}
+.streak-home-popover.is-open{opacity:1;visibility:visible;pointer-events:auto;transform:translate(-50%,0) scale(1)}
 .streak-home-heading{display:flex;align-items:center;gap:8px;font-size:13px}
-.streak-home-heading>span{font-size:17px}
+.streak-home-heading>svg{width:18px;height:18px;flex:none;color:var(--pri)}
 .streak-home-heading>strong{flex:1;font-weight:700}
-.streak-home-heading button{width:25px;height:25px;border:0;border-radius:50%;background:rgba(255,255,255,.09);color:#fff;font-size:19px;line-height:1}
 .streak-home-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .streak-home-stats>div{display:flex;flex-direction:column;gap:3px;padding:9px 10px;border-radius:12px;background:rgba(255,255,255,.065)}
-.streak-home-stats strong{font-size:14px;color:#f5dcff}
-.streak-home-stats small{font-size:10px;color:rgba(255,255,255,.62)}
-.streak-home-popover p{margin:9px 1px 0;font-size:10px;line-height:1.4;color:rgba(255,255,255,.65)}
+.streak-home-stats strong{font-size:14px;color:var(--txt)}
+.streak-home-stats small{font-size:10px;color:var(--muted)}
+.streak-home-popover p{margin:9px 1px 0;font-size:10px;line-height:1.4;color:var(--muted)}
 body.chat-active .streak-home-wrap{display:none}
