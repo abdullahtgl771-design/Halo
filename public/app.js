@@ -3,6 +3,9 @@ const LS = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } 
 const SV = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 const BACKEND_URL = window.location.origin;
 const isAdminPortal=new URLSearchParams(window.location.search).get('admin')==='1';
+// Admin dashboard state must exist before any startup callbacks can reference it.
+let adminVisitorRecords=[];
+let appControls={maintenance:false,announcement:''};
 if(isAdminPortal){
   document.body.classList.add('admin-portal-mode');
   const portal=document.getElementById('adminPortal');if(portal)portal.hidden=false;
@@ -559,6 +562,7 @@ function makeDailySchedule(day){
   return slots.sort((a,b)=>a-b).map(v=>String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0'));
 }
 function checkGreetingNotifications(){
+  if(isAdminPortal)return;
   const p=notifyPrefs();if(!p.enabled||!('Notification'in window)||Notification.permission!=='granted')return;
   const now=new Date(),day=now.toLocaleDateString('en-CA');
   if(p.scheduleDate!==day){p.scheduleDate=day;p.times=makeDailySchedule(day);p.sent=[];saveNotifyPrefs(p);}
@@ -588,8 +592,6 @@ init();
 
 
 // Admin portal mode is applied before chat initialization so the owner route always wins.
-let adminVisitorRecords=[];
-let appControls={maintenance:false,announcement:''};
 async function checkAppControls(){
   try{
     const r=await fetch('/api/analytics',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'status'})});
