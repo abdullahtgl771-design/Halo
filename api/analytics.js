@@ -21,7 +21,7 @@ async function readStore(){
     if(!parsed.config)parsed.config={maintenance:false,announcement:''};
     if(!parsed.modelUsage)parsed.modelUsage={gemini:0,openai:0,errors:0,latencyTotal:0,requests:0};
     return parsed;
-  }catch(error){if(error.status===404||error.statusCode===404)return {days:{},messages:0,visitorDetails:{}};throw error;}
+  }catch(error){if(error.status===404||error.statusCode===404)return {days:{},messages:0,visitorDetails:{},clientAliases:{},securityEvents:[],config:{maintenance:false,announcement:''},modelUsage:{gemini:0,openai:0,errors:0,latencyTotal:0,requests:0}};throw error;}
 }
 async function writeStore(data){
   await put(STORE,JSON.stringify(data),{access:'private',addRandomSuffix:false,allowOverwrite:true,contentType:'application/json'});
@@ -205,14 +205,14 @@ module.exports=async(req,res)=>{
       }
       const recent=Array.from({length:7},(_,i)=>{
         const d=new Date();d.setUTCDate(d.getUTCDate()-(6-i));const key=dayKey(d);
-        return {label:key.slice(5),visitors:(data.days[key]?.visitors||[]).length};
+        return {label:key.slice(5),visitors:new Set((data.days[key]?.visitors||[]).map(canonical)).size};
       });
       const visitors=Object.entries(data.visitorDetails||{}).map(([id,v])=>({
         visitorId:id,...v,isOnline:Number(v.lastSeen||0)>Date.now()-5*60*1000
       })).sort((a,b)=>(Number(b.lastSeen)||0)-(Number(a.lastSeen)||0)).slice(0,500);
       const countBy=(keyFn)=>{const counts={};visitors.forEach(v=>{const k=keyFn(v)||'Unknown';counts[k]=(counts[k]||0)+1;});return Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([label,count])=>({label,count}));};
       const countries=countBy(v=>v.country);
-      const sources=countBy(v=>{try{return new URL(v.referrer).hostname.replace(/^www\\./,'');}catch{return v.referrer==='Direct / unknown'?'Direct':v.referrer;}});
+      const sources=countBy(v=>{try{return new URL(v.referrer).hostname.replace(/^www\./,'');}catch{return v.referrer==='Direct / unknown'?'Direct':v.referrer;}});
       const devices=countBy(v=>v.deviceName||v.device);
       const recentSecurity=(data.securityEvents||[]).slice(0,20);
       const usage=data.modelUsage||{gemini:0,openai:0,errors:0,latencyTotal:0,requests:0};
