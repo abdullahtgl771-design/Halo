@@ -1085,3 +1085,168 @@ body.admin-portal-mode #app{display:none!important}
 :root[data-theme="dark"] .settings-section-toggle:active{filter:brightness(1.15)}
 :root[data-theme="dark"] .settings-chevron{color:#d4d4d8!important}
 :root[data-theme="light"] .settings-chevron{color:#705a82!important}
+
+
+/* Theme consistency pass: keep the original layered UI readable in every palette. */
+/* DARK: monochrome controls, legible text and consistent dark glass surfaces. */
+:root[data-theme="dark"]{
+  --txt:#f4f4f5;--muted:#a1a1aa;--pri:#d4d4d8;
+  --glass-tint:rgba(15,15,17,.72);
+}
+:root[data-theme="dark"] .main,
+:root[data-theme="dark"] .app{color:#f4f4f5!important}
+:root[data-theme="dark"] #side,
+:root[data-theme="dark"] #side *{color-scheme:dark}
+:root[data-theme="dark"] #side .drawer-head strong,
+:root[data-theme="dark"] #side .history-heading,
+:root[data-theme="dark"] #side .history-item,
+:root[data-theme="dark"] #side .settings-title h2,
+:root[data-theme="dark"] #side .settings-section-copy strong,
+:root[data-theme="dark"] #side .settings-group label,
+:root[data-theme="dark"] #side .settings-group small,
+:root[data-theme="dark"] #side .about-row,
+:root[data-theme="dark"] #side .about-row strong{color:#f4f4f5!important}
+:root[data-theme="dark"] #side .settings-section-copy small,
+:root[data-theme="dark"] #side .settings-group small,
+:root[data-theme="dark"] #side .about-note{color:#a1a1aa!important}
+:root[data-theme="dark"] #side .settings-section,
+:root[data-theme="dark"] #side .settings-group,
+:root[data-theme="dark"] #side .settings-section-content .settings-group{
+ background:rgba(20,20,22,.76)!important;border-color:rgba(255,255,255,.13)!important;
+}
+:root[data-theme="dark"] #side button,
+:root[data-theme="dark"] #side .settings-entry,
+:root[data-theme="dark"] #side .settings-section-toggle,
+:root[data-theme="dark"] #side .settings-group>button{
+ color:#f4f4f5!important;background-color:rgba(255,255,255,.065)!important;border-color:rgba(255,255,255,.13)!important;
+}
+:root[data-theme="dark"] #side select,
+:root[data-theme="dark"] #side input,
+:root[data-theme="dark"] #side textarea,
+:root[data-theme="dark"] .settings-section-content select{
+ background:rgba(8,8,9,.88)!important;color:#f4f4f5!important;border-color:rgba(255,255,255,.18)!important;
+}
+:root[data-theme="dark"] #side input::placeholder{color:#92929a!important}
+:root[data-theme="dark"] #side select option{background:#111113!important;color:#f4f4f5!important}
+:root[data-theme="dark"] #side .settings-section-icon{background:rgba(255,255,255,.09)!important;color:#e4e4e7!important;border-color:rgba(255,255,255,.14)!important}
+:root[data-theme="dark"] #side .settings-chevron{color:#d4d4d8!important}
+:root[data-theme="dark"] #side .about-link{color:#e4e4e7!important}
+:root[data-theme="dark"] .attachment-menu,
+:root[data-theme="dark"] .attachment-menu.glass{background:rgba(12,12,13,.92)!important;border-color:rgba(255,255,255,.18)!important}
+:root[data-theme="dark"] .attachment-menu button{background:rgba(255,255,255,.09)!important;color:#f4f4f5!important}
+:root[data-theme="dark"] #attach,
+:root[data-theme="dark"] #mic{color:#e4e4e7!important}
+:root[data-theme="dark"] #send{background:linear-gradient(145deg,#e4e4e7,#71717a)!important;color:#09090b!important}
+:root[data-theme="dark"] .bot{background:rgba(28,28,31,.86)!important;color:#f4f4f5!important;border-color:rgba(255,255,255,.14)!important}
+:root[data-theme="dark"] .user{background:linear-gradient(135deg,#45454b,#26262b)!important;color:#fff!important}
+:root[data-theme="dark"] .welcome-chat,
+:root[data-theme="dark"] .pill{background:rgba(24,24,27,.82)!important;color:#f4f4f5!important;border-color:rgba(255,255,255,.15)!important}
+:root[data-theme="dark"] .bg{background-image:linear-gradient(180deg,#0b0b0c,#030303 72%,#000)!important}
+:root[data-theme="dark"] .veil{background:linear-gradient(180deg,rgba(0,0,0,.30),transparent 30%,rgba(0,0,0,.55) 72%,rgba(0,0,0,.88))!important}
+:root[data-theme="dark"] .settings-entry,
+:root[data-theme="dark"] .new-chat-entry{background:rgba(255,255,255,.07)!important;color:#f4f4f5!important}
+:root[data-theme="dark"] input[type="checkbox"],
+:root[data-theme="dark"] input[type="radio"]{accent-color:#d4d4d8!important}
+
+/* LIGHT: a soft lavender canvas with translucent white cards, not a white washout. */
+:root[data-theme="light"]{
+ --bg:#eee8f4;--card:rgba(255,255,255,.82);--line:rgba(76,52,94,.18);
+ --pri:#79509b;--txt:#30243a;--muted:#70647a;--glass-tint:rgba(250,247,253,.68);
+ color-scheme:light;
+}
+:root[data-theme="light"] body,
+:root[data-theme="light"] .app,
+:root[data-theme="light"] .main{background:#eee8f4!important;color:#30243a!important}
+:root[data-theme="light"] .bg{
+ background-image:radial-gradient(ellipse at 50% 12%,rgba(255,255,255,.96),rgba(244,237,250,.82) 42%,rgba(222,210,234,.88) 100%)!important;
+ filter:none!important;
+}
+:root[data-theme="light"] .bg:before{opacity:.12!important}
+:root[data-theme="light"] .veil{background:linear-gradient(180deg,rgba(255,255,255,.18),transparent 34%,rgba(238,232,244,.14) 70%,rgba(238,232,244,.52))!important}
+:root[data-theme="light"] header{background:linear-gradient(180deg,rgba(250,247,253,.88),rgba(250,247,253,.10))!important}
+:root[data-theme="light"] header #menu{background:rgba(255,255,255,.74)!important;color:#49345a!important;border-color:rgba(76,52,94,.18)!important}
+:root[data-theme="light"] header .ttl b,
+:root[data-theme="light"] header .ttl span{color:#30243a!important;text-shadow:none!important}
+:root[data-theme="light"] .hero h1{color:#694487!important;text-shadow:0 1px 14px rgba(255,255,255,.95)!important}
+:root[data-theme="light"] .hero p{color:#76578d!important;text-shadow:none!important}
+:root[data-theme="light"] #chat{color:#30243a!important}
+:root[data-theme="light"] .bot{background:rgba(255,255,255,.82)!important;color:#30243a!important;border:1px solid rgba(76,52,94,.16)!important;box-shadow:0 8px 24px rgba(54,35,70,.08)}
+:root[data-theme="light"] .user{background:linear-gradient(135deg,#8864a4,#a183b8)!important;color:#fff!important;border-color:rgba(85,56,110,.18)!important}
+:root[data-theme="light"] .err{color:#9c2945!important}
+:root[data-theme="light"] #composer,
+:root[data-theme="light"] .dock{background:rgba(255,255,255,.76)!important;border:1px solid rgba(76,52,94,.20)!important;box-shadow:0 12px 32px rgba(48,31,63,.12),inset 0 1px rgba(255,255,255,.9)!important}
+:root[data-theme="light"] #input,
+:root[data-theme="light"] #composer input{color:#30243a!important}
+:root[data-theme="light"] #input::placeholder,
+:root[data-theme="light"] #composer input::placeholder{color:#81748b!important}
+:root[data-theme="light"] #attach,
+:root[data-theme="light"] #mic{color:#65477d!important}
+:root[data-theme="light"] #send{background:linear-gradient(135deg,#8864a4,#67427f)!important;color:#fff!important}
+:root[data-theme="light"] #side{
+ background:rgba(247,243,250,.91)!important;border-right:1px solid rgba(76,52,94,.16)!important;
+ box-shadow:18px 0 55px rgba(48,31,63,.14)!important;
+}
+:root[data-theme="light"] #side .drawer-head strong,
+:root[data-theme="light"] #side .history-heading,
+:root[data-theme="light"] #side .history-item,
+:root[data-theme="light"] #side .settings-title h2,
+:root[data-theme="light"] #side .settings-section-copy strong,
+:root[data-theme="light"] #side .settings-group label,
+:root[data-theme="light"] #side .about-row,
+:root[data-theme="light"] #side .about-row strong{color:#30243a!important}
+:root[data-theme="light"] #side .settings-section-copy small,
+:root[data-theme="light"] #side .settings-group small,
+:root[data-theme="light"] #side .about-note{color:#756981!important}
+:root[data-theme="light"] #side .history-search,
+:root[data-theme="light"] #side .settings-section,
+:root[data-theme="light"] #side .settings-group,
+:root[data-theme="light"] #side .settings-section-content .settings-group{
+ background:rgba(255,255,255,.66)!important;border-color:rgba(76,52,94,.14)!important;
+}
+:root[data-theme="light"] #side .history-search input{color:#30243a!important}
+:root[data-theme="light"] #side .history-search input::placeholder{color:#887b91!important}
+:root[data-theme="light"] #side #historylist li{background:rgba(255,255,255,.72)!important;border-color:rgba(76,52,94,.12)!important}
+:root[data-theme="light"] #side button,
+:root[data-theme="light"] #side .settings-entry,
+:root[data-theme="light"] #side .settings-section-toggle,
+:root[data-theme="light"] #side .settings-group>button{
+ color:#30243a!important;background-color:rgba(255,255,255,.62)!important;border-color:rgba(76,52,94,.15)!important;
+}
+:root[data-theme="light"] #side select,
+:root[data-theme="light"] #side input,
+:root[data-theme="light"] #side textarea,
+:root[data-theme="light"] .settings-section-content select{
+ background:rgba(255,255,255,.88)!important;color:#30243a!important;border-color:rgba(76,52,94,.20)!important;
+}
+:root[data-theme="light"] #side select option{background:#fff!important;color:#30243a!important}
+:root[data-theme="light"] #side .settings-section-icon{background:rgba(121,80,155,.10)!important;color:#694887!important;border-color:rgba(121,80,155,.18)!important}
+:root[data-theme="light"] #side .settings-chevron{color:#705984!important}
+:root[data-theme="light"] #side .about-link{color:#684583!important}
+:root[data-theme="light"] .attachment-menu,
+:root[data-theme="light"] .attachment-menu.glass{background:rgba(250,247,253,.92)!important;border-color:rgba(76,52,94,.18)!important}
+:root[data-theme="light"] .attachment-menu button{background:rgba(255,255,255,.82)!important;color:#30243a!important}
+:root[data-theme="light"] .pill,
+:root[data-theme="light"] .welcome-chat{background:rgba(255,255,255,.78)!important;color:#49345a!important;border-color:rgba(76,52,94,.16)!important}
+:root[data-theme="light"] input[type="checkbox"],
+:root[data-theme="light"] input[type="radio"]{accent-color:#79509b!important}
+
+/* Preserve real frosted-glass blur in every theme. */
+:root[data-theme="dark"] #side,
+:root[data-theme="dark"] .settings-section,
+:root[data-theme="dark"] .settings-group,
+:root[data-theme="dark"] .attachment-menu,
+:root[data-theme="dark"] #composer,
+:root[data-theme="dark"] .dock,
+:root[data-theme="light"] #side,
+:root[data-theme="light"] .settings-section,
+:root[data-theme="light"] .settings-group,
+:root[data-theme="light"] .attachment-menu,
+:root[data-theme="light"] #composer,
+:root[data-theme="light"] .dock,
+:root[data-theme="purple"] #side,
+:root[data-theme="purple"] .settings-section,
+:root[data-theme="purple"] .settings-group,
+:root[data-theme="purple"] .attachment-menu{
+ -webkit-backdrop-filter:blur(28px) saturate(150%)!important;
+ backdrop-filter:blur(28px) saturate(150%)!important;
+}
