@@ -124,14 +124,6 @@
     <main id="chat"></main>
     <div class="bottom" id="bottom">
       <div class="pill glass" id="pill">Chat</div>
-      <div class="streak-home-wrap" id="streakHomeWrap">
-        <button type="button" class="streak-home-trigger glass" id="streakHomeTrigger" aria-label="Conversation streak" aria-expanded="false" aria-controls="streakHomePopover">🔥</button>
-        <section class="streak-home-popover glass" id="streakHomePopover" hidden aria-label="Conversation streak details">
-          <div class="streak-home-heading"><span>🔥</span><strong>Conversation Streak</strong><button type="button" id="streakHomeClose" aria-label="Close streak details">×</button></div>
-          <div class="streak-home-stats"><div><strong id="streakCount">0 day streak</strong><small>Current streak</small></div><div><strong id="streakBest">Best: 0 days</strong><small>Personal best</small></div></div>
-          <p>Chat at least once a day to keep your streak alive.</p>
-        </section>
-      </div>
       <input id="cameraFile" type="file" accept="image/*" capture="environment" hidden>
       <input id="photosFile" type="file" accept="image/*,video/*" hidden>
       <input id="docsFile" type="file" accept="application/pdf,text/plain,text/markdown,text/csv,.txt,.md,.csv" hidden>
@@ -144,6 +136,16 @@
 
         <input id="input" placeholder="Message Nyxelle..." autocomplete="off">
         <button class="ic" id="attach" aria-label="Tools"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+        <div class="streak-home-wrap" id="streakHomeWrap">
+          <button type="button" class="streak-home-trigger glass" id="streakHomeTrigger" aria-label="Conversation streak" aria-expanded="false" aria-controls="streakHomePopover">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.2 2.8c.8 3.2-1.1 4.4-2.5 6.2-1.3 1.6-2 3-1.7 4.8.2 1.3 1.1 2.3 2.3 2.7-.3-2.1.8-3.4 2.2-4.6 1.5 1.6 2.8 3.1 2.8 5.1 0 1.2-.5 2.3-1.4 3.1 3.1-.5 5.2-3.1 5.2-6.1 0-4.2-3.1-7.4-6.9-11.2Z"/><path d="M9.5 19.2c.6 1.1 1.6 1.8 2.8 2"/></svg>
+          </button>
+          <section class="streak-home-popover glass" id="streakHomePopover" aria-label="Conversation streak details" aria-hidden="true">
+            <div class="streak-home-heading"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.2 2.8c.8 3.2-1.1 4.4-2.5 6.2-1.3 1.6-2 3-1.7 4.8.2 1.3 1.1 2.3 2.3 2.7-.3-2.1.8-3.4 2.2-4.6 1.5 1.6 2.8 3.1 2.8 5.1 0 1.2-.5 2.3-1.4 3.1 3.1-.5 5.2-3.1 5.2-6.1 0-4.2-3.1-7.4-6.9-11.2Z"/></svg><strong>Conversation Streak</strong></div>
+            <div class="streak-home-stats"><div><strong id="streakCount">0 day streak</strong><small>Current streak</small></div><div><strong id="streakBest">Best: 0 days</strong><small>Personal best</small></div></div>
+            <p>Chat at least once a day to keep your streak alive.</p>
+          </section>
+        </div>
 
         <button class="go" id="send" aria-label="Send"><svg class="i-bars" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 10v4M9 6v12M13 3v18M17 8v8M21 11v2"/></svg><svg class="i-send" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
       </div>
