@@ -88,7 +88,7 @@ module.exports = async (req, res) => {
         role: entry.role === 'model' ? 'assistant' : 'user',
         content: (entry.parts || []).map(part => part.text || '').filter(Boolean).join('\\n')
       })).filter(message => message.content);
-      const sendSse = value => { res.statusCode = 200; res.setHeader('Content-Type','text/event-stream; charset=utf-8'); res.setHeader('Cache-Control','no-cache, no-transform'); res.setHeader('Connection','keep-alive'); res.write('data: '+JSON.stringify(value)+'\\n\\n'); res.end('data: [DONE]\\n\\n'); };
+      const sendSse = value => { res.statusCode = 200; res.setHeader('x-nyxelle-provider','openai'); res.setHeader('Content-Type','text/event-stream; charset=utf-8'); res.setHeader('Cache-Control','no-cache, no-transform'); res.setHeader('Connection','keep-alive'); res.write('data: '+JSON.stringify(value)+'\\n\\n'); res.end('data: [DONE]\\n\\n'); };
       if (process.env.OPENAI_API_KEY) {
         try {
           const response = await fetch('https://api.openai.com/v1/responses', {
@@ -107,6 +107,7 @@ module.exports = async (req, res) => {
       return res.end(JSON.stringify({ error: 'All configured AI providers failed. ' + providerErrors.join(' | ') }));
     }
     res.statusCode = 200;
+    res.setHeader('x-nyxelle-provider','gemini');
     res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
     res.setHeader('Cache-Control', 'no-cache, no-transform');
     res.setHeader('Connection', 'keep-alive');
