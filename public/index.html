@@ -167,26 +167,29 @@
         <div><small>Messages sent</small><strong id="metricMessages">—</strong></div>
       </div>
       <div class="admin-chart-wrap"><strong id="adminChartTitle">Visitors · last 7 days</strong><div id="adminChart" class="admin-chart" aria-label="Visitors in the last seven days"></div></div>
-      <section class="admin-insights">
+      <details class="admin-feature-section admin-overview-details" open>
+        <summary class="admin-feature-heading"><div><h2>Analytics & App Overview</h2><p>Traffic, API health, security and app controls</p></div><span class="admin-section-tag">OVERVIEW</span></summary>
+        <section class="admin-insights">
         <div class="admin-insight-card"><h3>Countries</h3><div id="countryStats"></div></div>
         <div class="admin-insight-card"><h3>Traffic sources</h3><div id="sourceStats"></div></div>
         <div class="admin-insight-card"><h3>Devices</h3><div id="deviceStats"></div></div>
         <div class="admin-insight-card"><h3>AI usage & API health</h3><div class="admin-insight-row"><span>Gemini requests</span><strong id="geminiUsage">0</strong></div><div class="admin-insight-row"><span>OpenAI fallback</span><strong id="openaiUsage">0</strong></div><div class="admin-insight-row"><span>API errors</span><strong id="apiErrors">0</strong></div><div class="admin-insight-row"><span>Avg. response time</span><strong id="apiLatency">0 ms</strong></div><div class="admin-insight-row"><span>API health</span><strong id="apiHealth">—</strong></div></div>
         <div class="admin-insight-card"><h3>Security center</h3><div id="securityEvents"></div></div>
         <div class="admin-insight-card admin-control-card"><h3>App controls</h3><label class="admin-control-toggle"><span>Maintenance mode</span><input id="maintenanceToggle" type="checkbox"></label><label class="admin-control-label" for="announcementInput">Announcement</label><input id="announcementInput" maxlength="240" placeholder="Write an announcement for users"><button id="saveAdminControls" type="button">Save controls</button><small id="adminControlStatus" role="status"></small></div>
-      </section>
-      <section class="admin-feature-section"><div class="admin-feature-heading"><div><h2>AI Intelligence</h2><p>Provider decisions, response quality and estimated usage</p></div><span class="admin-section-tag">AI MONITORING</span></div><div class="admin-feature-grid">
+        </section>
+      </details>
+      <details class="admin-feature-section"><summary class="admin-feature-heading"><div><h2>AI Intelligence</h2><p>Provider decisions, response quality and estimated usage</p></div><span class="admin-section-tag">AI MONITORING</span></summary><div class="admin-feature-grid">
         <article class="admin-feature-card"><h3>AI Brain Inspector</h3><p>Provider, model, fallback reason and response latency.</p><div id="brainEvents" class="admin-event-list"></div></article>
         <article class="admin-feature-card"><h3>AI Quality Monitor</h3><p>Failed, empty and interrupted response signals.</p><div id="qualityEvents" class="admin-event-list"></div></article>
         <article class="admin-feature-card"><h3>Cost Simulator</h3><p>Approximate estimate from request counts, not exact token billing.</p><div class="admin-cost-values"><div><small>Gemini requests</small><strong id="costGemini">0</strong></div><div><small>OpenAI requests</small><strong id="costOpenAI">0</strong></div><div><small>Estimated total</small><strong id="costEstimate">$0.0000</strong></div></div><small class="admin-feature-note">Assumption: $0.0002 per Gemini request and $0.0005 per OpenAI request. Actual billing may differ.</small></article>
         <article class="admin-feature-card"><h3>API Provider Switch</h3><p>Gemini remains first; OpenAI is fallback when enabled.</p><label class="admin-control-toggle"><span>Gemini enabled</span><input id="geminiEnabled" type="checkbox" checked></label><label class="admin-control-toggle"><span>OpenAI fallback enabled</span><input id="openaiEnabled" type="checkbox" checked></label><button id="saveProviderSettings" type="button" class="admin-action-button">Save provider settings</button><small id="providerStatus" role="status"></small></article>
-      </div></section>
-      <section class="admin-feature-section"><div class="admin-feature-heading"><div><h2>User Management & Security</h2><p>Browser-level moderation and access records</p></div><span class="admin-section-tag">SECURITY</span></div><div class="admin-feature-grid">
+      </div></details>
+      <details class="admin-feature-section"><summary class="admin-feature-heading"><div><h2>User Management & Security</h2><p>Browser-level moderation and access records</p></div><span class="admin-section-tag">SECURITY</span></summary><div class="admin-feature-grid">
         <article class="admin-feature-card"><h3>User Ban & Warning</h3><p>Actions apply to an anonymous browser ID; device matching is approximate and can be bypassed.</p><label for="moderationVisitorId">Visitor ID</label><input id="moderationVisitorId" class="admin-feature-input" placeholder="Select a visitor below"><label for="warningMessage">Warning message</label><input id="warningMessage" class="admin-feature-input" maxlength="240" placeholder="Write a short warning"><div class="admin-action-row"><button id="sendWarning" class="admin-action-button" type="button">Send warning</button><button id="banVisitor" class="admin-action-button danger" type="button">Ban visitor</button><button id="unbanVisitor" class="admin-action-button secondary" type="button">Unban</button></div><small id="moderationStatus" role="status"></small></article>
         <article class="admin-feature-card"><h3>Login History</h3><p>Recent browser/device visits.</p><div id="loginHistory" class="admin-event-list"></div></article>
         <article class="admin-feature-card"><h3>Admin Role System</h3><div class="admin-role-owner"><strong>OWNER</strong><span>Full access · current admin key</span></div><p>Owner-only access control. No moderator invitation or add-user option is included.</p><div class="admin-role-permissions"><span>Analytics & logs</span><b>Owner</b><span>Ban / warning</span><b>Owner</b><span>Provider controls</span><b>Owner</b><span>Admin secrets</span><b>Owner</b></div></article>
-      </div></section>
-      <section class="admin-feature-section"><div class="admin-feature-heading"><div><h2>System Logs</h2><p>Chronological server-side errors</p></div><span class="admin-section-tag">DIAGNOSTICS</span></div><article class="admin-feature-card"><h3>Error Timeline</h3><div id="errorTimeline" class="admin-event-list"></div></article></section>
+      </div></details>
+      <details class="admin-feature-section"><summary class="admin-feature-heading"><div><h2>System Logs</h2><p>Chronological server-side errors</p></div><span class="admin-section-tag">DIAGNOSTICS</span></summary><article class="admin-feature-card"><h3>Error Timeline</h3><div id="errorTimeline" class="admin-event-list"></div></article></details>
     </section>
     <section id="visitorSection" class="admin-visitor-section" hidden>
       <div class="admin-visitor-heading"><div><h2>Visitor details</h2><p>Device, connection and visit activity</p></div><button type="button" id="visitorExport">Export CSV</button></div>
