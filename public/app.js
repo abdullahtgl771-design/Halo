@@ -191,13 +191,29 @@ function renderConversationStreak(){
 }
 const streakTrigger=$('streakHomeTrigger'),streakPopover=$('streakHomePopover');
 if(streakTrigger&&streakPopover){
+  const positionStreakPopover=()=>{
+    const triggerRect=streakTrigger.getBoundingClientRect();
+    const composerRect=$('composer')?.getBoundingClientRect();
+    const width=Math.min(320,window.innerWidth-36);
+    streakPopover.style.position='fixed';
+    streakPopover.style.width=width+'px';
+    streakPopover.style.maxWidth='calc(100vw - 36px)';
+    streakPopover.style.left=Math.max(18,Math.min(window.innerWidth-width-18,triggerRect.left+triggerRect.width/2-width/2))+'px';
+    streakPopover.style.right='auto';
+    streakPopover.style.bottom=Math.max(12,window.innerHeight-(composerRect?.top||triggerRect.top)+10)+'px';
+    streakPopover.style.top='auto';
+    streakPopover.style.transformOrigin='50% 100%';
+  };
+  document.body.appendChild(streakPopover);
   streakTrigger.addEventListener('click',()=>{
     const open=!streakPopover.classList.contains('is-open');
+    if(open){positionStreakPopover();renderConversationStreak();}
     streakPopover.classList.toggle('is-open',open);
     streakPopover.setAttribute('aria-hidden',String(!open));
     streakTrigger.setAttribute('aria-expanded',String(open));
-    renderConversationStreak();
   });
+  window.addEventListener('resize',()=>{if(streakPopover.classList.contains('is-open'))positionStreakPopover();});
+  window.addEventListener('scroll',()=>{if(streakPopover.classList.contains('is-open'))positionStreakPopover();},true);
   document.addEventListener('keydown',event=>{
     if(event.key==='Escape'&&streakPopover.classList.contains('is-open')){
       streakPopover.classList.remove('is-open');
