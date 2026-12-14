@@ -711,7 +711,42 @@ async function loadAdminAnalytics(){
   finally{$('adminLogin').disabled=false;}
 }
 $('adminRefresh').onclick=loadAdminAnalytics;
-function renderAdminEventList(id,items,format){const el=$(id);if(!el)return;el.innerHTML='';if(!Array.isArray(items)||!items.length){const empty=document.createElement('div');empty.className='admin-empty';empty.textContent='No events recorded yet.';el.appendChild(empty);return;}items.forEach(item=>{const row=document.createElement('div');row.className='admin-event-item';const title=document.createElement('strong'),detail=document.createElement('small'),time=document.createElement('small'),v=format(item);title.textContent=v[0]||'Event';detail.textContent=v[1]||'';time.textContent=v[2]||'';row.append(title,detail,time);el.appendChild(row);});}
+function renderAdminEventList(id,items,format){
+ const el=$(id);if(!el)return;el.innerHTML='';
+ if(!Array.isArray(items)||!items.length){const empty=document.createElement('div');empty.className='admin-empty';empty.textContent='No events recorded yet.';el.appendChild(empty);return;}
+ items.forEach(item=>{
+  const row=document.createElement('div');row.className='admin-event-item';
+  const title=document.createElement('strong'),detail=document.createElement('small'),time=document.createElement('small'),v=format(item);
+  title.textContent=v[0]||'Event';detail.textContent=v[1]||'';time.textContent=v[2]||'';row.append(title,detail,time);
+  if(id==='loginHistory'){
+   row.classList.add('admin-login-history-item');row.tabIndex=0;row.setAttribute('role','button');row.setAttribute('aria-expanded','false');
+   const more=document.createElement('small');more.className='login-history-hint';more.textContent='Tap to view device details';row.appendChild(more);
+   const toggle=()=>{
+    const opened=row.getAttribute('aria-expanded')==='true';
+    el.querySelectorAll('.admin-login-history-item').forEach(other=>{other.setAttribute('aria-expanded','false');const panel=other.querySelector('.login-history-details');if(panel)panel.remove();});
+    if(opened)return;
+    row.setAttribute('aria-expanded','true');
+    const visitor=adminVisitorRecords.find(record=>record.visitorId===item.visitorId)||{};
+    const fields=[
+     ['Visitor ID',item.visitorId||visitor.visitorId],['Device name',visitor.deviceName||item.device],['Device type',visitor.device],
+     ['Browser',visitor.browser||item.browser],['Operating system',visitor.os||item.os],['IP address',visitor.ip||item.ip],
+     ['Approx. location',visitor.location||item.location],['Country',visitor.country],['Region',visitor.region],['City',visitor.city],
+     ['First login / first seen',visitor.firstSeen?new Date(visitor.firstSeen).toLocaleString():'Not available'],
+     ['Last seen',visitor.lastSeen?new Date(visitor.lastSeen).toLocaleString():'Not available'],
+     ['Visit count',visitor.visitCount],['Page views',visitor.pageViews],['Sessions',Array.isArray(visitor.sessions)?visitor.sessions.length:0],
+     ['Screen resolution',visitor.screen],['Language',visitor.language],['Timezone',visitor.timezone],['Referrer',visitor.referrer],
+     ['User agent',visitor.userAgent],['Last activity',visitor.lastEvent],
+     ['Recorded session duration',Math.floor((Number(visitor.totalDurationSeconds)||0)/60)+' min '+((Number(visitor.totalDurationSeconds)||0)%60)+' sec']
+    ];
+    const panel=document.createElement('div');panel.className='login-history-details';
+    fields.forEach(([label,value])=>{const line=document.createElement('div');line.className='login-history-detail-row';const k=document.createElement('span');k.textContent=label;const val=document.createElement('strong');val.textContent=String(value??'Unknown');line.append(k,val);panel.appendChild(line);});
+    row.appendChild(panel);
+   };
+   row.addEventListener('click',toggle);row.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();toggle();}});
+  }
+  el.appendChild(row);
+ });
+}
 async function saveProviderSettings(){const b=$('saveProviderSettings');b.disabled=true;$('providerStatus').textContent='Saving…';try{const r=await fetch('/api/analytics',{method:'POST',headers:{'Content-Type':'application/json','x-admin-code':$('adminCode').value.trim()},body:JSON.stringify({action:'control',maintenance:$('maintenanceToggle').checked,announcement:$('announcementInput').value,geminiEnabled:$('geminiEnabled').checked,openaiEnabled:$('openaiEnabled').checked})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Could not save.');$('providerStatus').textContent='Saved. Gemini '+(d.config.geminiEnabled?'enabled':'disabled')+' · OpenAI '+(d.config.openaiEnabled?'enabled':'disabled')+'.';}catch(e){$('providerStatus').textContent='Save failed: '+e.message;}finally{b.disabled=false;}}
 async function manageVisitor(operation){const clientId=$('moderationVisitorId').value.trim();if(!clientId){$('moderationStatus').textContent='Select a visitor first.';return;}const message=$('warningMessage').value.trim();$('moderationStatus').textContent='Applying action…';try{const r=await fetch('/api/analytics',{method:'POST',headers:{'Content-Type':'application/json','x-admin-code':$('adminCode').value.trim()},body:JSON.stringify({action:'manage',operation,clientId,message})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Action failed.');$('moderationStatus').textContent=operation==='ban'?'Visitor banned for this browser ID.':operation==='unban'?'Ban removed.':'Warning will appear on the visitor’s next request.';}catch(e){$('moderationStatus').textContent='Action failed: '+e.message;}}
 $('saveProviderSettings').onclick=saveProviderSettings;$('sendWarning').onclick=()=>manageVisitor('warn');$('banVisitor').onclick=()=>manageVisitor('ban');$('unbanVisitor').onclick=()=>manageVisitor('unban');
