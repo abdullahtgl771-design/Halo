@@ -22,10 +22,14 @@ let history = LS('ai_history', []);
 let tasks = LS('ai_tasks', []);
 let busy = false, activeSessionId = null, chatStarted = false, pendingAttachment = null;
 let prefs = LS('nyxelle_prefs', {theme:'dark',language:'auto',vibe:'all',chatSize:'medium',background:'',profile:'',affection:50});
+if(prefs.theme==='aurora')prefs.theme='purple';
+if(!['light','dark','purple'].includes(prefs.theme))prefs.theme='dark';
 if(!['small','medium','large'].includes(prefs.chatSize)) prefs.chatSize='medium';
 if(!prefs.vibe) prefs.vibe='all';
 function applyPrefs(){
-  document.documentElement.dataset.theme=prefs.theme||'dark';
+  if(prefs.theme==='aurora')prefs.theme='purple';
+  if(!['light','dark','purple'].includes(prefs.theme))prefs.theme='dark';
+  document.documentElement.dataset.theme=prefs.theme;
   ['theme','language','vibe','chatSize'].forEach(k=>{if($(k))$(k).value=prefs[k]||({theme:'dark',language:'auto',vibe:'all',chatSize:'medium'}[k]);});
   document.documentElement.dataset.chatSize=prefs.chatSize||'medium';
   document.body.style.setProperty('--wallpaper-image', prefs.background ? 'url("' + prefs.background + '")' : 'url("bg.jpg")');
@@ -44,7 +48,7 @@ function setAccent(color){
   root.style.setProperty('--line', 'color-mix(in srgb, '+color+' 34%, #3a2658)');
 }
 function savePrefs(){
-  prefs={...prefs,language:$('language').value,vibe:$('vibe').value,chatSize:$('chatSize').value};
+  prefs={...prefs,theme:$('theme').value,language:$('language').value,vibe:$('vibe').value,chatSize:$('chatSize').value};
   SV('nyxelle_prefs',prefs);applyPrefs();scheduleBackup();
 }
 function readImage(file, callback){
@@ -421,7 +425,7 @@ if (SR) {
   $('mic').onclick = () => { $('mic').classList.add('on'); setSt('listen'); rec.start(); };
 } else $('mic').style.display = 'none';
 
-applyPrefs(); ['language','vibe','chatSize'].forEach(k=>$(k).onchange=savePrefs);
+applyPrefs(); ['theme','language','vibe','chatSize'].forEach(k=>$(k).onchange=savePrefs);
 function getDayGreeting(){
   const now=new Date();
   const hour=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Dhaka',hour:'2-digit',hourCycle:'h23'}).format(now));
