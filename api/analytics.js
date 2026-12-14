@@ -11,7 +11,7 @@ function safeEqual(a,b){
 async function readStore(){
   try{
     const result=await get(STORE,{access:'private'});
-    if(!result||result.statusCode!==200||!result.stream)return {days:{},messages:0,visitorDetails:{},clientAliases:{},securityEvents:[],config:{maintenance:false,announcement:''},modelUsage:{gemini:0,openai:0,errors:0,latencyTotal:0,requests:0}};
+    if(!result||result.statusCode!==200||!result.stream)return {days:{},messages:0,visitorDetails:{},clientAliases:{},securityEvents:[],config:{maintenance:false,announcement:'',geminiEnabled:true,openaiEnabled:true},moderation:{bans:{},warnings:{}},brainEvents:[],qualityEvents:[],errorEvents:[],loginHistory:[],modelUsage:{gemini:0,openai:0,errors:0,latencyTotal:0,requests:0}};
     const chunks=[];let size=0;
     for await(const chunk of result.stream){size+=chunk.length;if(size>MAX_BYTES)throw new Error('Analytics store too large.');chunks.push(Buffer.from(chunk));}
     const parsed=JSON.parse(Buffer.concat(chunks).toString('utf8'));
@@ -21,8 +21,10 @@ async function readStore(){
     if(!Array.isArray(parsed.securityEvents))parsed.securityEvents=[];
     if(!parsed.config)parsed.config={maintenance:false,announcement:''};
     if(!parsed.modelUsage)parsed.modelUsage={gemini:0,openai:0,errors:0,latencyTotal:0,requests:0};
+    if(!parsed.moderation)parsed.moderation={bans:{},warnings:{}};if(!parsed.moderation.bans)parsed.moderation.bans={};if(!parsed.moderation.warnings)parsed.moderation.warnings={};
+    for(const key of ['brainEvents','qualityEvents','errorEvents','loginHistory'])if(!Array.isArray(parsed[key]))parsed[key]=[];
     return parsed;
-  }catch(error){if(error.status===404||error.statusCode===404)return {days:{},messages:0,visitorDetails:{},clientAliases:{},securityEvents:[],config:{maintenance:false,announcement:''},modelUsage:{gemini:0,openai:0,errors:0,latencyTotal:0,requests:0}};throw error;}
+  }catch(error){if(error.status===404||error.statusCode===404)return {days:{},messages:0,visitorDetails:{},clientAliases:{},securityEvents:[],config:{maintenance:false,announcement:'',geminiEnabled:true,openaiEnabled:true},moderation:{bans:{},warnings:{}},brainEvents:[],qualityEvents:[],errorEvents:[],loginHistory:[],modelUsage:{gemini:0,openai:0,errors:0,latencyTotal:0,requests:0}};throw error;}
 }
 async function writeStore(data){
   await put(STORE,JSON.stringify(data),{access:'private',addRandomSuffix:false,allowOverwrite:true,contentType:'application/json'});
@@ -34,14 +36,14 @@ async function readConfig(fallback={}) {
     const chunks=[];
     for await(const chunk of result.stream)chunks.push(Buffer.from(chunk));
     const parsed=JSON.parse(Buffer.concat(chunks).toString('utf8'));
-    return {maintenance:!!parsed.maintenance,announcement:String(parsed.announcement||'').slice(0,240)};
+    return {maintenance:!!parsed.maintenance,announcement:String(parsed.announcement||'').slice(0,240),geminiEnabled:parsed.geminiEnabled!==false,openaiEnabled:parsed.openaiEnabled!==false};
   } catch(error) {
-    if(error.status===404||error.statusCode===404)return {maintenance:!!fallback.maintenance,announcement:String(fallback.announcement||'').slice(0,240)};
+    if(error.status===404||error.statusCode===404)return {maintenance:!!fallback.maintenance,announcement:String(fallback.announcement||'').slice(0,240),geminiEnabled:fallback.geminiEnabled!==false,openaiEnabled:fallback.openaiEnabled!==false};
     throw error;
   }
 }
 async function writeConfig(config) {
-  await put(CONFIG_STORE,JSON.stringify({maintenance:!!config.maintenance,announcement:String(config.announcement||'').slice(0,240)}),{access:'private',addRandomSuffix:false,allowOverwrite:true,contentType:'application/json'});
+  await put(CONFIG_STORE,JSON.stringify({maintenance:!!config.maintenance,announcement:String(config.announcement||'').slice(0,240),geminiEnabled:config.geminiEnabled!==false,openaiEnabled:config.openaiEnabled!==false}),{access:'private',addRandomSuffix:false,allowOverwrite:true,contentType:'application/json'});
 }
 function dayKey(date){return date.toISOString().slice(0,10);}
 function header(req,name){const value=req.headers[name];return Array.isArray(value)?value[0]:String(value||'');}
@@ -99,7 +101,7 @@ module.exports=async(req,res)=>{
       const clientId=String(body.clientId||'').slice(0,80);
       if(!/^[a-zA-Z0-9-]{12,80}$/.test(clientId))return send(res,400,{error:'Invalid analytics client.'});
       const event=String(body.event||'');
-      if(!['visit','message','leave','heartbeat','usage','api_error'].includes(event))return send(res,400,{error:'Invalid analytics event.'});
+      if(!['visit','message','leave','heartbeat','usage','api_error','quality'].includes(event))return send(res,400,{error:'Invalid analytics event.'});
       const data=await readStore();
       if(!data.days||typeof data.days!=='object')data.days={};
       if(!data.days[today])data.days[today]={visitors:[],messages:0};
@@ -147,6 +149,7 @@ module.exports=async(req,res)=>{
             deviceKey:fresh.deviceKey,referrer:fresh.referrer,firstSeen:Number(previous.firstSeen)||now,lastSeen:now,lastEvent:'visit'
           });
           data.visitorDetails[canonicalId]=previous;
+          data.loginHistory.unshift({time:now,visitorId:canonicalId,device:previous.deviceName||previous.device||'Unknown',browser:previous.browser||'Unknown',os:previous.os||'Unknown',ip:previous.ip||'Unknown',location:previous.location||'Unknown'});data.loginHistory=data.loginHistory.slice(0,300);
         }else{
           const previous=data.visitorDetails[canonicalId];
           if(previous){previous.lastSeen=now;previous.lastEvent='heartbeat';}
@@ -167,12 +170,12 @@ module.exports=async(req,res)=>{
         data.messages=(Number(data.messages)||0)+1;
       }
       if(event==='usage'){
-        const provider=String(body.provider||'').toLowerCase();
-        if(provider==='gemini'||provider==='openai')data.modelUsage[provider]=(Number(data.modelUsage[provider])||0)+1;
-        data.modelUsage.requests=(Number(data.modelUsage.requests)||0)+1;
-        data.modelUsage.latencyTotal=(Number(data.modelUsage.latencyTotal)||0)+Math.max(0,Math.min(120000,Number(body.latencyMs)||0));
+        const provider=String(body.provider||'').toLowerCase();if(provider==='gemini'||provider==='openai')data.modelUsage[provider]=(Number(data.modelUsage[provider])||0)+1;
+        data.modelUsage.requests=(Number(data.modelUsage.requests)||0)+1;data.modelUsage.latencyTotal=(Number(data.modelUsage.latencyTotal)||0)+Math.max(0,Math.min(120000,Number(body.latencyMs)||0));
+        data.brainEvents.unshift({time:Date.now(),provider:provider||'unknown',model:String(body.model||'unknown').slice(0,80),fallbackReason:String(body.fallbackReason||'').slice(0,240),latencyMs:Math.max(0,Math.min(120000,Number(body.latencyMs)||0))});data.brainEvents=data.brainEvents.slice(0,100);
       }
-      if(event==='api_error')data.modelUsage.errors=(Number(data.modelUsage.errors)||0)+1;
+      if(event==='api_error'){data.modelUsage.errors=(Number(data.modelUsage.errors)||0)+1;data.errorEvents.unshift({time:Date.now(),type:'API error',message:String(body.message||'Request failed').slice(0,240),status:Number(body.status)||0});data.errorEvents=data.errorEvents.slice(0,150);data.qualityEvents.unshift({time:Date.now(),type:'Request failed',detail:String(body.message||'API request failed').slice(0,240)});data.qualityEvents=data.qualityEvents.slice(0,100);}
+      if(event==='quality'){data.qualityEvents.unshift({time:Date.now(),type:String(body.type||'Quality signal').slice(0,60),detail:String(body.detail||'').slice(0,240)});data.qualityEvents=data.qualityEvents.slice(0,100);}
       for(const key of Object.keys(data.days).sort().slice(0,-90))delete data.days[key];
       const cutoff=Date.now()-90*86400000;
       for(const [id,record] of Object.entries(data.visitorDetails)){
@@ -196,8 +199,16 @@ module.exports=async(req,res)=>{
       const config=await readConfig({maintenance:false,announcement:''});
       if(typeof body.maintenance==='boolean')config.maintenance=body.maintenance;
       if(typeof body.announcement==='string')config.announcement=body.announcement.slice(0,240);
+      if(typeof body.geminiEnabled==='boolean')config.geminiEnabled=body.geminiEnabled;if(typeof body.openaiEnabled==='boolean')config.openaiEnabled=body.openaiEnabled;
+      if(!config.geminiEnabled&&!config.openaiEnabled)return send(res,400,{error:'At least one AI provider must remain enabled.'});
       await writeConfig(config);
       return send(res,200,{ok:true,config});
+    }
+    if(body.action==='manage'){
+      const expected=process.env.NYXELLE_ADMIN_CODE||'';if(!expected||!safeEqual(req.headers['x-admin-code'],expected))return send(res,401,{error:'Invalid admin key.'});
+      const data=await readStore();const clientId=String(body.clientId||'').slice(0,80);const action=String(body.operation||'');if(!/^[a-zA-Z0-9-]{12,80}$/.test(clientId))return send(res,400,{error:'Select a valid visitor ID.'});
+      if(action==='ban')data.moderation.bans[clientId]={time:Date.now(),reason:String(body.reason||'Admin action').slice(0,180)};else if(action==='unban')delete data.moderation.bans[clientId];else if(action==='warn')data.moderation.warnings[clientId]={time:Date.now(),message:String(body.message||'Please follow the app guidelines.').slice(0,240)};else return send(res,400,{error:'Unknown admin operation.'});
+      data.securityEvents.unshift({time:Date.now(),event:action==='ban'?'Visitor banned':action==='unban'?'Visitor unbanned':'Warning sent',visitorId:clientId,ip:'Admin action'});data.securityEvents=data.securityEvents.slice(0,200);await writeStore(data);return send(res,200,{ok:true,moderation:data.moderation});
     }
     if(body.action==='dashboard'){
       const expected=process.env.NYXELLE_ADMIN_CODE||'';
@@ -236,7 +247,7 @@ module.exports=async(req,res)=>{
       const devices=countBy(v=>v.deviceName||v.device);
       const recentSecurity=(data.securityEvents||[]).slice(0,20);
       const usage=data.modelUsage||{gemini:0,openai:0,errors:0,latencyTotal:0,requests:0};
-      return send(res,200,{totalVisitors:allVisitors.size,todayVisitors:new Set((data.days[today]?.visitors||[]).map(canonical)).size,activeVisitors7d:active.size,rangeDays:range,totalMessages:Number(data.messages)||0,daily:recent,visitors,countries,sources,devices,securityEvents:recentSecurity,modelUsage:{...usage,averageLatencyMs:usage.requests?Math.round(usage.latencyTotal/usage.requests):0},config,apiHealth:'Operational'});
+      return send(res,200,{brainEvents:(data.brainEvents||[]).slice(0,30),qualityEvents:(data.qualityEvents||[]).slice(0,30),errorEvents:(data.errorEvents||[]).slice(0,50),loginHistory:(data.loginHistory||[]).slice(0,100),moderation:data.moderation||{bans:{},warnings:{}},totalVisitors:allVisitors.size,todayVisitors:new Set((data.days[today]?.visitors||[]).map(canonical)).size,activeVisitors7d:active.size,rangeDays:range,totalMessages:Number(data.messages)||0,daily:recent,visitors,countries,sources,devices,securityEvents:recentSecurity,modelUsage:{...usage,averageLatencyMs:usage.requests?Math.round(usage.latencyTotal/usage.requests):0},config,apiHealth:'Operational'});
     }
     return send(res,400,{error:'Unknown analytics action.'});
   }catch(error){console.error('Nyxelle analytics error:',error.message);return send(res,500,{error:'Analytics service unavailable.'});}
