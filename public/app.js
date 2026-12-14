@@ -2,6 +2,8 @@ const $ = id => document.getElementById(id);
 const LS = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const SV = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 const BACKEND_URL = window.location.origin;
+const isAdminPortal=new URLSearchParams(window.location.search).get('admin')==='1';
+if(isAdminPortal){document.body.classList.add('admin-portal-mode');const portal=document.getElementById('adminPortal');if(portal)portal.hidden=false;}
 let cfg = LS('ai_cfg', { base: BACKEND_URL, token: '' });
 cfg.base = BACKEND_URL; SV('ai_cfg', cfg);
 let sessions = LS('nyxelle_sessions', []);
@@ -577,10 +579,7 @@ new ResizeObserver(()=>document.documentElement.style.setProperty('--dockh', $('
 init();
 
 
-// ?admin=1 opens a dedicated full-screen owner portal instead of the chat interface.
-const isAdminPortal=new URLSearchParams(window.location.search).get('admin')==='1';
-if(isAdminPortal){document.body.classList.add('admin-portal-mode');$('adminPortal').hidden=false;}
-
+// Admin portal mode is applied before chat initialization so the owner route always wins.
 let adminVisitorRecords=[];
 let appControls={maintenance:false,announcement:''};
 async function checkAppControls(){
