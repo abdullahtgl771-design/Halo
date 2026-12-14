@@ -1438,3 +1438,19 @@ body.chat-active .dock{grid-template-columns:auto minmax(0,1fr) auto!important;g
 #adminPortal .admin-role-permissions span{color:rgba(245,230,255,.58)}
 #adminPortal .admin-role-permissions b{color:#e8d0fa;font-size:9px}
 @media(max-width:620px){#adminPortal .admin-feature-grid{grid-template-columns:1fr}#adminPortal .admin-feature-heading h2{font-size:17px}#adminPortal .admin-cost-values strong{font-size:12px}}
+
+
+/* Admin dashboard: tidy collapsible feature groups */
+#adminPortal details.admin-feature-section{margin-top:14px;padding:0;border:1px solid rgba(225,195,255,.13);border-radius:17px;background:rgba(255,255,255,.025);overflow:hidden}
+#adminPortal details.admin-feature-section>summary.admin-feature-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:66px;margin:0;padding:14px 16px;cursor:pointer;list-style:none;user-select:none}
+#adminPortal details.admin-feature-section>summary.admin-feature-heading::-webkit-details-marker{display:none}
+#adminPortal details.admin-feature-section>summary.admin-feature-heading:after{content:"＋";flex:0 0 auto;display:grid;place-items:center;width:28px;height:28px;border:1px solid rgba(225,195,255,.18);border-radius:9px;color:#e8cafa;font-size:17px}
+#adminPortal details.admin-feature-section[open]>summary.admin-feature-heading:after{content:"−"}
+#adminPortal details.admin-feature-section>.admin-feature-grid,#adminPortal details.admin-feature-section>article{margin:0 14px 14px}
+#adminPortal details.admin-feature-section>.admin-feature-grid{padding-top:2px}
+#adminPortal details.admin-overview-details{margin-top:18px}
+#adminPortal details.admin-overview-details>.admin-insights{margin:0;padding:0 14px 14px}
+#adminPortal details.admin-overview-details>summary.admin-feature-heading{border-bottom:1px solid transparent}
+#adminPortal details.admin-overview-details[open]>summary.admin-feature-heading{border-bottom-color:rgba(225,195,255,.1)}
+#adminPortal details.admin-feature-section>summary.admin-feature-heading:focus-visible{outline:2px solid #c99bea;outline-offset:-3px}
+@media(max-width:620px){#adminPortal details.admin-feature-section>.admin-feature-grid{grid-template-columns:minmax(0,1fr)}#adminPortal details.admin-feature-section>summary.admin-feature-heading{padding:13px 12px;min-height:62px}}
