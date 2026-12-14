@@ -1507,3 +1507,58 @@ body.chat-active .dock{grid-template-columns:auto minmax(0,1fr) auto!important;g
 :root:not([data-theme="light"]) #composer{background:rgba(27,28,32,.78)!important;border-color:rgba(255,255,255,.15)!important}
 :root:not([data-theme="light"]) header{background:rgba(23,24,28,.70)!important}
 :root:not([data-theme="light"]) aside{background:rgba(23,24,28,.84)!important}
+
+/* Conversation streak card in the history drawer */
+#side .conversation-streak{
+  flex:0 0 auto;display:flex;align-items:center;gap:11px;min-height:64px;
+  padding:10px 13px;margin:0 1px 2px;border-radius:17px;
+  background:linear-gradient(115deg,rgba(125,65,174,.24),rgba(54,34,75,.34));
+  border:1px solid rgba(207,164,255,.20);
+  box-shadow:0 8px 22px rgba(5,2,12,.13);
+  backdrop-filter:blur(26px) saturate(145%);-webkit-backdrop-filter:blur(26px) saturate(145%);
+}
+#side .streak-icon{width:35px;height:35px;flex:0 0 35px;display:grid;place-items:center;border-radius:12px;background:rgba(174,105,242,.19);color:#e8caff;font-size:21px}
+#side .streak-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}
+#side .streak-copy strong{font-size:12px;font-weight:650;color:#fff}
+#side .streak-copy span{font-size:13px;font-weight:700;color:#f0d7ff}
+#side .streak-copy small{font-size:10px;line-height:1.3;color:rgba(245,230,255,.64);opacity:1}
+#side .streak-flame{font-size:20px;filter:saturate(.82)}
+/* Fix dark-theme drawer search and make history rows a restrained violet glass */
+:root[data-theme=dark] #side{background:rgba(12,13,20,.91);border-right-color:rgba(255,255,255,.10)}
+:root[data-theme=dark] #side .history-search,
+:root[data-theme=purple] #side .history-search{
+  background:rgba(75,47,99,.30)!important;border:1px solid rgba(220,190,255,.20)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.045);backdrop-filter:blur(26px) saturate(150%);
+  -webkit-backdrop-filter:blur(26px) saturate(150%);
+}
+:root[data-theme=dark] #side .history-search input,
+:root[data-theme=purple] #side .history-search input{
+  appearance:none;-webkit-appearance:none;background:transparent!important;
+  border:0!important;outline:0!important;box-shadow:none!important;color:#fff!important;
+  -webkit-text-fill-color:#fff;caret-color:#dcb5ff;
+}
+:root[data-theme=dark] #side .history-search input::placeholder,
+:root[data-theme=purple] #side .history-search input::placeholder{color:rgba(246,237,255,.58)!important;-webkit-text-fill-color:rgba(246,237,255,.58)}
+:root[data-theme=dark] #side #historylist li,
+:root[data-theme=purple] #side #historylist li{
+  background:rgba(113,79,137,.15)!important;border:1px solid rgba(220,190,255,.12)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.025);
+}
+:root[data-theme=dark] #side #historylist li .history-item,
+:root[data-theme=purple] #side #historylist li .history-item{background:rgba(255,255,255,.025);border-radius:9px}
+:root[data-theme=dark] #side .history-action,:root[data-theme=dark] #side .history-delete,
+:root[data-theme=purple] #side .history-action,:root[data-theme=purple] #side .history-delete{
+  background:rgba(255,255,255,.035);border-radius:10px;
+}
+/* Settings cards: remove square wrapper edges and keep rounded corners on the actual cards */
+#side .settings-section{overflow:visible!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+#side .settings-section-toggle{
+  width:100%;box-sizing:border-box;border:1px solid rgba(225,195,255,.17)!important;
+  border-radius:22px!important;background:rgba(34,31,43,.82)!important;
+  box-shadow:0 7px 20px rgba(0,0,0,.13),inset 0 1px 0 rgba(255,255,255,.035);
+  overflow:hidden;
+}
+#side .settings-section-content{padding:9px 7px 0!important}
+#side .settings-section-content .settings-group{border-radius:17px!important}
+:root[data-theme=dark] #side .settings-section-toggle{background:rgba(31,32,42,.88)!important;border-color:rgba(255,255,255,.11)!important}
+:root[data-theme=purple] #side .settings-section-toggle{background:rgba(43,31,55,.76)!important;border-color:rgba(225,195,255,.18)!important}
