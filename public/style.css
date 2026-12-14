@@ -1386,3 +1386,11 @@ body.custom-wallpaper .bg{
 @keyframes voiceFloat{0%,100%{transform:translateY(0);box-shadow:0 0 0 12px #ffffff0b,0 0 45px #a855f766}50%{transform:translateY(-7px);box-shadow:0 0 0 17px #ffffff08,0 0 62px #a855f799}}
 @keyframes voiceWave{from{height:7px;opacity:.55}to{height:34px;opacity:1}}
 @media(prefers-reduced-motion:reduce){.voice-avatar,.voice-wave i{animation:none!important}}
+
+/* Voice calling removed in 2.2.9: keep the composer on a simple text + attachment + send layout. */
+.dock{grid-template-columns:1fr auto auto!important;grid-template-areas:"inp inp inp" "plus . go"!important}
+body.chat-active .dock{grid-template-columns:auto minmax(0,1fr) auto!important;grid-template-areas:"plus inp go"!important}
+#attach{grid-area:plus!important}
+#send{grid-area:go!important}
+@media(max-width:800px){body.chat-active #composer,body.chat-active .dock{grid-template-columns:38px minmax(0,1fr) 38px!important;grid-template-areas:"plus inp go"!important}}
+@media(max-width:370px){body.chat-active #composer,body.chat-active .dock{grid-template-columns:34px minmax(0,1fr) 38px!important;grid-template-areas:"plus inp go"!important}}
