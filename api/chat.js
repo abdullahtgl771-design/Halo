@@ -1,4 +1,5 @@
 const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
+const { get } = require('@vercel/blob');
 const API = 'https://generativelanguage.googleapis.com/v1beta/models/' + MODEL;
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -8,6 +9,12 @@ module.exports = async (req, res) => {
   if (req.method !== 'POST') { res.statusCode = 405; return res.end(JSON.stringify({ error: 'Method not allowed' })); }
   const key = process.env.GEMINI_API_KEY;
   try {
+    // Enforce maintenance mode on the server, not only in the browser UI.
+    try {
+      const stored = await get('nyxelle-analytics/usage.json',{access:'private'});
+      if(stored?.stream){const chunks=[];for await(const chunk of stored.stream)chunks.push(Buffer.from(chunk));const settings=JSON.parse(Buffer.concat(chunks).toString('utf8')).config||{};if(settings.maintenance){res.statusCode=503;res.setHeader('Content-Type','application/json; charset=utf-8');return res.end(JSON.stringify({error:'Nyxelle is temporarily under maintenance. Please try again later.'}));}}
+    } catch(error) { if(error.status!==404&&error.statusCode!==404) console.error('Maintenance check unavailable:',error.message); }
+
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
     const history = Array.isArray(body.history) ? body.history.slice(-20) : [];
     // Convert the app's compact attachment envelope into Gemini multimodal parts.
