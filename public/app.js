@@ -29,6 +29,7 @@ if(prefs.theme==='aurora')prefs.theme='purple';
 if(!['light','dark','purple'].includes(prefs.theme))prefs.theme='purple';
 if(!['small','medium','large'].includes(prefs.chatSize)) prefs.chatSize='medium';
 if(!prefs.vibe) prefs.vibe='all';
+renderConversationStreak();
 function applyPrefs(){
   if(prefs.theme==='aurora')prefs.theme='purple';
   if(!['light','dark','purple'].includes(prefs.theme))prefs.theme='purple';
@@ -168,6 +169,25 @@ function renderHistory() {
     del.onclick = e => { e.stopPropagation(); sessions = sessions.filter(s => s.id !== session.id); SV('nyxelle_sessions', sessions); scheduleBackup(); renderHistory(); };
     li.append(open, rename, del); list.appendChild(li);
   });
+}
+function recordConversationStreak(){
+  const today=new Date().toLocaleDateString('en-CA');
+  const data=LS('nyxelle_conversation_streak',{lastDate:'',current:0,best:0});
+  if(data.lastDate===today)return data;
+  const yesterday=new Date(Date.now()-86400000).toLocaleDateString('en-CA');
+  data.current=data.lastDate===yesterday?(Number(data.current)||0)+1:1;
+  data.best=Math.max(Number(data.best)||0,data.current);data.lastDate=today;
+  SV('nyxelle_conversation_streak',data);
+  if($('streakCount'))$('streakCount').textContent=data.current+' day'+(data.current===1?'':'s')+' streak';
+  if($('streakBest'))$('streakBest').textContent='Best: '+data.best+' day'+(data.best===1?'':'s');
+  return data;
+}
+function renderConversationStreak(){
+  const data=LS('nyxelle_conversation_streak',{lastDate:'',current:0,best:0});
+  const today=new Date().toLocaleDateString('en-CA'),yesterday=new Date(Date.now()-86400000).toLocaleDateString('en-CA');
+  const current=data.lastDate===today||data.lastDate===yesterday?(Number(data.current)||0):0;
+  if($('streakCount'))$('streakCount').textContent=current+' day'+(current===1?'':'s')+' streak';
+  if($('streakBest'))$('streakBest').textContent='Best: '+(Number(data.best)||0)+' day'+((Number(data.best)||0)===1?'':'s');
 }
 function renderChat() {
   chat.innerHTML = '';
@@ -390,7 +410,7 @@ async function ask() {
   const text = input.value.trim(); if ((!text && !pendingAttachment) || busy) return;
   chatStarted=true; document.body.classList.add('chat-active');
   if(!history.length) chat.innerHTML='';
-  input.value = ''; const shownText=text || ('Please analyze this file: '+pendingAttachment.name); const attached=pendingAttachment; add(shownText, 'user', attached?.name, attached?.previewUrl ? {url:attached.previewUrl,mimeType:attached.mimeType} : null); const userParts=[{text:shownText}]; if(attached?.text) userParts[0].text+='\\n\\nAttached file ('+attached.name+') contents:\\n'+attached.text; else if(attached) userParts.push({fileAttachment:attached}); history.push({ role: 'user', parts: userParts }); pendingAttachment=null; renderPendingAttachment();
+  input.value = ''; const shownText=text || ('Please analyze this file: '+pendingAttachment.name); const attached=pendingAttachment; recordConversationStreak(); add(shownText, 'user', attached?.name, attached?.previewUrl ? {url:attached.previewUrl,mimeType:attached.mimeType} : null); const userParts=[{text:shownText}]; if(attached?.text) userParts[0].text+='\\n\\nAttached file ('+attached.name+') contents:\\n'+attached.text; else if(attached) userParts.push({fileAttachment:attached}); history.push({ role: 'user', parts: userParts }); pendingAttachment=null; renderPendingAttachment();
   const d = add('', 'bot typing-message'); d.innerHTML = '<div class="typing" role="status" aria-label="Nyxelle is typing"><span></span><span></span><span></span></div>'; setSt('think'); busy = true; let full = ''; $('send').disabled = true;
   try {
     const clock = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Dhaka',dateStyle:'full',timeStyle:'medium'}).format(new Date());
