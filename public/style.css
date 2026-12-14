@@ -950,3 +950,5 @@ body.admin-portal-mode #app{display:none!important}
 .app-notice{position:fixed;z-index:9000;top:env(safe-area-inset-top,10px);left:50%;transform:translateX(-50%);width:min(92vw,620px);padding:12px 16px;border:1px solid rgba(225,195,255,.24);border-radius:14px;background:rgba(30,17,43,.94);color:#fff;text-align:center;font-size:12px;backdrop-filter:blur(18px);box-shadow:0 12px 36px rgba(0,0,0,.28)}
 .app-notice.maintenance{border-color:rgba(255,183,120,.4);background:rgba(60,34,25,.96)}
 @media(max-width:600px){.admin-insights{grid-template-columns:1fr}}
+
+.admin-range-tools{display:flex;align-items:center;gap:8px}.admin-range-tools select{min-height:40px;padding:8px 10px;border:1px solid rgba(225,195,255,.18);border-radius:11px;background:#1a1028;color:#fff;font:inherit;font-size:12px}
