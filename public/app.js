@@ -385,6 +385,7 @@ function buildCrossChatMemory(){
 
 async function ask() {
   const text = input.value.trim(); if ((!text && !pendingAttachment) || busy) return;
+  let voiceReply = null;
   chatStarted=true; document.body.classList.add('chat-active');
   if(!history.length) chat.innerHTML='';
   input.value = ''; const shownText=text || ('Please analyze this file: '+pendingAttachment.name); const attached=pendingAttachment; add(shownText, 'user', attached?.name, attached?.previewUrl ? {url:attached.previewUrl,mimeType:attached.mimeType} : null); const userParts=[{text:shownText}]; if(attached?.text) userParts[0].text+='\\n\\nAttached file ('+attached.name+') contents:\\n'+attached.text; else if(attached) userParts.push({fileAttachment:attached}); history.push({ role: 'user', parts: userParts }); pendingAttachment=null; renderPendingAttachment();
@@ -411,11 +412,12 @@ async function ask() {
     if (!full) { full = 'Hmm, reply ta asheni. Arekbar try korbe? 🥺'; d.classList.remove('typing-message'); d.textContent = full; }
     history.push({ role: 'model', parts: [{ text: full }] }); history=history.map(item=>({...item,parts:(item.parts||[]).map(part=>part.fileAttachment?{fileReference:{name:part.fileAttachment.name,mimeType:part.fileAttachment.mimeType}}:part)})); SV('ai_history', history); archiveCurrent(); renderHistory();
     setSt('idle');
-    if(voiceCallActive)speak(full,()=>{if(voiceCallActive&&!voiceMuted)startCallListening();});
+    voiceReply = full;
   } catch (e) { d.remove(); history.pop(); add('Error: ' + e.message, 'err'); setSt('idle'); if(voiceCallActive)$('voiceStatus').textContent='Something went wrong. Try speaking again.'; }
   busy = false; $('send').disabled = false;
+  if(voiceCallActive && voiceReply) speak(voiceReply,()=>{if(voiceCallActive&&!voiceMuted)startCallListening();});
 }
-let voiceCallActive=false,voiceMuted=false,callRecognition=null,callRestartTimer=null;
+let voiceCallActive=false,voiceMuted=false,callRecognition=null,callRestartTimer=null,callMicBlocked=false;
 function chooseNyxelleVoice(){
   const voices=window.speechSynthesis?.getVoices?.()||[];
   const bn=voices.filter(v=>/^bn(-|_)/i.test(v.lang));
@@ -438,25 +440,48 @@ function updateVoiceAvatar(){
   avatar.classList.toggle('has-photo',source.classList.contains('has-profile'));
 }
 function startCallListening(){
-  if(!voiceCallActive||voiceMuted||busy||!callRecognition)return;
-  try{$('voiceStatus').textContent='Listening…';$('voiceWave').classList.add('listening');$('mic').classList.add('on');callRecognition.start();}
-  catch(e){}
+  if(!voiceCallActive||voiceMuted||busy||!callRecognition||callMicBlocked)return;
+  try{
+    $('voiceStatus').textContent='Listening…';$('voiceWave').classList.add('listening');$('mic').classList.add('on');
+    if('speechSynthesis'in window)speechSynthesis.resume();
+    callRecognition.start();
+  }catch(e){$('voiceStatus').textContent='Microphone is starting…';}
 }
 function endVoiceCall(){
   voiceCallActive=false;clearTimeout(callRestartTimer);try{callRecognition?.stop();}catch(e){}
   if('speechSynthesis'in window)speechSynthesis.cancel();
   $('voiceCall').hidden=true;$('mic').classList.remove('on');$('voiceWave').classList.remove('listening','speaking');setSt('idle');
 }
-function startVoiceCall(){
-  if(!callRecognition){$('voiceCall').hidden=false;$('voiceStatus').textContent='Voice calling is not supported in this browser.';return;}
-  voiceCallActive=true;voiceMuted=false;$('voiceMute').classList.remove('muted');$('voiceCall').hidden=false;updateVoiceAvatar();startCallListening();
+async function startVoiceCall(){
+  if(!callRecognition){$('voiceCall').hidden=false;$('voiceStatus').textContent='Voice recognition is not supported in this browser. Try Chrome.';return;}
+  voiceCallActive=true;voiceMuted=false;callMicBlocked=false;$('voiceMute').classList.remove('muted');$('voiceCall').hidden=false;updateVoiceAvatar();
+  try{
+    if(!navigator.mediaDevices?.getUserMedia)throw new Error('Microphone permission is unavailable in this browser.');
+    const permissionStream=await navigator.mediaDevices.getUserMedia({audio:true});
+    permissionStream.getTracks().forEach(track=>track.stop());
+    if(voiceCallActive)startCallListening();
+  }catch(error){
+    if(!voiceCallActive)return;
+    callMicBlocked=true;
+    $('voiceStatus').textContent=error.name==='NotAllowedError'?'Microphone blocked. Allow it in browser site settings, then tap the mic again.':'Could not access microphone. Check browser permissions.';
+  }
 }
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(SR){
   callRecognition=new SR();callRecognition.lang='bn-BD';callRecognition.continuous=false;callRecognition.interimResults=false;callRecognition.maxAlternatives=1;
+  callRecognition.onstart=()=>{if(voiceCallActive)$('voiceStatus').textContent='Listening…';};
   callRecognition.onresult=e=>{const heard=e.results?.[0]?.[0]?.transcript||'';if(!heard.trim())return;$('voiceStatus').textContent='Nyxelle is thinking…';$('voiceWave').classList.remove('listening');input.value=heard;ask();};
-  callRecognition.onerror=e=>{if(voiceCallActive)$('voiceStatus').textContent=e.error==='not-allowed'?'Allow microphone access to talk.':'Could not hear you. Try again…';};
-  callRecognition.onend=()=>{$('mic').classList.remove('on');$('voiceWave')?.classList.remove('listening');if(voiceCallActive&&!voiceMuted&&!busy&&(!('speechSynthesis'in window)||!speechSynthesis.speaking))callRestartTimer=setTimeout(startCallListening,650);};
+  callRecognition.onerror=e=>{
+    if(!voiceCallActive)return;
+    if(e.error==='not-allowed'||e.error==='service-not-allowed'){callMicBlocked=true;$('voiceStatus').textContent='Microphone blocked. Check browser site permissions.';}
+    else if(e.error==='audio-capture')$('voiceStatus').textContent='No working microphone found.';
+    else if(e.error==='network')$('voiceStatus').textContent='Speech recognition network error. Check internet.';
+    else $('voiceStatus').textContent='Could not hear you. Try speaking again…';
+  };
+  callRecognition.onend=()=>{
+    $('mic').classList.remove('on');$('voiceWave')?.classList.remove('listening');
+    if(voiceCallActive&&!voiceMuted&&!callMicBlocked&&!busy&&(!('speechSynthesis'in window)||!speechSynthesis.speaking))callRestartTimer=setTimeout(startCallListening,700);
+  };
   $('mic').onclick=()=>voiceCallActive?endVoiceCall():startVoiceCall();
 }else $('mic').onclick=()=>{ $('voiceCall').hidden=false;$('voiceStatus').textContent='Voice calling is not supported in this browser.'; };
 $('voiceClose').onclick=endVoiceCall;$('voiceEnd').onclick=endVoiceCall;
