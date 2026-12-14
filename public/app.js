@@ -3,7 +3,15 @@ const LS = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } 
 const SV = (k, v) => localStorage.setItem(k, JSON.stringify(v));
 const BACKEND_URL = window.location.origin;
 const isAdminPortal=new URLSearchParams(window.location.search).get('admin')==='1';
-if(isAdminPortal){document.body.classList.add('admin-portal-mode');const portal=document.getElementById('adminPortal');if(portal)portal.hidden=false;}
+if(isAdminPortal){
+  document.body.classList.add('admin-portal-mode');
+  const portal=document.getElementById('adminPortal');if(portal)portal.hidden=false;
+  const login=document.getElementById('adminLogin');
+  if(login)login.addEventListener('click',()=>loadAdminAnalytics());
+  const keyInput=document.getElementById('adminCode');
+  if(keyInput)keyInput.addEventListener('keydown',event=>{if(event.key==='Enter')loadAdminAnalytics();});
+  window.addEventListener('error',event=>{const status=document.getElementById('adminStatus');if(status&&status.textContent==='Dashboard is locked.')status.textContent='Admin page error: '+(event.message||'Please refresh and try again.');});
+}
 let cfg = LS('ai_cfg', { base: BACKEND_URL, token: '' });
 cfg.base = BACKEND_URL; SV('ai_cfg', cfg);
 let sessions = LS('nyxelle_sessions', []);
@@ -698,7 +706,7 @@ async function loadAdminAnalytics(){
   }catch(error){$('adminMetrics').hidden=true;$('adminStatus').textContent=error.message||'Could not load analytics.';}
   finally{$('adminLogin').disabled=false;}
 }
-$('adminLogin').onclick=loadAdminAnalytics;
+// Admin login click is bound before chat initialization.
 $('adminRefresh').onclick=loadAdminAnalytics;
 $('adminCode').addEventListener('keydown',e=>{if(e.key==='Enter')loadAdminAnalytics();});
 $('visitorSearch').addEventListener('input',renderAdminVisitors);
