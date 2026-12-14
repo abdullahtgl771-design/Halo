@@ -1394,3 +1394,47 @@ body.chat-active .dock{grid-template-columns:auto minmax(0,1fr) auto!important;g
 #send{grid-area:go!important}
 @media(max-width:800px){body.chat-active #composer,body.chat-active .dock{grid-template-columns:38px minmax(0,1fr) 38px!important;grid-template-areas:"plus inp go"!important}}
 @media(max-width:370px){body.chat-active #composer,body.chat-active .dock{grid-template-columns:34px minmax(0,1fr) 38px!important;grid-template-areas:"plus inp go"!important}}
+
+
+/* Admin-only 2.3.2 feature sections and refreshed login card. */
+#adminPortal .admin-portal-shell{width:min(100%,980px)}
+#adminPortal .admin-portal-login{position:relative;overflow:hidden;border:1px solid rgba(220,180,255,.24);background:radial-gradient(circle at 85% 0%,rgba(173,110,220,.18),transparent 42%),linear-gradient(145deg,rgba(38,23,55,.96),rgba(17,10,27,.96));box-shadow:0 28px 90px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.08)}
+#adminPortal .admin-lock-icon{width:58px;height:58px;border-radius:19px;background:linear-gradient(145deg,rgba(190,140,235,.28),rgba(120,70,160,.12));box-shadow:0 8px 28px rgba(150,90,205,.18);font-size:28px}
+#adminPortal .admin-portal-login h2{font-size:25px;letter-spacing:-.03em}
+#adminPortal .admin-portal-login button{background:linear-gradient(110deg,#bd85e8,#8150b3);box-shadow:0 8px 22px rgba(133,78,176,.24);transition:transform .18s,filter .18s}
+#adminPortal .admin-portal-login button:hover{filter:brightness(1.1);transform:translateY(-1px)}
+#adminPortal .admin-portal-login button:disabled{opacity:.6;transform:none}
+#adminPortal .admin-portal-login[hidden]{display:none!important}
+#adminPortal .admin-feature-section{margin-top:28px;padding-top:22px;border-top:1px solid rgba(235,210,255,.12)}
+#adminPortal .admin-feature-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+#adminPortal .admin-feature-heading h2{margin:0;font-size:19px}
+#adminPortal .admin-feature-heading p{margin:5px 0 0;color:rgba(245,230,255,.56);font-size:11px;line-height:1.5}
+#adminPortal .admin-section-tag{flex:0 0 auto;padding:6px 9px;border:1px solid rgba(205,165,240,.2);border-radius:20px;color:#d9b5f5;font-size:8px;letter-spacing:.12em}
+#adminPortal .admin-feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#adminPortal .admin-feature-card{min-width:0;padding:16px;border:1px solid rgba(225,195,255,.14);border-radius:16px;background:linear-gradient(145deg,rgba(155,100,190,.09),rgba(255,255,255,.025))}
+#adminPortal .admin-feature-card h3{margin:0 0 7px;color:#f3dcff;font-size:14px}
+#adminPortal .admin-feature-card>p{margin:0 0 12px;color:rgba(245,230,255,.55);font-size:10px;line-height:1.55}
+#adminPortal .admin-event-list{display:grid;gap:7px;max-height:260px;overflow:auto}
+#adminPortal .admin-event-item{display:grid;gap:3px;padding:9px 10px;border:1px solid rgba(225,195,255,.09);border-radius:10px;background:rgba(0,0,0,.12)}
+#adminPortal .admin-event-item strong{font-size:10px;color:#f4e9ff;overflow-wrap:anywhere}
+#adminPortal .admin-event-item small{font-size:9px;color:rgba(245,230,255,.48);line-height:1.45;overflow-wrap:anywhere}
+#adminPortal .admin-empty{font-size:10px;color:rgba(245,230,255,.42);padding:8px 0}
+#adminPortal .admin-cost-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#adminPortal .admin-cost-values>div{display:grid;gap:6px;padding:10px 8px;border-radius:10px;background:rgba(255,255,255,.045)}
+#adminPortal .admin-cost-values small{font-size:8px;color:rgba(245,230,255,.5)}
+#adminPortal .admin-cost-values strong{font-size:13px;color:#f3dcff;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#adminPortal .admin-feature-note{display:block;margin-top:10px;color:rgba(245,230,255,.4);font-size:9px;line-height:1.5}
+#adminPortal .admin-feature-card label{display:block;margin:9px 0 5px;color:rgba(245,230,255,.7);font-size:10px}
+#adminPortal .admin-feature-input{width:100%;min-height:40px;padding:9px 10px;border:1px solid rgba(225,195,255,.17);border-radius:10px;background:rgba(8,5,14,.65);color:#fff;font:inherit;font-size:11px}
+#adminPortal .admin-action-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+#adminPortal .admin-action-button{min-height:38px;padding:8px 11px;border:1px solid rgba(205,165,240,.2);border-radius:10px;background:linear-gradient(135deg,#9259bc,#69418d);color:#fff;font:inherit;font-size:10px;font-weight:650}
+#adminPortal .admin-action-button.secondary{background:rgba(255,255,255,.07)}
+#adminPortal .admin-action-button.danger{background:rgba(184,65,82,.22);border-color:rgba(255,130,145,.25)}
+#adminPortal #providerStatus,#adminPortal #moderationStatus{display:block;margin-top:8px;color:rgba(245,230,255,.58);font-size:9px}
+#adminPortal .admin-role-owner{display:flex;align-items:center;gap:9px;margin:8px 0 12px}
+#adminPortal .admin-role-owner strong{padding:6px 9px;border-radius:8px;background:rgba(173,110,220,.2);color:#e5c5ff;font-size:9px;letter-spacing:.1em}
+#adminPortal .admin-role-owner span{font-size:10px;color:rgba(245,230,255,.65)}
+#adminPortal .admin-role-permissions{display:grid;grid-template-columns:1fr auto;gap:8px;font-size:10px}
+#adminPortal .admin-role-permissions span{color:rgba(245,230,255,.58)}
+#adminPortal .admin-role-permissions b{color:#e8d0fa;font-size:9px}
+@media(max-width:620px){#adminPortal .admin-feature-grid{grid-template-columns:1fr}#adminPortal .admin-feature-heading h2{font-size:17px}#adminPortal .admin-cost-values strong{font-size:12px}}
