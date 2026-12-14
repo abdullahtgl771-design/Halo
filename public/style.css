@@ -1354,3 +1354,18 @@ body.admin-portal-mode #app{display:none!important}
   background:rgba(150,116,173,.15)!important;
   color:#694b81!important;
 }
+
+
+/* Keep user wallpaper visible regardless of the selected theme. */
+body.custom-wallpaper .bg{
+  background-image:linear-gradient(rgba(20,8,34,.34),rgba(20,8,34,.48)),var(--wallpaper-image)!important;
+  background-position:center!important;background-size:cover!important;background-repeat:no-repeat!important;
+}
+:root[data-theme="light"] body.custom-wallpaper .bg{background-image:linear-gradient(rgba(232,225,237,.34),rgba(222,214,232,.48)),var(--wallpaper-image)!important}
+:root[data-theme="dark"] body.custom-wallpaper .bg{background-image:linear-gradient(rgba(8,8,10,.38),rgba(8,8,10,.56)),var(--wallpaper-image)!important}
+:root[data-theme="purple"] body.custom-wallpaper .bg{background-image:linear-gradient(rgba(24,8,42,.30),rgba(24,8,42,.48)),var(--wallpaper-image)!important}
+.personalize-divider{height:1px;background:var(--line,rgba(130,100,160,.22));margin:12px 0}
+.personalize-actions button{border:1px solid var(--line,rgba(130,100,160,.24));border-radius:13px;background:rgba(145,105,180,.14);color:var(--txt,inherit);font:inherit;cursor:pointer}
+:root[data-theme="light"] .personalize-actions button{background:rgba(135,99,160,.12);color:#34283d}
+:root[data-theme="dark"] .personalize-actions button{background:rgba(255,255,255,.07);color:#f4f4f5}
+:root[data-theme="purple"] .personalize-actions button{background:rgba(150,95,205,.16);color:var(--txt,#f4efff)}
