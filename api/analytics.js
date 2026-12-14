@@ -10,12 +10,16 @@ function safeEqual(a,b){
 async function readStore(){
   try{
     const result=await get(STORE,{access:'private'});
-    if(!result||result.statusCode!==200||!result.stream)return {days:{},messages:0,visitorDetails:{}};
+    if(!result||result.statusCode!==200||!result.stream)return {days:{},messages:0,visitorDetails:{},clientAliases:{},securityEvents:[],config:{maintenance:false,announcement:''},modelUsage:{gemini:0,openai:0,errors:0,latencyTotal:0,requests:0}};
     const chunks=[];let size=0;
     for await(const chunk of result.stream){size+=chunk.length;if(size>MAX_BYTES)throw new Error('Analytics store too large.');chunks.push(Buffer.from(chunk));}
     const parsed=JSON.parse(Buffer.concat(chunks).toString('utf8'));
     if(!parsed.days)parsed.days={};
     if(!parsed.visitorDetails)parsed.visitorDetails={};
+    if(!parsed.clientAliases)parsed.clientAliases={};
+    if(!Array.isArray(parsed.securityEvents))parsed.securityEvents=[];
+    if(!parsed.config)parsed.config={maintenance:false,announcement:''};
+    if(!parsed.modelUsage)parsed.modelUsage={gemini:0,openai:0,errors:0,latencyTotal:0,requests:0};
     return parsed;
   }catch(error){if(error.status===404||error.statusCode===404)return {days:{},messages:0,visitorDetails:{}};throw error;}
 }
@@ -51,12 +55,15 @@ function requestDetails(req,body,now){
   const city=decodeHeader(header(req,'x-vercel-ip-city'));
   const location=[city,region,country].filter((v,i,a)=>v&&v!=='Unknown'&&a.indexOf(v)===i).join(', ')||'Unknown';
   const referrer=String(body.referrer||'').slice(0,300);
+  const screen=String(body.screen||'Unknown').slice(0,40);
+  const timezone=String(body.timezone||'Unknown').slice(0,80);
+  const deviceKey=crypto.createHash('sha256').update([ip,ua,screen,timezone].join('|')).digest('hex').slice(0,24);
   return {
     ip, country, region:region||'Unknown', city:city||'Unknown', location,
     ...agent, userAgent:ua.slice(0,300),
-    screen:String(body.screen||'Unknown').slice(0,40),
+    screen,
     language:String(body.language||header(req,'accept-language').split(',')[0]||'Unknown').slice(0,40),
-    timezone:String(body.timezone||'Unknown').slice(0,80),
+    timezone,deviceKey,
     referrer:referrer||'Direct / unknown',
     firstSeen:now,lastSeen:now,visitCount:0,pageViews:0,totalDurationSeconds:0,
     sessions:[],lastSessionId:'',lastEvent:'visit'
@@ -75,17 +82,27 @@ module.exports=async(req,res)=>{
       const clientId=String(body.clientId||'').slice(0,80);
       if(!/^[a-zA-Z0-9-]{12,80}$/.test(clientId))return send(res,400,{error:'Invalid analytics client.'});
       const event=String(body.event||'');
-      if(!['visit','message','leave','heartbeat'].includes(event))return send(res,400,{error:'Invalid analytics event.'});
+      if(!['visit','message','leave','heartbeat','usage','api_error'].includes(event))return send(res,400,{error:'Invalid analytics event.'});
       const data=await readStore();
       if(!data.days||typeof data.days!=='object')data.days={};
       if(!data.days[today])data.days[today]={visitors:[],messages:0};
       const day=data.days[today];
       if(!Array.isArray(day.visitors))day.visitors=[];
       if(event==='visit'||event==='heartbeat'){
-        if(!day.visitors.includes(clientId))day.visitors.push(clientId);
         const now=Date.now();
-        const previous=data.visitorDetails[clientId]||requestDetails(req,body,now);
+        let canonicalId=data.clientAliases[clientId]||clientId;
         if(event==='visit'){
+          const fresh=requestDetails(req,body,now);
+          // Merge repeat browser profiles only when IP, full user-agent, screen and timezone all match.
+          // This is an approximate device grouping, not proof of a unique physical device.
+          for(const [id,record] of Object.entries(data.visitorDetails)){
+            if(!record.deviceKey&&record.ip&&record.userAgent){
+              record.deviceKey=crypto.createHash('sha256').update([record.ip,record.userAgent,record.screen||'Unknown',record.timezone||'Unknown'].join('|')).digest('hex').slice(0,24);
+            }
+            if(record.deviceKey===fresh.deviceKey){canonicalId=id;break;}
+          }
+          data.clientAliases[clientId]=canonicalId;
+          const previous=data.visitorDetails[canonicalId]||fresh;
           previous.visitCount=(Number(previous.visitCount)||0)+1;
           previous.pageViews=(Number(previous.pageViews)||0)+1;
           const sid=String(body.sessionId||'').slice(0,80);
@@ -95,18 +112,22 @@ module.exports=async(req,res)=>{
             if(!previous.sessions.includes(sid))previous.sessions.push(sid);
             previous.sessions=previous.sessions.slice(-50);
           }
-          const fresh=requestDetails(req,body,now);
           Object.assign(previous,{
             ip:fresh.ip,country:fresh.country,region:fresh.region,city:fresh.city,location:fresh.location,
             browser:fresh.browser,os:fresh.os,device:fresh.device,deviceName:fresh.deviceName,
             userAgent:fresh.userAgent,screen:fresh.screen,language:fresh.language,timezone:fresh.timezone,
-            referrer:fresh.referrer,firstSeen:Number(previous.firstSeen)||now,lastSeen:now,lastEvent:'visit'
+            deviceKey:fresh.deviceKey,referrer:fresh.referrer,firstSeen:Number(previous.firstSeen)||now,lastSeen:now,lastEvent:'visit'
           });
-        }else{previous.lastSeen=now;previous.lastEvent='heartbeat';}
-        data.visitorDetails[clientId]=previous;
+          data.visitorDetails[canonicalId]=previous;
+        }else{
+          const previous=data.visitorDetails[canonicalId];
+          if(previous){previous.lastSeen=now;previous.lastEvent='heartbeat';}
+        }
+        if(!day.visitors.includes(canonicalId))day.visitors.push(canonicalId);
       }
       if(event==='leave'){
-        const record=data.visitorDetails[clientId];
+        const canonicalId=data.clientAliases[clientId]||clientId;
+        const record=data.visitorDetails[canonicalId];
         if(record){
           const duration=Math.max(0,Math.min(43200,Number(body.durationSeconds)||0));
           record.totalDurationSeconds=(Number(record.totalDurationSeconds)||0)+duration;
@@ -117,6 +138,13 @@ module.exports=async(req,res)=>{
         day.messages=(Number(day.messages)||0)+1;
         data.messages=(Number(data.messages)||0)+1;
       }
+      if(event==='usage'){
+        const provider=String(body.provider||'').toLowerCase();
+        if(provider==='gemini'||provider==='openai')data.modelUsage[provider]=(Number(data.modelUsage[provider])||0)+1;
+        data.modelUsage.requests=(Number(data.modelUsage.requests)||0)+1;
+        data.modelUsage.latencyTotal=(Number(data.modelUsage.latencyTotal)||0)+Math.max(0,Math.min(120000,Number(body.latencyMs)||0));
+      }
+      if(event==='api_error')data.modelUsage.errors=(Number(data.modelUsage.errors)||0)+1;
       for(const key of Object.keys(data.days).sort().slice(0,-90))delete data.days[key];
       const cutoff=Date.now()-90*86400000;
       for(const [id,record] of Object.entries(data.visitorDetails)){
@@ -129,10 +157,33 @@ module.exports=async(req,res)=>{
       }
       await writeStore(data);return send(res,200,{ok:true});
     }
-    if(body.action==='dashboard'){
+    if(body.action==='status'){
+      const data=await readStore();
+      return send(res,200,{maintenance:!!data.config?.maintenance,announcement:String(data.config?.announcement||'').slice(0,240)});
+    }
+    if(body.action==='control'){
       const expected=process.env.NYXELLE_ADMIN_CODE||'';
       if(!expected||!safeEqual(req.headers['x-admin-code'],expected))return send(res,401,{error:'Invalid admin key.'});
       const data=await readStore();
+      if(typeof body.maintenance==='boolean')data.config.maintenance=body.maintenance;
+      if(typeof body.announcement==='string')data.config.announcement=body.announcement.slice(0,240);
+      data.securityEvents.unshift({time:Date.now(),event:'Admin settings updated',ip:header(req,'x-forwarded-for').split(',')[0].trim()||'Unknown'});
+      data.securityEvents=data.securityEvents.slice(0,200);
+      await writeStore(data);return send(res,200,{ok:true,config:data.config});
+    }
+    if(body.action==='dashboard'){
+      const expected=process.env.NYXELLE_ADMIN_CODE||'';
+      if(!expected||!safeEqual(req.headers['x-admin-code'],expected)){
+        const failed=await readStore();
+        failed.securityEvents.unshift({time:Date.now(),event:'Failed admin login',ip:header(req,'x-forwarded-for').split(',')[0].trim()||'Unknown'});
+        failed.securityEvents=failed.securityEvents.slice(0,200);
+        await writeStore(failed);
+        return send(res,401,{error:'Invalid admin key.'});
+      }
+      const data=await readStore();
+      data.securityEvents.unshift({time:Date.now(),event:'Admin dashboard login',ip:header(req,'x-forwarded-for').split(',')[0].trim()||'Unknown'});
+      data.securityEvents=data.securityEvents.slice(0,200);
+      await writeStore(data);
       const keys=Object.keys(data.days||{}).sort();
       const allVisitors=new Set();const active=new Set();
       const cutoff=Date.now()-7*86400000;
@@ -147,7 +198,13 @@ module.exports=async(req,res)=>{
       const visitors=Object.entries(data.visitorDetails||{}).map(([id,v])=>({
         visitorId:id,...v,isOnline:Number(v.lastSeen||0)>Date.now()-5*60*1000
       })).sort((a,b)=>(Number(b.lastSeen)||0)-(Number(a.lastSeen)||0)).slice(0,500);
-      return send(res,200,{totalVisitors:allVisitors.size,todayVisitors:(data.days[today]?.visitors||[]).length,activeVisitors7d:active.size,totalMessages:Number(data.messages)||0,daily:recent,visitors});
+      const countBy=(keyFn)=>{const counts={};visitors.forEach(v=>{const k=keyFn(v)||'Unknown';counts[k]=(counts[k]||0)+1;});return Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([label,count])=>({label,count}));};
+      const countries=countBy(v=>v.country);
+      const sources=countBy(v=>{try{return new URL(v.referrer).hostname.replace(/^www\\./,'');}catch{return v.referrer==='Direct / unknown'?'Direct':v.referrer;}});
+      const devices=countBy(v=>v.deviceName||v.device);
+      const recentSecurity=(data.securityEvents||[]).slice(0,20);
+      const usage=data.modelUsage||{gemini:0,openai:0,errors:0,latencyTotal:0,requests:0};
+      return send(res,200,{totalVisitors:allVisitors.size,todayVisitors:(data.days[today]?.visitors||[]).length,activeVisitors7d:active.size,totalMessages:Number(data.messages)||0,daily:recent,visitors,countries,sources,devices,securityEvents:recentSecurity,modelUsage:{...usage,averageLatencyMs:usage.requests?Math.round(usage.latencyTotal/usage.requests):0},config:data.config||{maintenance:false,announcement:''},apiHealth:'Operational'});
     }
     return send(res,400,{error:'Unknown analytics action.'});
   }catch(error){console.error('Nyxelle analytics error:',error.message);return send(res,500,{error:'Analytics service unavailable.'});}
