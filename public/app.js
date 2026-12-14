@@ -7,6 +7,7 @@ const BACKEND_URL = window.location.origin;
 const isAdminPortal=new URLSearchParams(window.location.search).get('admin')==='1';
 // Admin dashboard state must exist before any startup callbacks can reference it.
 let adminVisitorRecords=[];
+let adminSelectedVisitorId='';
 let appControls={maintenance:false,announcement:''};
 if(isAdminPortal){
   document.body.classList.add('admin-portal-mode');
@@ -396,10 +397,11 @@ async function ask() {
         const dayGreeting=history.length===1?getDayGreeting():'';
     if(appControls.maintenance)throw new Error('Nyxelle is temporarily under maintenance. Please try again later.');
     const requestStarted=Date.now();
-    const r = await api('/api/chat', { method: 'POST', body: JSON.stringify({ history: getSafeRequestHistory(history.slice(-20)), preferences: prefs, memory: buildCrossChatMemory(), personalContext:{clock,timezone:'Asia/Dhaka',dayGreeting} }) });
-    if (!r.ok) {trackNyxelle('api_error');throw new Error((await r.json().catch(() => ({}))).error || 'HTTP ' + r.status);}
-    trackNyxelle('message');
-    trackNyxelle('usage',{provider:r.headers.get('x-nyxelle-provider')||'gemini',latencyMs:Date.now()-requestStarted});
+    const r = await api('/api/chat', { method: 'POST', body: JSON.stringify({ clientId:analyticsClientId,history: getSafeRequestHistory(history.slice(-20)), preferences: prefs, memory: buildCrossChatMemory(), personalContext:{clock,timezone:'Asia/Dhaka',dayGreeting} }) });
+    if (!r.ok) {const failure=await r.json().catch(()=>({}));trackNyxelle('api_error',{message:failure.error||'HTTP '+r.status,status:r.status});throw new Error(failure.error||'HTTP '+r.status);}
+    const warningHeader=r.headers.get('x-nyxelle-warning');if(warningHeader){const notice=$('appNotice');notice.textContent=decodeURIComponent(warningHeader);notice.hidden=false;window.setTimeout(()=>{notice.hidden=true;},8000);}
+    trackNyxelle('message');let fallbackReason='';try{fallbackReason=decodeURIComponent(r.headers.get('x-nyxelle-fallback-reason')||'');}catch{}
+    trackNyxelle('usage',{provider:r.headers.get('x-nyxelle-provider')||'gemini',model:r.headers.get('x-nyxelle-model')||'unknown',fallbackReason,latencyMs:Date.now()-requestStarted});
     const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '';
     for (;;) {
       const { done, value } = await rd.read(); if (done) break;
@@ -410,10 +412,10 @@ async function ask() {
         full += JSON.parse(p.slice(6)); d.classList.remove('typing-message'); d.textContent = full; chat.scrollTop = chat.scrollHeight;
       }
     }
-    if (!full) { full = 'Hmm, reply ta asheni. Arekbar try korbe? 🥺'; d.classList.remove('typing-message'); d.textContent = full; }
+    if (!full) { trackNyxelle('quality',{type:'Empty response',detail:'Provider returned no visible text.'});full = 'Hmm, reply ta asheni. Arekbar try korbe? 🥺'; d.classList.remove('typing-message'); d.textContent = full; }
     history.push({ role: 'model', parts: [{ text: full }] }); history=history.map(item=>({...item,parts:(item.parts||[]).map(part=>part.fileAttachment?{fileReference:{name:part.fileAttachment.name,mimeType:part.fileAttachment.mimeType}}:part)})); SV('ai_history', history); archiveCurrent(); renderHistory();
     setSt('idle');
-  } catch (e) { d.remove(); history.pop(); add('Error: ' + e.message, 'err'); setSt('idle'); }
+  } catch (e) { if(!/restricted|maintenance/i.test(String(e.message||'')))trackNyxelle('quality',{type:'Interrupted response',detail:String(e.message||'Request interrupted')});d.remove(); history.pop(); add('Error: ' + e.message, 'err'); setSt('idle'); }
   busy = false; $('send').disabled = false;
 }
 applyPrefs(); ['theme','language','vibe','chatSize'].forEach(k=>$(k).onchange=savePrefs);
@@ -646,6 +648,7 @@ function renderAdminVisitors(){
 }
 function showVisitorDetail(v){
   const detail=$('visitorDetail');if(!detail)return;
+  adminSelectedVisitorId=v.visitorId||'';if($('moderationVisitorId'))$('moderationVisitorId').value=adminSelectedVisitorId;
   detail.innerHTML='';
   const heading=document.createElement('h3');heading.textContent=v.deviceName||v.device||'Visitor';detail.appendChild(heading);
   const fields=[
@@ -680,7 +683,7 @@ async function loadAdminAnalytics(){
     let result;
     try{result=JSON.parse(raw);}catch{throw new Error(response.status===404?'Admin API route was not found. Please refresh after deployment.':'Admin API returned an invalid response. Please try again.');}
     if(!response.ok)throw new Error(result.error||'Access denied.');
-    $('adminMetrics').hidden=false;$('adminStatus').textContent='Admin access verified.';
+    $('adminMetrics').hidden=false;$('adminLoginPanel').hidden=true;$('adminStatus').textContent='Admin access verified.';
     $('metricTotal').textContent=String(result.totalVisitors??0);
     $('metricToday').textContent=String(result.todayVisitors??0);
     $('metricActive').textContent=String(result.activeVisitors7d??0);
@@ -700,6 +703,56 @@ async function loadAdminAnalytics(){
     renderAdminInsights(result);
     $('maintenanceToggle').checked=!!result.config?.maintenance;
     $('announcementInput').value=result.config?.announcement||'';
+    $('geminiEnabled').checked=result.config?.geminiEnabled!==false;$('openaiEnabled').checked=result.config?.openaiEnabled!==false;
+    renderAdminEventList('brainEvents',result.brainEvents,e=>[e.provider+' · '+e.model,e.fallbackReason||('Primary provider · '+(e.latencyMs||0)+' ms'),new Date(e.time).toLocaleString()]);
+    renderAdminEventList('qualityEvents',result.qualityEvents,e=>[e.type,e.detail,new Date(e.time).toLocaleString()]);
+    renderAdminEventList('errorTimeline',result.errorEvents,e=>[e.type+' · HTTP '+(e.status||'—'),e.message,new Date(e.time).toLocaleString()]);
+    renderAdminEventList('loginHistory',result.loginHistory,e=>[(e.device||'Unknown device')+' · '+(e.browser||'Unknown browser'),(e.location||'Unknown location')+' · '+(e.ip||'Unknown IP'),new Date(e.time).toLocaleString()]);
+    const usage=result.modelUsage||{};const gc=Number(usage.gemini)||0,oc=Number(usage.openai)||0;$('costGemini').textContent=String(gc);$('costOpenAI').textContent=String(oc);$('costEstimate').textContent='
+  }catch(error){$('adminMetrics').hidden=true;$('adminStatus').textContent=error.message||'Could not load analytics.';}
+  finally{$('adminLogin').disabled=false;}
+}
+// Admin login click is bound before chat initialization.
+$('adminRefresh').onclick=loadAdminAnalytics;
+function renderAdminEventList(id,items,format){const el=$(id);if(!el)return;el.innerHTML='';if(!Array.isArray(items)||!items.length){const empty=document.createElement('div');empty.className='admin-empty';empty.textContent='No events recorded yet.';el.appendChild(empty);return;}items.forEach(item=>{const row=document.createElement('div');row.className='admin-event-item';const title=document.createElement('strong'),detail=document.createElement('small'),time=document.createElement('small'),v=format(item);title.textContent=v[0]||'Event';detail.textContent=v[1]||'';time.textContent=v[2]||'';row.append(title,detail,time);el.appendChild(row);});}
+async function saveProviderSettings(){const b=$('saveProviderSettings');b.disabled=true;$('providerStatus').textContent='Saving…';try{const r=await fetch('/api/analytics',{method:'POST',headers:{'Content-Type':'application/json','x-admin-code':$('adminCode').value.trim()},body:JSON.stringify({action:'control',maintenance:$('maintenanceToggle').checked,announcement:$('announcementInput').value,geminiEnabled:$('geminiEnabled').checked,openaiEnabled:$('openaiEnabled').checked})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Could not save.');$('providerStatus').textContent='Saved. Gemini '+(d.config.geminiEnabled?'enabled':'disabled')+' · OpenAI '+(d.config.openaiEnabled?'enabled':'disabled')+'.';}catch(e){$('providerStatus').textContent='Save failed: '+e.message;}finally{b.disabled=false;}}
+async function manageVisitor(operation){const clientId=$('moderationVisitorId').value.trim();if(!clientId){$('moderationStatus').textContent='Select a visitor first.';return;}const message=$('warningMessage').value.trim();$('moderationStatus').textContent='Applying action…';try{const r=await fetch('/api/analytics',{method:'POST',headers:{'Content-Type':'application/json','x-admin-code':$('adminCode').value.trim()},body:JSON.stringify({action:'manage',operation,clientId,message})});const d=await r.json();if(!r.ok)throw new Error(d.error||'Action failed.');$('moderationStatus').textContent=operation==='ban'?'Visitor banned for this browser ID.':operation==='unban'?'Ban removed.':'Warning will appear on the visitor’s next request.';}catch(e){$('moderationStatus').textContent='Action failed: '+e.message;}}
+$('saveProviderSettings').onclick=saveProviderSettings;$('sendWarning').onclick=()=>manageVisitor('warn');$('banVisitor').onclick=()=>manageVisitor('ban');$('unbanVisitor').onclick=()=>manageVisitor('unban');
+$('adminCode').addEventListener('keydown',e=>{if(e.key==='Enter')loadAdminAnalytics();});
+$('visitorSearch').addEventListener('input',renderAdminVisitors);
+$('visitorFilter').addEventListener('change',renderAdminVisitors);
+$('visitorExport').onclick=exportAdminVisitors;
+function renderAdminInsights(result){
+  const render=(id,items)=>{const el=$(id);if(!el)return;el.innerHTML='';(items||[]).forEach(item=>{const row=document.createElement('div');row.className='admin-insight-row';const label=document.createElement('span');label.textContent=item.label;const count=document.createElement('strong');count.textContent=String(item.count);row.append(label,count);el.appendChild(row);});if(!items?.length)el.textContent='No data yet.';};
+  render('countryStats',result.countries);render('sourceStats',result.sources);render('deviceStats',result.devices);
+  const usage=result.modelUsage||{};$('geminiUsage').textContent=String(usage.gemini||0);$('openaiUsage').textContent=String(usage.openai||0);$('apiErrors').textContent=String(usage.errors||0);$('apiLatency').textContent=String(usage.averageLatencyMs||0)+' ms';
+  const security=$('securityEvents');security.innerHTML='';(result.securityEvents||[]).forEach(event=>{const row=document.createElement('div');row.className='admin-insight-row';const label=document.createElement('span');label.textContent=event.event+' · '+(event.ip||'Unknown');const time=document.createElement('small');time.textContent=new Date(event.time).toLocaleString();row.append(label,time);security.appendChild(row);});if(!security.children.length)security.textContent='No security events yet.';
+  $('apiHealth').textContent=result.apiHealth||'Unknown';
+}
+async function saveAdminControls(){
+  const key=$('adminCode').value.trim();
+  const button=$('saveAdminControls');
+  const maintenance=$('maintenanceToggle').checked;
+  button.disabled=true;
+  $('adminControlStatus').textContent='Saving…';
+  try{
+    const r=await fetch('/api/analytics',{method:'POST',cache:'no-store',headers:{'Content-Type':'application/json','x-admin-code':key},body:JSON.stringify({action:'control',maintenance,announcement:$('announcementInput').value})});
+    const data=await r.json();
+    if(!r.ok)throw new Error(data.error||'Could not save.');
+    if(!data.config||data.config.maintenance!==maintenance)throw new Error('Server did not confirm the selected maintenance state. Please refresh and try again.');
+    appControls=data.config;
+    $('maintenanceToggle').checked=!!data.config.maintenance;
+    $('adminControlStatus').textContent=data.config.maintenance?'Maintenance mode is ON and saved.':'Maintenance mode is OFF and saved.';
+    await checkAppControls();
+  }catch(e){$('adminControlStatus').textContent='Save failed: '+(e.message||'Please try again.');}
+  finally{button.disabled=false;}
+}
+$('saveAdminControls').onclick=saveAdminControls;
+$('metricTotal').closest('.admin-metric-card').onclick=()=>{
+  $('visitorSection').hidden=false;
+  $('visitorSection').scrollIntoView({behavior:'smooth',block:'start'});
+};
++(gc*.0002+oc*.0005).toFixed(4);
   }catch(error){$('adminMetrics').hidden=true;$('adminStatus').textContent=error.message||'Could not load analytics.';}
   finally{$('adminLogin').disabled=false;}
 }
