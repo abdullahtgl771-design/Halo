@@ -1627,21 +1627,47 @@ body.chat-active .dock{grid-template-columns:auto minmax(0,1fr) auto!important;g
 body.chat-active .streak-home-wrap{display:none}
 
 
-/* Place streak in the existing composer middle-control slot, beside + and send */
-#composer:not(.chat-active) .streak-home-wrap{
-  grid-area:mic!important;
-  grid-column:auto!important;
-  grid-row:auto!important;
-  position:relative!important;
-  justify-self:center!important;
-  align-self:center!important;
-  width:38px!important;
-  height:38px!important;
-  margin:0!important;
+
+
+/* Final home composer: restore the original compact single-row layout */
+@media (min-width:0px){
+  body:not(.chat-active) #composer.dock{
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) 40px 38px 42px!important;
+    grid-template-areas:"inp plus mic go"!important;
+    align-items:center!important;
+    gap:4px!important;
+    padding:6px 9px!important;
+    min-height:0!important;
+    height:auto!important;
+    border-radius:28px!important;
+  }
+  body:not(.chat-active) #composer #input{
+    grid-area:inp!important;
+    height:42px!important;
+    min-height:42px!important;
+    max-height:42px!important;
+    padding:6px 8px!important;
+    margin:0!important;
+    font-size:16px!important;
+    line-height:1.2!important;
+  }
+  body:not(.chat-active) #composer #attach{grid-area:plus!important}
+  body:not(.chat-active) #composer #streakHomeWrap{
+    grid-area:mic!important;
+    grid-column:auto!important;grid-row:auto!important;
+    position:relative!important;justify-self:center!important;align-self:center!important;
+    width:36px!important;height:36px!important;margin:0!important;
+  }
+  body:not(.chat-active) #composer #streakHomeTrigger{width:36px!important;height:36px!important}
+  body:not(.chat-active) #composer #send{
+    grid-area:go!important;width:42px!important;height:42px!important;min-width:42px!important;
+  }
 }
-#composer:not(.chat-active){
-  grid-template-areas:"inp inp inp inp" "plus . mic go"!important;
-}
-#composer:not(.chat-active) .streak-home-trigger{
-  width:38px!important;height:38px!important;
+@media(max-width:370px){
+  body:not(.chat-active) #composer.dock{grid-template-columns:minmax(0,1fr) 34px 34px 38px!important;gap:3px!important;padding:5px 7px!important}
+  body:not(.chat-active) #composer #attach{width:32px!important;height:32px!important;min-width:32px!important}
+  body:not(.chat-active) #composer #streakHomeWrap{width:32px!important;height:32px!important}
+  body:not(.chat-active) #composer #streakHomeTrigger{width:32px!important;height:32px!important}
+  body:not(.chat-active) #composer #send{width:36px!important;height:36px!important;min-width:36px!important}
 }
