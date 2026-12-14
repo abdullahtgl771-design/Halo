@@ -29,6 +29,7 @@ if(!prefs.vibe) prefs.vibe='all';
 function applyPrefs(){
   if(prefs.theme==='aurora')prefs.theme='purple';
   if(!['light','dark','purple'].includes(prefs.theme))prefs.theme='dark';
+  ['--pri','--wallpaper-accent','--bg','--card','--line'].forEach(name=>document.documentElement.style.removeProperty(name));
   document.documentElement.dataset.theme=prefs.theme;
   ['theme','language','vibe','chatSize'].forEach(k=>{if($(k))$(k).value=prefs[k]||({theme:'dark',language:'auto',vibe:'all',chatSize:'medium'}[k]);});
   document.documentElement.dataset.chatSize=prefs.chatSize||'medium';
@@ -36,7 +37,7 @@ function applyPrefs(){
   document.body.classList.toggle('custom-wallpaper', !!prefs.background);
   $('orb').style.backgroundImage = prefs.profile ? 'url("' + prefs.profile + '")' : '';
   $('orb').classList.toggle('has-profile', !!prefs.profile);
-  if(prefs.accent) setAccent(prefs.accent);
+  if(prefs.accent&&prefs.theme==='purple') setAccent(prefs.accent);
 }
 function setAccent(color){
   const root=document.documentElement;
