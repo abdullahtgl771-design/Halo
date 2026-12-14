@@ -1701,3 +1701,19 @@ body:not(.chat-active) #composer .streak-home-stats strong,
 body:not(.chat-active) #composer .streak-home-stats small{
   min-width:0!important;overflow-wrap:anywhere!important;
 }
+
+
+/* The streak panel is portalled to body and positioned against the viewport by JS */
+.streak-home-popover{
+  position:fixed!important;
+  z-index:10000!important;
+  box-sizing:border-box!important;
+  margin:0!important;
+  max-height:min(42vh,260px)!important;
+  overflow:auto!important;
+  transform:translateY(10px) scale(.96)!important;
+  transform-origin:50% 100%!important;
+}
+.streak-home-popover.is-open{
+  transform:translateY(0) scale(1)!important;
+}
