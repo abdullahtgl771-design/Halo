@@ -584,9 +584,10 @@ if(isAdminPortal){document.body.classList.add('admin-portal-mode');$('adminPorta
 let adminVisitorRecords=[];
 let appControls={maintenance:false,announcement:''};
 async function checkAppControls(){
-  try{const r=await fetch('/api/analytics',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'status'})});if(!r.ok)return;appControls=await r.json();const notice=$('appNotice');if(notice){notice.hidden=!appControls.maintenance&&!appControls.announcement;notice.textContent=appControls.maintenance?'Nyxelle is temporarily under maintenance.':appControls.announcement;notice.classList.toggle('maintenance',!!appControls.maintenance);}if(appControls.maintenance){$('send').disabled=true;input.disabled=true;input.placeholder='Temporarily unavailable';}}catch{}
+  try{const r=await fetch('/api/analytics',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'status'})});if(!r.ok)return;appControls=await r.json();const notice=$('appNotice');if(notice){notice.hidden=!appControls.maintenance&&!appControls.announcement;notice.textContent=appControls.maintenance?'Nyxelle is temporarily under maintenance.':appControls.announcement;notice.classList.toggle('maintenance',!!appControls.maintenance);}if(appControls.maintenance){$('send').disabled=true;input.disabled=true;input.placeholder='Temporarily unavailable';}else{input.disabled=false;input.placeholder='Message Nyxelle...';if(!busy)$('send').disabled=false;}}catch{}
 }
 checkAppControls();
+setInterval(checkAppControls,60000);
 function renderAdminVisitors(){
   const list=$('visitorList'),detail=$('visitorDetail');
   if(!list||!detail)return;
@@ -641,7 +642,7 @@ async function loadAdminAnalytics(){
   if(!key){$('adminStatus').textContent='Enter the admin key.';return;}
   $('adminLogin').disabled=true;$('adminStatus').textContent='Checking access…';
   try{
-    const response=await fetch('/api/analytics',{method:'POST',headers:{'Content-Type':'application/json','x-admin-code':key},body:JSON.stringify({action:'dashboard'})});
+    const response=await fetch('/api/analytics',{method:'POST',headers:{'Content-Type':'application/json','x-admin-code':key},body:JSON.stringify({action:'dashboard',range:Number($('analyticsRange')?.value||7)})});
     const raw=await response.text();
     let result;
     try{result=JSON.parse(raw);}catch{throw new Error(response.status===404?'Admin API route was not found. Please refresh after deployment.':'Admin API returned an invalid response. Please try again.');}
@@ -662,6 +663,7 @@ async function loadAdminAnalytics(){
     adminVisitorRecords=Array.isArray(result.visitors)?result.visitors:[];
     $('visitorSection').hidden=false;
     renderAdminVisitors();
+    $('adminChartTitle').textContent='Visitors · last '+(result.rangeDays||7)+' days';
     renderAdminInsights(result);
     $('maintenanceToggle').checked=!!result.config?.maintenance;
     $('announcementInput').value=result.config?.announcement||'';
