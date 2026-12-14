@@ -584,7 +584,36 @@ if(isAdminPortal){document.body.classList.add('admin-portal-mode');$('adminPorta
 let adminVisitorRecords=[];
 let appControls={maintenance:false,announcement:''};
 async function checkAppControls(){
-  try{const r=await fetch('/api/analytics',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'status'})});if(!r.ok)return;appControls=await r.json();const notice=$('appNotice');if(notice){notice.hidden=!appControls.maintenance&&!appControls.announcement;notice.textContent=appControls.maintenance?'Nyxelle is temporarily under maintenance.':appControls.announcement;notice.classList.toggle('maintenance',!!appControls.maintenance);}if(appControls.maintenance){$('send').disabled=true;input.disabled=true;input.placeholder='Temporarily unavailable';}else{input.disabled=false;input.placeholder='Message Nyxelle...';if(!busy)$('send').disabled=false;}}catch{}
+  try{
+    const r=await fetch('/api/analytics',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'status'})});
+    if(!r.ok)return;
+    appControls=await r.json();
+    const notice=$('appNotice');
+    if(notice){
+      notice.replaceChildren();
+      const maintenance=!!appControls.maintenance;
+      notice.hidden=isAdminPortal||(!maintenance&&!appControls.announcement);
+      notice.classList.toggle('maintenance',maintenance);
+      notice.classList.toggle('maintenance-screen',maintenance&&!isAdminPortal);
+      if(maintenance){
+        const title=document.createElement('strong');
+        title.className='maintenance-title';
+        title.textContent='Nyxelle is under maintenance';
+        notice.appendChild(title);
+        const subtitle=document.createElement('span');
+        subtitle.className='maintenance-subtitle';
+        subtitle.textContent=appControls.announcement||'We’ll be back shortly. Thank you for your patience.';
+        notice.appendChild(subtitle);
+      }else if(appControls.announcement){
+        notice.textContent=appControls.announcement;
+      }
+    }
+    if(appControls.maintenance){
+      $('send').disabled=true;input.disabled=true;input.placeholder='Temporarily unavailable';
+    }else{
+      input.disabled=false;input.placeholder='Message Nyxelle...';if(!busy)$('send').disabled=false;
+    }
+  }catch{}
 }
 checkAppControls();
 setInterval(checkAppControls,60000);
