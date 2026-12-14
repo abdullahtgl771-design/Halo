@@ -1625,3 +1625,23 @@ body.chat-active .dock{grid-template-columns:auto minmax(0,1fr) auto!important;g
 .streak-home-stats small{font-size:10px;color:var(--muted)}
 .streak-home-popover p{margin:9px 1px 0;font-size:10px;line-height:1.4;color:var(--muted)}
 body.chat-active .streak-home-wrap{display:none}
+
+
+/* Place streak in the existing composer middle-control slot, beside + and send */
+#composer:not(.chat-active) .streak-home-wrap{
+  grid-area:mic!important;
+  grid-column:auto!important;
+  grid-row:auto!important;
+  position:relative!important;
+  justify-self:center!important;
+  align-self:center!important;
+  width:38px!important;
+  height:38px!important;
+  margin:0!important;
+}
+#composer:not(.chat-active){
+  grid-template-areas:"inp inp inp inp" "plus . mic go"!important;
+}
+#composer:not(.chat-active) .streak-home-trigger{
+  width:38px!important;height:38px!important;
+}
