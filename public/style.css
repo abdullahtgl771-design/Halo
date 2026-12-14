@@ -884,3 +884,50 @@ body.admin-portal-mode #app{display:none!important}
 .admin-portal-metrics .admin-chart{height:170px}
 .admin-portal-footer{text-align:center;padding:18px 0 4px;color:rgba(245,230,255,.35);font-size:10px}
 @media(max-width:420px){.admin-portal-header h1{font-size:18px}.admin-private-label{font-size:8px}.admin-portal-metrics .admin-metric-grid>div{padding:13px}.admin-portal-metrics .admin-metric-grid strong{font-size:25px}}
+
+
+/* Visitor analytics details */
+.admin-metric-card{
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:7px;
+  width:100%;min-height:104px;padding:18px;text-align:left;cursor:pointer;
+  border:1px solid rgba(225,195,255,.22);border-radius:16px;
+  background:linear-gradient(145deg,rgba(164,105,207,.16),rgba(255,255,255,.035));color:#f8efff;
+}
+.admin-metric-card small{font-size:12px;color:rgba(255,255,255,.72)}
+.admin-metric-card strong{font-size:clamp(25px,5vw,34px);color:#f3dcff;font-variant-numeric:tabular-nums}
+.admin-metric-card:focus-visible,.visitor-row:focus-visible{outline:2px solid #d8a8ff;outline-offset:3px}
+.admin-visitor-section{padding:28px 0 12px}
+.admin-visitor-section[hidden]{display:none!important}
+.admin-visitor-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.admin-visitor-heading h2{margin:0;font-size:21px}
+.admin-visitor-heading p{margin:4px 0 0;color:rgba(245,230,255,.58);font-size:12px}
+.admin-visitor-heading button{min-height:40px;padding:9px 13px;border:1px solid rgba(225,195,255,.2);border-radius:12px;background:rgba(255,255,255,.07);color:#f8efff}
+.visitor-tools{display:grid;grid-template-columns:minmax(0,1fr) 145px auto;gap:9px;align-items:center;margin-bottom:12px}
+.visitor-tools input,.visitor-tools select{width:100%;min-width:0;min-height:42px;padding:9px 11px;border:1px solid rgba(225,195,255,.16);border-radius:11px;background:rgba(255,255,255,.055);color:#f8efff;font:inherit;font-size:12px}
+.visitor-tools select option{background:#1a1028;color:#fff}
+.visitor-tools small{font-size:10px;color:rgba(245,230,255,.58);white-space:nowrap}
+.visitor-layout{display:grid;grid-template-columns:minmax(220px,.8fr) minmax(0,1.2fr);gap:12px;align-items:start}
+.visitor-list,.visitor-detail{min-width:0;border:1px solid rgba(225,195,255,.14);border-radius:15px;background:rgba(255,255,255,.035);overflow:hidden}
+.visitor-list{max-height:510px;overflow-y:auto}
+.visitor-row{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 12px;text-align:left;border:0;border-bottom:1px solid rgba(225,195,255,.09);background:transparent;color:#f8efff}
+.visitor-row:last-child{border-bottom:0}
+.visitor-row-main{display:flex;flex-direction:column;gap:5px;min-width:0}
+.visitor-row-main strong{font-size:12px;font-weight:650;overflow-wrap:anywhere}
+.visitor-row-main small{font-size:10px;color:rgba(245,230,255,.55);line-height:1.4}
+.visitor-status{flex:0 0 auto;font-size:9px;color:rgba(245,230,255,.55);padding:5px 7px;border:1px solid rgba(255,255,255,.1);border-radius:20px}
+.visitor-status.is-online{color:#83e8b0;border-color:rgba(131,232,176,.28);background:rgba(131,232,176,.08)}
+.visitor-detail{padding:15px}
+.visitor-detail h3{font-size:16px;margin:0 0 10px}
+.visitor-detail-row{display:grid;grid-template-columns:minmax(95px,.7fr) minmax(0,1.3fr);gap:12px;padding:9px 0;border-bottom:1px solid rgba(225,195,255,.09)}
+.visitor-detail-row:last-child{border-bottom:0}
+.visitor-detail-row span{font-size:10px;color:rgba(245,230,255,.55)}
+.visitor-detail-row strong{font-size:11px;font-weight:550;text-align:right;overflow-wrap:anywhere}
+.visitor-privacy-note{margin:12px 2px 0;color:rgba(245,230,255,.42);font-size:10px;line-height:1.5}
+@media(max-width:600px){
+ .visitor-tools{grid-template-columns:minmax(0,1fr) 118px}
+ .visitor-tools small{grid-column:1/-1}
+ .visitor-layout{grid-template-columns:1fr}
+ .visitor-list{max-height:260px}
+ .admin-visitor-heading h2{font-size:18px}
+ .visitor-detail-row{grid-template-columns:100px minmax(0,1fr)}
+}
