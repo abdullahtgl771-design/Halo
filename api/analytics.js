@@ -186,22 +186,18 @@ module.exports=async(req,res)=>{
       await writeStore(data);return send(res,200,{ok:true});
     }
     if(body.action==='status'){
-      const data=await readStore();
-      const config=await readConfig(data.config||{});
+      const config=await readConfig({maintenance:false,announcement:''});
       return send(res,200,config);
     }
     if(body.action==='control'){
       const expected=process.env.NYXELLE_ADMIN_CODE||'';
       if(!expected||!safeEqual(req.headers['x-admin-code'],expected))return send(res,401,{error:'Invalid admin key.'});
-      const data=await readStore();
-      const config=await readConfig(data.config||{});
+      // Keep app controls isolated from analytics writes so tracking cannot block ON/OFF changes.
+      const config=await readConfig({maintenance:false,announcement:''});
       if(typeof body.maintenance==='boolean')config.maintenance=body.maintenance;
       if(typeof body.announcement==='string')config.announcement=body.announcement.slice(0,240);
       await writeConfig(config);
-      data.config=config;
-      data.securityEvents.unshift({time:Date.now(),event:'Admin settings updated',ip:header(req,'x-forwarded-for').split(',')[0].trim()||'Unknown'});
-      data.securityEvents=data.securityEvents.slice(0,200);
-      await writeStore(data);return send(res,200,{ok:true,config});
+      return send(res,200,{ok:true,config});
     }
     if(body.action==='dashboard'){
       const expected=process.env.NYXELLE_ADMIN_CODE||'';
