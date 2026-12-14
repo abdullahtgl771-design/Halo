@@ -1671,3 +1671,33 @@ body.chat-active .streak-home-wrap{display:none}
   body:not(.chat-active) #composer #streakHomeTrigger{width:32px!important;height:32px!important}
   body:not(.chat-active) #composer #send{width:36px!important;height:36px!important;min-width:36px!important}
 }
+
+
+/* Keep streak popover fully inside the viewport; prevent stats from forcing overflow */
+body:not(.chat-active) #composer #streakHomeWrap{z-index:80!important}
+body:not(.chat-active) #composer .streak-home-popover{
+  position:absolute!important;
+  left:50%!important;right:auto!important;
+  width:320px!important;
+  max-width:calc(100vw - 36px)!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+  z-index:999!important;
+  transform:translate(-50%,10px) scale(.96)!important;
+  transform-origin:50% 100%!important;
+}
+body:not(.chat-active) #composer .streak-home-popover.is-open{
+  transform:translate(-50%,0) scale(1)!important;
+}
+body:not(.chat-active) #composer .streak-home-stats{
+  width:100%!important;min-width:0!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+}
+body:not(.chat-active) #composer .streak-home-stats>div{
+  min-width:0!important;box-sizing:border-box!important;overflow:hidden!important;
+}
+body:not(.chat-active) #composer .streak-home-stats strong,
+body:not(.chat-active) #composer .streak-home-stats small{
+  min-width:0!important;overflow-wrap:anywhere!important;
+}
