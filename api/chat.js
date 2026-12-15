@@ -1,5 +1,5 @@
 const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
-const { get } = require('@vercel/blob');
+const { readState } = require('./_supabase');
 const API = 'https://generativelanguage.googleapis.com/v1beta/models/' + MODEL;
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -11,8 +11,8 @@ module.exports = async (req, res) => {
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
     const clientId=String(body.clientId||'').slice(0,80);let adminStore={};let providerConfig={geminiEnabled:true,openaiEnabled:true};
-    try{const stored=await get('nyxelle-analytics/usage.json',{access:'private'});if(stored?.stream){const chunks=[];for await(const chunk of stored.stream)chunks.push(Buffer.from(chunk));adminStore=JSON.parse(Buffer.concat(chunks).toString('utf8'))||{};}}catch(error){if(error.status!==404&&error.statusCode!==404)console.error('Admin policy lookup:',error.message);}
-    try{const cfg=await get('nyxelle-analytics/config.json',{access:'private'});if(cfg?.stream){const chunks=[];for await(const chunk of cfg.stream)chunks.push(Buffer.from(chunk));providerConfig={...providerConfig,...JSON.parse(Buffer.concat(chunks).toString('utf8'))};}}catch(error){if(error.status!==404&&error.statusCode!==404)console.error('Provider config lookup:',error.message);}
+    try{adminStore=await readState('analytics',{});}catch(error){console.error('Admin policy lookup:',error.message);}
+    try{providerConfig={...providerConfig,...await readState('config',providerConfig)};}catch(error){console.error('Provider config lookup:',error.message);}
     const canonical=adminStore.clientAliases?.[clientId]||clientId;const ban=adminStore.moderation?.bans?.[clientId]||adminStore.moderation?.bans?.[canonical];
     if(ban){res.statusCode=403;res.setHeader('Content-Type','application/json; charset=utf-8');return res.end(JSON.stringify({error:'Access to Nyxelle has been restricted for this browser. Contact the developer if you think this is a mistake.'}));}
     if(providerConfig.maintenance){res.statusCode=503;res.setHeader('Content-Type','application/json; charset=utf-8');return res.end(JSON.stringify({error:'Nyxelle is temporarily under maintenance. Please try again later.'}));}

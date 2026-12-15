@@ -1,49 +1,37 @@
 const crypto = require('crypto');
-const { put, get } = require('@vercel/blob');
-const STORE = 'nyxelle-analytics/usage.json';
-const CONFIG_STORE = 'nyxelle-analytics/config.json';
+const { readState, writeState } = require('./_supabase');
 const MAX_BYTES = 3 * 1024 * 1024;
 function send(res,status,body){res.statusCode=status;res.setHeader('Content-Type','application/json; charset=utf-8');res.setHeader('Cache-Control','no-store');res.end(JSON.stringify(body));}
 function safeEqual(a,b){
   const left=Buffer.from(String(a||''));const right=Buffer.from(String(b||''));
   return left.length===right.length && crypto.timingSafeEqual(left,right);
 }
+function emptyStore(){
+  return {days:{},messages:0,visitorDetails:{},clientAliases:{},securityEvents:[],config:{maintenance:false,announcement:'',geminiEnabled:true,openaiEnabled:true},moderation:{bans:{},warnings:{}},brainEvents:[],qualityEvents:[],errorEvents:[],loginHistory:[],modelUsage:{gemini:0,openai:0,errors:0,latencyTotal:0,requests:0}};
+}
 async function readStore(){
-  try{
-    const result=await get(STORE,{access:'private'});
-    if(!result||result.statusCode!==200||!result.stream)return {days:{},messages:0,visitorDetails:{},clientAliases:{},securityEvents:[],config:{maintenance:false,announcement:'',geminiEnabled:true,openaiEnabled:true},moderation:{bans:{},warnings:{}},brainEvents:[],qualityEvents:[],errorEvents:[],loginHistory:[],modelUsage:{gemini:0,openai:0,errors:0,latencyTotal:0,requests:0}};
-    const chunks=[];let size=0;
-    for await(const chunk of result.stream){size+=chunk.length;if(size>MAX_BYTES)throw new Error('Analytics store too large.');chunks.push(Buffer.from(chunk));}
-    const parsed=JSON.parse(Buffer.concat(chunks).toString('utf8'));
-    if(!parsed.days)parsed.days={};
-    if(!parsed.visitorDetails)parsed.visitorDetails={};
-    if(!parsed.clientAliases)parsed.clientAliases={};
-    if(!Array.isArray(parsed.securityEvents))parsed.securityEvents=[];
-    if(!parsed.config)parsed.config={maintenance:false,announcement:''};
-    if(!parsed.modelUsage)parsed.modelUsage={gemini:0,openai:0,errors:0,latencyTotal:0,requests:0};
-    if(!parsed.moderation)parsed.moderation={bans:{},warnings:{}};if(!parsed.moderation.bans)parsed.moderation.bans={};if(!parsed.moderation.warnings)parsed.moderation.warnings={};
-    for(const key of ['brainEvents','qualityEvents','errorEvents','loginHistory'])if(!Array.isArray(parsed[key]))parsed[key]=[];
-    return parsed;
-  }catch(error){if(error.status===404||error.statusCode===404)return {days:{},messages:0,visitorDetails:{},clientAliases:{},securityEvents:[],config:{maintenance:false,announcement:'',geminiEnabled:true,openaiEnabled:true},moderation:{bans:{},warnings:{}},brainEvents:[],qualityEvents:[],errorEvents:[],loginHistory:[],modelUsage:{gemini:0,openai:0,errors:0,latencyTotal:0,requests:0}};throw error;}
+  const parsed = await readState('analytics', emptyStore());
+  if(!parsed.days)parsed.days={};
+  if(!parsed.visitorDetails)parsed.visitorDetails={};
+  if(!parsed.clientAliases)parsed.clientAliases={};
+  if(!Array.isArray(parsed.securityEvents))parsed.securityEvents=[];
+  if(!parsed.config)parsed.config={maintenance:false,announcement:''};
+  if(!parsed.modelUsage)parsed.modelUsage={gemini:0,openai:0,errors:0,latencyTotal:0,requests:0};
+  if(!parsed.moderation)parsed.moderation={bans:{},warnings:{}};
+  if(!parsed.moderation.bans)parsed.moderation.bans={};
+  if(!parsed.moderation.warnings)parsed.moderation.warnings={};
+  for(const key of ['brainEvents','qualityEvents','errorEvents','loginHistory'])if(!Array.isArray(parsed[key]))parsed[key]=[];
+  return parsed;
 }
 async function writeStore(data){
-  await put(STORE,JSON.stringify(data),{access:'private',addRandomSuffix:false,allowOverwrite:true,contentType:'application/json'});
+  await writeState('analytics',data);
 }
 async function readConfig(fallback={}) {
-  try {
-    const result=await get(CONFIG_STORE,{access:'private'});
-    if(!result||result.statusCode!==200||!result.stream)throw Object.assign(new Error('Config not found'),{statusCode:404});
-    const chunks=[];
-    for await(const chunk of result.stream)chunks.push(Buffer.from(chunk));
-    const parsed=JSON.parse(Buffer.concat(chunks).toString('utf8'));
-    return {maintenance:!!parsed.maintenance,announcement:String(parsed.announcement||'').slice(0,240),geminiEnabled:parsed.geminiEnabled!==false,openaiEnabled:parsed.openaiEnabled!==false};
-  } catch(error) {
-    if(error.status===404||error.statusCode===404)return {maintenance:!!fallback.maintenance,announcement:String(fallback.announcement||'').slice(0,240),geminiEnabled:fallback.geminiEnabled!==false,openaiEnabled:fallback.openaiEnabled!==false};
-    throw error;
-  }
+  const parsed = await readState('config', fallback);
+  return {maintenance:!!parsed.maintenance,announcement:String(parsed.announcement||'').slice(0,240),geminiEnabled:parsed.geminiEnabled!==false,openaiEnabled:parsed.openaiEnabled!==false};
 }
 async function writeConfig(config) {
-  await put(CONFIG_STORE,JSON.stringify({maintenance:!!config.maintenance,announcement:String(config.announcement||'').slice(0,240),geminiEnabled:config.geminiEnabled!==false,openaiEnabled:config.openaiEnabled!==false}),{access:'private',addRandomSuffix:false,allowOverwrite:true,contentType:'application/json'});
+  await writeState('config',{maintenance:!!config.maintenance,announcement:String(config.announcement||'').slice(0,240),geminiEnabled:config.geminiEnabled!==false,openaiEnabled:config.openaiEnabled!==false});
 }
 function dayKey(date){return date.toISOString().slice(0,10);}
 function header(req,name){const value=req.headers[name];return Array.isArray(value)?value[0]:String(value||'');}

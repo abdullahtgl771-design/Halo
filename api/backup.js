@@ -1,5 +1,5 @@
 const crypto = require('crypto');
-const { put, get } = require('@vercel/blob');
+const { writeBackup, readBackup } = require('./_supabase');
 
 const MAX_BACKUP_BYTES = 3.5 * 1024 * 1024;
 const recentRequests = new Map();
@@ -14,7 +14,7 @@ function normalizeCode(value) {
   return /^[A-F0-9]{32}$/.test(code) ? code : '';
 }
 function codePath(code) {
-  return 'nyxelle-backups/' + crypto.createHash('sha256').update(code).digest('hex') + '.json';
+  return crypto.createHash('sha256').update(code).digest('hex') + '.json';
 }
 function rateLimited(req) {
   const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
@@ -25,18 +25,6 @@ function rateLimited(req) {
   recentRequests.set(ip, state);
   if (recentRequests.size > 5000) recentRequests.clear();
   return state.count > 40;
-}
-async function readPrivateBlob(pathname) {
-  const result = await get(pathname, { access: 'private' });
-  if (!result || result.statusCode !== 200 || !result.stream) return null;
-  const chunks = [];
-  let total = 0;
-  for await (const chunk of result.stream) {
-    total += chunk.length;
-    if (total > MAX_BACKUP_BYTES) throw new Error('Backup file is too large.');
-    chunks.push(Buffer.from(chunk));
-  }
-  return JSON.parse(Buffer.concat(chunks).toString('utf8'));
 }
 module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -52,7 +40,7 @@ module.exports = async (req, res) => {
     if (action === 'create') {
       if (Buffer.byteLength(rawData, 'utf8') > MAX_BACKUP_BYTES) return send(res, 413, { error: 'Your chat backup is too large. Remove some older chats and try again.' });
       const recoveryCode = crypto.randomBytes(16).toString('hex').toUpperCase();
-      await put(codePath(recoveryCode), rawData, { access: 'private', addRandomSuffix: false, allowOverwrite: true, contentType: 'application/json' });
+      await writeBackup(codePath(recoveryCode), rawData);
       return send(res, 200, { recoveryCode: 'NX-' + recoveryCode.match(/.{1,4}/g).join('-') });
     }
     const recoveryCode = normalizeCode(body.recoveryCode);
@@ -60,12 +48,12 @@ module.exports = async (req, res) => {
     const pathname = codePath(recoveryCode);
     if (action === 'save') {
       if (Buffer.byteLength(rawData, 'utf8') > MAX_BACKUP_BYTES) return send(res, 413, { error: 'Your chat backup is too large. Remove some older chats and try again.' });
-      await put(pathname, rawData, { access: 'private', addRandomSuffix: false, allowOverwrite: true, contentType: 'application/json' });
+      await writeBackup(pathname, rawData);
       return send(res, 200, { ok: true });
     }
     if (action === 'restore') {
       let data;
-      try { data = await readPrivateBlob(pathname); } catch (error) { if (error.status === 404) data = null; else throw error; }
+      data = await readBackup(pathname);
       if (!data) return send(res, 404, { error: 'No backup was found for that recovery code.' });
       return send(res, 200, { data });
     }
